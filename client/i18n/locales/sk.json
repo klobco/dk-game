@@ -140,7 +140,15 @@
     "invalid_count": "Zadaj, koľko jednotiek chceš verbovať.",
     "unknown_unit": "Neznáma jednotka.",
     "recruit_order_not_found": "Táto objednávka už neexistuje.",
-    "invalid_radius": "Táto časť mapy je príliš veľká."
+    "invalid_radius": "Táto časť mapy je príliš veľká.",
+    "not_enough_units": "Toľko jednotiek doma nemáš.",
+    "no_units": "Vyber aspoň jednu jednotku.",
+    "target_not_found": "Na týchto súradniciach nie je žiadna dedina.",
+    "cannot_target_self": "Vojsko nemôžeš poslať do tej istej dediny.",
+    "cannot_attack_own": "Nemôžeš zaútočiť na vlastnú dedinu.",
+    "target_protected": "Tento hráč má ochranu pre začiatočníkov.",
+    "station_not_found": "Toto vojsko tam už nie je.",
+    "report_not_found": "Správa sa nenašla."
   },
   "fields": {
     "required": "Povinné",
@@ -191,5 +199,54 @@
     "empty": "Prázdna krajina",
     "distance": "Vzdialenosť: {n} políčok",
     "openVillage": "Otvoriť dedinu"
+  },
+  "army": {
+    "movements": "Vojsko na ceste",
+    "noMovements": "Žiadne vojsko na ceste.",
+    "sendTroops": "Poslať vojsko",
+    "target": "Cieľ",
+    "allUnits": "Celé vojsko",
+    "travelTime": "Čas cesty {time}",
+    "sendAttack": "Zaútočiť",
+    "sendSupport": "Poslať podporu",
+    "unknownUnits": "Neznáme vojsko",
+    "loot": "Korisť",
+    "supportHere": "Podpora v tejto dedine",
+    "supportAway": "Tvoja podpora inde",
+    "sendBack": "Poslať späť",
+    "callBack": "Stiahnuť",
+    "returningFrom": "Návrat z {village}",
+    "incomingAttack": "Útok z {village}",
+    "incomingSupport": "Podpora z {village}",
+    "attackOn": "Útok na {village}",
+    "supportFor": "Podpora pre {village}",
+    "kind": {
+      "attack": "Útok",
+      "support": "Podpora",
+      "return": "Návrat"
+    },
+    "player": "Hráč: {name}"
+  },
+  "reports": {
+    "title": "Správy",
+    "empty": "Zatiaľ žiadne správy.",
+    "attacker": "Útočník",
+    "defender": "Obranca",
+    "unit": "Jednotka",
+    "sent": "Poslané",
+    "present": "Prítomné",
+    "lost": "Straty",
+    "attackerWon": "Útočník zvíťazil.",
+    "defenderWon": "Obranca dedinu ubránil.",
+    "noInformation": "Nikto z tvojho vojska sa nevrátil, o obrancoch nič nevieš.",
+    "noDefenders": "Dedinu nikto nebránil.",
+    "rampart": "Val úroveň {level}",
+    "carry": "Nosnosť {amount}",
+    "kind": {
+      "attack_won": "{attacker} útočí na {defender} (víťazstvo)",
+      "attack_lost": "{attacker} útočí na {defender} (prehra)",
+      "defense_won": "{defender} sa ubránila proti {attacker}",
+      "defense_lost": "{defender} prehrala proti {attacker}"
+    }
   }
 }

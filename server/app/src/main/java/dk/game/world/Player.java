@@ -62,4 +62,15 @@ public class Player {
     public Instant getProtectedUntil() {
         return protectedUntil;
     }
+
+    public boolean isProtectedAt(Instant at) {
+        return protectedUntil != null && protectedUntil.isAfter(at);
+    }
+
+    /** Ends beginner protection now, for example when the player attacks someone. */
+    public void endProtection(Instant at) {
+        if (isProtectedAt(at)) {
+            protectedUntil = at;
+        }
+    }
 }

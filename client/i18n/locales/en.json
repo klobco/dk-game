@@ -140,7 +140,15 @@
     "invalid_count": "Enter how many units to recruit.",
     "unknown_unit": "Unknown unit.",
     "recruit_order_not_found": "This order no longer exists.",
-    "invalid_radius": "This map area is too large."
+    "invalid_radius": "This map area is too large.",
+    "not_enough_units": "You do not have that many units at home.",
+    "no_units": "Choose at least one unit.",
+    "target_not_found": "There is no village at these coordinates.",
+    "cannot_target_self": "You cannot send troops to the same village.",
+    "cannot_attack_own": "You cannot attack your own village.",
+    "target_protected": "This player is under beginner protection.",
+    "station_not_found": "These troops are no longer there.",
+    "report_not_found": "Report not found."
   },
   "fields": {
     "required": "Required",
@@ -191,5 +199,54 @@
     "empty": "Empty land",
     "distance": "Distance: {n} tiles",
     "openVillage": "Open village"
+  },
+  "army": {
+    "movements": "Troops on the way",
+    "noMovements": "No troops on the way.",
+    "sendTroops": "Send troops",
+    "target": "Target",
+    "allUnits": "All troops",
+    "travelTime": "Travel time {time}",
+    "sendAttack": "Attack",
+    "sendSupport": "Send support",
+    "unknownUnits": "Unknown army",
+    "loot": "Loot",
+    "supportHere": "Support in this village",
+    "supportAway": "Your support elsewhere",
+    "sendBack": "Send back",
+    "callBack": "Call back",
+    "returningFrom": "Returning from {village}",
+    "incomingAttack": "Attack from {village}",
+    "incomingSupport": "Support from {village}",
+    "attackOn": "Attack on {village}",
+    "supportFor": "Support for {village}",
+    "kind": {
+      "attack": "Attack",
+      "support": "Support",
+      "return": "Return"
+    },
+    "player": "Player: {name}"
+  },
+  "reports": {
+    "title": "Reports",
+    "empty": "No reports yet.",
+    "attacker": "Attacker",
+    "defender": "Defender",
+    "unit": "Unit",
+    "sent": "Sent",
+    "present": "Present",
+    "lost": "Lost",
+    "attackerWon": "The attacker won.",
+    "defenderWon": "The defender held the village.",
+    "noInformation": "None of your troops came back, so nothing is known about the defenders.",
+    "noDefenders": "There were no defenders.",
+    "rampart": "Rampart level {level}",
+    "carry": "Carry capacity {amount}",
+    "kind": {
+      "attack_won": "{attacker} attacks {defender} (won)",
+      "attack_lost": "{attacker} attacks {defender} (lost)",
+      "defense_won": "{defender} held against {attacker}",
+      "defense_lost": "{defender} lost against {attacker}"
+    }
   }
 }

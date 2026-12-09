@@ -19,7 +19,8 @@ import java.time.Instant;
 public class GameEvent {
 
     public enum Type {
-        BUILD_FINISHED
+        BUILD_FINISHED,
+        MOVEMENT_ARRIVED
     }
 
     @Id

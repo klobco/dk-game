@@ -21,7 +21,8 @@ public record GameConfig(
         double keepSpeedupPerLevel,
         int buildQueueSize,
         Map<UnitType, UnitDef> units,
-        double recruitSpeedupPerLevel) {
+        double recruitSpeedupPerLevel,
+        BattleSettings battle) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -32,6 +33,9 @@ public record GameConfig(
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
+        if (battle == null) {
+            throw new IllegalArgumentException("Balance config " + version + " has no battle settings");
+        }
         for (UnitType type : UnitType.values()) {
             if (!units.containsKey(type)) {
                 throw new IllegalArgumentException("Balance config " + version + " has no unit " + type.key());
@@ -137,6 +141,29 @@ public record GameConfig(
             used += entry.getValue() * unit(entry.getKey()).population();
         }
         return used;
+    }
+
+    /**
+     * Travel time in seconds for a group of units over {@code distance} tiles: the slowest unit sets the pace.
+     */
+    public long travelSeconds(Iterable<UnitType> types, double distance, double worldSpeed) {
+        double slowest = 0;
+        for (UnitType type : types) {
+            slowest = Math.max(slowest, unit(type).minutesPerTile());
+        }
+        if (slowest == 0) {
+            throw new IllegalArgumentException("No units to travel");
+        }
+        return Math.max(1, Math.round(slowest * 60 * distance / worldSpeed));
+    }
+
+    /** Resources a group of units can carry home. */
+    public long carryCapacity(Map<UnitType, Long> counts) {
+        long carry = 0;
+        for (Map.Entry<UnitType, Long> entry : counts.entrySet()) {
+            carry += entry.getValue() * unit(entry.getKey()).carry();
+        }
+        return carry;
     }
 
     private double production(BuildingType type, Map<BuildingType, Integer> levels) {

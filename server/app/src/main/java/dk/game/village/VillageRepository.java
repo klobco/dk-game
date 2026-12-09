@@ -11,6 +11,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     boolean existsByWorldIdAndXAndY(long worldId, int x, int y);
 
+    Optional<Village> findByWorldIdAndXAndY(long worldId, int x, int y);
+
     long countByWorldId(long worldId);
 
     List<Village> findByPlayerIdOrderByIdAsc(long playerId);

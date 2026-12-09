@@ -26,3 +26,16 @@ describe('map grid', () => {
     expect(clampCoord(Number.NaN, 500)).toBe(250)
   })
 })
+
+import { totalUnits, travelSeconds } from '../app/utils/army'
+
+describe('army helpers', () => {
+  it('uses the slowest unit for travel time', () => {
+    const speeds = [{ key: 'scout', minutesPerTile: 9 }, { key: 'marauder', minutesPerTile: 18 }]
+    expect(travelSeconds({ scout: 5 }, speeds, 2)).toBe(1080)
+    expect(travelSeconds({ scout: 5, marauder: 1 }, speeds, 2)).toBe(2160)
+    expect(travelSeconds({ scout: 0 }, speeds, 2)).toBe(0)
+    expect(totalUnits({ a: 2, b: 3 })).toBe(5)
+    expect(totalUnits(null)).toBe(0)
+  })
+})

@@ -1,0 +1,165 @@
+package dk.game.army;
+
+import dk.game.event.GameEvent;
+import dk.game.event.GameEventRepository;
+import dk.game.report.ReportService;
+import dk.game.rules.BattleRules;
+import dk.game.rules.BuildingType;
+import dk.game.rules.GameConfig;
+import dk.game.rules.LootRules;
+import dk.game.rules.MapRules;
+import dk.game.rules.Resources;
+import dk.game.rules.UnitType;
+import dk.game.village.Village;
+import dk.game.village.VillageRepository;
+import dk.game.world.World;
+import java.time.Instant;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Component;
+
+/**
+ * What happens when troops reach a village. Called only from {@code VillageService.lockAndSettle} with the
+ * target village locked and settled to the arrival time, so it sees exactly what the village had then.
+ */
+@Component
+public class ArrivalHandler {
+
+    private final MovementRepository movements;
+    private final StationRepository stations;
+    private final VillageRepository villages;
+    private final GameEventRepository events;
+    private final ReportService reports;
+    private final ArmyLoader loader;
+
+    public ArrivalHandler(MovementRepository movements, StationRepository stations, VillageRepository villages,
+                          GameEventRepository events, ReportService reports, ArmyLoader loader) {
+        this.movements = movements;
+        this.stations = stations;
+        this.villages = villages;
+        this.events = events;
+        this.reports = reports;
+        this.loader = loader;
+    }
+
+    /** Units as {@code key -> count}, the shape used in the API and in reports. */
+    public static Map<String, Long> byKey(Map<UnitType, Long> units) {
+        Map<String, Long> out = new LinkedHashMap<>();
+        for (UnitType type : UnitType.values()) {
+            Long count = units.get(type);
+            if (count != null && count > 0) {
+                out.put(type.key(), count);
+            }
+        }
+        return out;
+    }
+
+    public void arrive(Village village, World world, GameConfig config, Movement movement) {
+        switch (movement.getKind()) {
+            case ATTACK -> battle(village, world, config, movement);
+            case SUPPORT -> support(village, movement);
+            case RETURN -> returnHome(village, config, movement);
+        }
+        movements.delete(movement);
+    }
+
+    private void support(Village host, Movement movement) {
+        Station station = stations.findByHostVillageIdAndHomeVillageId(host.getId(), movement.getHomeVillageId())
+                .orElseGet(() -> new Station(host.getId(), movement.getHomeVillageId(), movement.getArrivesAt()));
+        station.add(movement.getUnits());
+        stations.save(station);
+    }
+
+    private void returnHome(Village home, GameConfig config, Movement movement) {
+        movement.getUnits().forEach(home::addUnits);
+        Resources loot = movement.getLoot();
+        if (loot.timber() + loot.stone() + loot.ore() > 0) {
+            // Loot fills the storehouse but never beyond it (amounts already above stay as they are).
+            double cap = config.storageCapacity(home.getBuildings());
+            Resources have = home.getResources();
+            home.setResources(new Resources(
+                    Math.max(have.timber(), Math.min(cap, have.timber() + loot.timber())),
+                    Math.max(have.stone(), Math.min(cap, have.stone() + loot.stone())),
+                    Math.max(have.ore(), Math.min(cap, have.ore() + loot.ore()))), home.getResourcesAt());
+        }
+    }
+
+    /** Battle report content. Defender fields are null in the attacker's copy when no attacker survived. */
+    public record BattleReport(VillageRef attacker, VillageRef defender, boolean attackerWon,
+                               Map<String, Long> attackerSent, Map<String, Long> attackerLost,
+                               Map<String, Long> defenderUnits, Map<String, Long> defenderLost,
+                               Resources loot, long carryCapacity, int rampartLevel) {
+    }
+
+    private void battle(Village target, World world, GameConfig config, Movement attack) {
+        Instant at = attack.getArrivesAt();
+        Map<UnitType, Long> attackers = attack.getUnits();
+
+        Map<UnitType, Long> home = target.getUnits();
+        List<Station> hosted = stations.findByHostVillageIdOrderByIdAsc(target.getId());
+        Map<UnitType, Long> defenders = new EnumMap<>(UnitType.class);
+        defenders.putAll(home);
+        hosted.forEach(st -> st.getUnits().forEach((t, c) -> defenders.merge(t, c, Long::sum)));
+
+        int rampart = target.level(BuildingType.RAMPART);
+        BattleRules.Result result = BattleRules.fight(config, attackers, defenders, rampart);
+
+        // Every defending group (the village's own and each support) loses the same share.
+        Map<UnitType, Long> defenderLost = new EnumMap<>(UnitType.class);
+        BattleRules.losses(home, result.defenderLossRatio()).forEach((type, lost) -> {
+            target.addUnits(type, -lost);
+            defenderLost.merge(type, lost, Long::sum);
+        });
+        for (Station station : hosted) {
+            Map<UnitType, Long> lost = BattleRules.losses(station.getUnits(), result.defenderLossRatio());
+            lost.forEach((type, count) -> defenderLost.merge(type, count, Long::sum));
+            station.lose(lost);
+            if (station.isEmpty()) {
+                stations.delete(station);
+            }
+        }
+
+        Map<UnitType, Long> survivors = new EnumMap<>(UnitType.class);
+        attackers.forEach((type, count) -> {
+            long left = count - result.attackerLosses().getOrDefault(type, 0L);
+            if (left > 0) {
+                survivors.put(type, left);
+            }
+        });
+
+        Resources loot = Resources.ZERO;
+        long carry = config.carryCapacity(survivors);
+        if (!survivors.isEmpty()) {
+            loot = LootRules.take(target.getResources(), carry);
+            target.setResources(target.getResources().minus(loot), target.getResourcesAt());
+            Village homeVillage = villages.findById(attack.getHomeVillageId()).orElseThrow();
+            double distance = MapRules.distance(target.getX(), target.getY(), homeVillage.getX(), homeVillage.getY());
+            Instant back = at.plusSeconds(config.travelSeconds(survivors.keySet(), distance, world.getSpeed()));
+            movements.save(new Movement(world.getId(), Movement.Kind.RETURN, homeVillage.getId(), target.getId(),
+                    homeVillage.getId(), survivors, loot, at, back));
+            events.save(new GameEvent(world.getId(), GameEvent.Type.MOVEMENT_ARRIVED, homeVillage.getId(), back, at));
+        }
+
+        VillageRef attackerRef = loader.ref(attack.getHomeVillageId());
+        VillageRef defenderRef = loader.ref(target.getId());
+        BattleReport full = new BattleReport(attackerRef, defenderRef, result.attackerWon(),
+                byKey(attackers), byKey(result.attackerLosses()), byKey(defenders), byKey(defenderLost),
+                loot, carry, rampart);
+        BattleReport attackerView = survivors.isEmpty()
+                ? new BattleReport(attackerRef, defenderRef, false, full.attackerSent(), full.attackerLost(),
+                        null, null, loot, carry, rampart)
+                : full;
+
+        Long attackerPlayer = villages.findById(attack.getHomeVillageId()).map(Village::getPlayerId).orElse(null);
+        if (attackerPlayer != null) {
+            reports.create(world.getId(), attackerPlayer, result.attackerWon() ? "attack_won" : "attack_lost", at,
+                    attackerView);
+        }
+        if (target.getPlayerId() != null) {
+            reports.create(world.getId(), target.getPlayerId(), result.attackerWon() ? "defense_lost" : "defense_won",
+                    at, full);
+        }
+    }
+}
