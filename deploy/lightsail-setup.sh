@@ -1,8 +1,9 @@
 #!/bin/bash
 # DK game: Lightsail launch script.
 # Paste this whole file into "Add launch script" when creating an Ubuntu 24.04 instance on Amazon Lightsail.
+# Lightsail runs launch scripts with sh, not bash, so the outer script must stay POSIX sh (the generated helper scripts use bash).
 # Before pasting, replace PASTE_TOKEN_HERE with a GitHub classic token that has only the read:packages scope.
-set -euo pipefail
+set -eu
 
 GITHUB_USER="klobco"
 GITHUB_TOKEN="PASTE_TOKEN_HERE"
@@ -88,7 +89,7 @@ echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_USER" --password-stdin
 # so Caddy can get an HTTPS certificate without buying a domain. Set DOMAIN_OVERRIDE in .env to use your own domain.
 cat > start.sh <<'START'
 #!/bin/bash
-set -euo pipefail
+set -eu
 cd /opt/dk-game
 DOMAIN_OVERRIDE=$(grep -E '^DOMAIN_OVERRIDE=' .env | cut -d= -f2- || true)
 if [ -n "$DOMAIN_OVERRIDE" ]; then
@@ -109,7 +110,7 @@ START
 # update.sh pulls the newest images published from the main branch and restarts what changed.
 cat > update.sh <<'UPDATE'
 #!/bin/bash
-set -euo pipefail
+set -eu
 cd /opt/dk-game
 docker compose pull -q
 docker compose up -d
@@ -119,7 +120,7 @@ UPDATE
 # backup.sh dumps the database every night and keeps 14 days.
 cat > backup.sh <<'BACKUP'
 #!/bin/bash
-set -euo pipefail
+set -eu
 cd /opt/dk-game
 docker compose exec -T db pg_dump -U dk dk | gzip > "backups/dk-$(date +%F).sql.gz"
 find backups -name 'dk-*.sql.gz' -mtime +14 -delete
