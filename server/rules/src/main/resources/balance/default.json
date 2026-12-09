@@ -5,6 +5,7 @@
     "keep": 1, "sawmill": 1, "quarry": 1, "mine": 1, "storehouse": 1, "granary": 1
   },
   "keepSpeedupPerLevel": 0.05,
+  "buildQueueSize": 2,
   "buildings": {
     "keep": {
       "maxLevel": 30,

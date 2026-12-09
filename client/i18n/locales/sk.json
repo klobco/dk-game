@@ -1,6 +1,13 @@
 {
-  "app": { "title": "DK game", "tagline": "Postav si dedinu, zhromaždi armádu, ovládni krajinu." },
-  "nav": { "worlds": "Svety", "logout": "Odhlásiť sa", "language": "Jazyk" },
+  "app": {
+    "title": "DK game",
+    "tagline": "Postav si dedinu, zhromaždi armádu, ovládni krajinu."
+  },
+  "nav": {
+    "worlds": "Svety",
+    "logout": "Odhlásiť sa",
+    "language": "Jazyk"
+  },
   "auth": {
     "login": "Prihlásiť sa",
     "register": "Vytvoriť účet",
@@ -33,20 +40,56 @@
     "nextCost": "Cena vylepšenia",
     "buildTime": "Čas stavby",
     "requires": "Vyžaduje {building} na úrovni {level}",
-    "upgradeSoon": "Vylepšovanie príde v ďalšej aktualizácii",
-    "protectedUntil": "Ochrana začiatočníka do {date}"
+    "protectedUntil": "Ochrana začiatočníka do {date}",
+    "queue": "Stavebný rad",
+    "queueEmpty": "Nič sa nestavia.",
+    "cancel": "Zrušiť",
+    "upgradeTo": "Vylepšiť na úroveň {level}",
+    "build": "Postaviť",
+    "finishesAt": "hotovo o {time}"
   },
-  "resources": { "timber": "Drevo", "stone": "Kameň", "ore": "Ruda" },
+  "resources": {
+    "timber": "Drevo",
+    "stone": "Kameň",
+    "ore": "Ruda"
+  },
   "buildings": {
-    "keep": { "name": "Pevnosť", "description": "Srdce dediny. Vyššie úrovne zrýchľujú všetky stavby." },
-    "sawmill": { "name": "Píla", "description": "Vyrába drevo." },
-    "quarry": { "name": "Kameňolom", "description": "Ťaží kameň." },
-    "mine": { "name": "Baňa", "description": "Ťaží rudu." },
-    "storehouse": { "name": "Sklad", "description": "Zvyšuje, koľko surovín môžeš uskladniť." },
-    "granary": { "name": "Sýpka", "description": "Uživí viac ľudí, takže môžeš viac stavať a verbovať." },
-    "barracks": { "name": "Kasárne", "description": "Cvičí pechotu." },
-    "rampart": { "name": "Val", "description": "Posilňuje jednotky, ktoré bránia dedinu." },
-    "stables": { "name": "Stajne", "description": "Cvičia jazdu." }
+    "keep": {
+      "name": "Pevnosť",
+      "description": "Srdce dediny. Vyššie úrovne zrýchľujú všetky stavby."
+    },
+    "sawmill": {
+      "name": "Píla",
+      "description": "Vyrába drevo."
+    },
+    "quarry": {
+      "name": "Kameňolom",
+      "description": "Ťaží kameň."
+    },
+    "mine": {
+      "name": "Baňa",
+      "description": "Ťaží rudu."
+    },
+    "storehouse": {
+      "name": "Sklad",
+      "description": "Zvyšuje, koľko surovín môžeš uskladniť."
+    },
+    "granary": {
+      "name": "Sýpka",
+      "description": "Uživí viac ľudí, takže môžeš viac stavať a verbovať."
+    },
+    "barracks": {
+      "name": "Kasárne",
+      "description": "Cvičí pechotu."
+    },
+    "rampart": {
+      "name": "Val",
+      "description": "Posilňuje jednotky, ktoré bránia dedinu."
+    },
+    "stables": {
+      "name": "Stajne",
+      "description": "Cvičia jazdu."
+    }
   },
   "errors": {
     "email_taken": "Účet s týmto e-mailom už existuje.",
@@ -63,7 +106,15 @@
     "village_not_found": "Dedina sa nenašla.",
     "account_not_found": "Účet sa nenašiel.",
     "network": "Server je nedostupný. Skús to o chvíľu znova.",
-    "unknown": "Niečo sa pokazilo."
+    "unknown": "Niečo sa pokazilo.",
+    "queue_full": "Stavebný rad je plný.",
+    "requirements_not_met": "Požiadavky ešte nie sú splnené.",
+    "max_level": "Už je na maximálnej úrovni.",
+    "not_enough_population": "Nedostatok obyvateľov. Vylepši Sýpku.",
+    "not_enough_resources": "Nedostatok surovín.",
+    "can_only_cancel_last": "Zrušiť sa dá len posledná stavba v rade.",
+    "build_order_not_found": "Táto stavba už neexistuje.",
+    "unknown_building": "Neznáma budova."
   },
   "fields": {
     "required": "Povinné",

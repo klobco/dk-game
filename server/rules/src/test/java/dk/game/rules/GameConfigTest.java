@@ -50,6 +50,15 @@ class GameConfigTest {
     }
 
     @Test
+    void populationPerLevelGrows() {
+        assertThat(config.populationForLevel(BuildingType.QUARRY, 1)).isEqualTo(10);
+        // 10 * 1.14 = 11.4 -> 11
+        assertThat(config.populationForLevel(BuildingType.QUARRY, 2)).isEqualTo(11);
+        assertThat(config.populationForLevel(BuildingType.STOREHOUSE, 5)).isZero();
+        assertThat(config.buildQueueSize()).isEqualTo(2);
+    }
+
+    @Test
     void missingBuildingLevelProducesNothing() {
         assertThat(config.productionPerHour(Map.of(), 1.0)).isEqualTo(Resources.ZERO);
         assertThat(config.building(BuildingType.SAWMILL).production().at(30)).isCloseTo(2370, within(30.0));

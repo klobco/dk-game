@@ -1,6 +1,13 @@
 {
-  "app": { "title": "DK game", "tagline": "Postav si vesnici, shromáždi armádu, ovládni zemi." },
-  "nav": { "worlds": "Světy", "logout": "Odhlásit se", "language": "Jazyk" },
+  "app": {
+    "title": "DK game",
+    "tagline": "Postav si vesnici, shromáždi armádu, ovládni zemi."
+  },
+  "nav": {
+    "worlds": "Světy",
+    "logout": "Odhlásit se",
+    "language": "Jazyk"
+  },
   "auth": {
     "login": "Přihlásit se",
     "register": "Vytvořit účet",
@@ -33,20 +40,56 @@
     "nextCost": "Cena vylepšení",
     "buildTime": "Doba stavby",
     "requires": "Vyžaduje {building} na úrovni {level}",
-    "upgradeSoon": "Vylepšování přijde v příští aktualizaci",
-    "protectedUntil": "Ochrana začátečníka do {date}"
+    "protectedUntil": "Ochrana začátečníka do {date}",
+    "queue": "Stavební fronta",
+    "queueEmpty": "Nic se nestaví.",
+    "cancel": "Zrušit",
+    "upgradeTo": "Vylepšit na úroveň {level}",
+    "build": "Postavit",
+    "finishesAt": "hotovo v {time}"
   },
-  "resources": { "timber": "Dřevo", "stone": "Kámen", "ore": "Ruda" },
+  "resources": {
+    "timber": "Dřevo",
+    "stone": "Kámen",
+    "ore": "Ruda"
+  },
   "buildings": {
-    "keep": { "name": "Pevnost", "description": "Srdce vesnice. Vyšší úrovně zrychlují všechny stavby." },
-    "sawmill": { "name": "Pila", "description": "Vyrábí dřevo." },
-    "quarry": { "name": "Lom", "description": "Těží kámen." },
-    "mine": { "name": "Důl", "description": "Těží rudu." },
-    "storehouse": { "name": "Sklad", "description": "Zvyšuje, kolik surovin můžeš uskladnit." },
-    "granary": { "name": "Sýpka", "description": "Uživí více lidí, takže můžeš více stavět a verbovat." },
-    "barracks": { "name": "Kasárna", "description": "Cvičí pěchotu." },
-    "rampart": { "name": "Val", "description": "Posiluje jednotky, které brání vesnici." },
-    "stables": { "name": "Stáje", "description": "Cvičí jízdu." }
+    "keep": {
+      "name": "Pevnost",
+      "description": "Srdce vesnice. Vyšší úrovně zrychlují všechny stavby."
+    },
+    "sawmill": {
+      "name": "Pila",
+      "description": "Vyrábí dřevo."
+    },
+    "quarry": {
+      "name": "Lom",
+      "description": "Těží kámen."
+    },
+    "mine": {
+      "name": "Důl",
+      "description": "Těží rudu."
+    },
+    "storehouse": {
+      "name": "Sklad",
+      "description": "Zvyšuje, kolik surovin můžeš uskladnit."
+    },
+    "granary": {
+      "name": "Sýpka",
+      "description": "Uživí více lidí, takže můžeš více stavět a verbovat."
+    },
+    "barracks": {
+      "name": "Kasárna",
+      "description": "Cvičí pěchotu."
+    },
+    "rampart": {
+      "name": "Val",
+      "description": "Posiluje jednotky, které brání vesnici."
+    },
+    "stables": {
+      "name": "Stáje",
+      "description": "Cvičí jízdu."
+    }
   },
   "errors": {
     "email_taken": "Účet s tímto e-mailem už existuje.",
@@ -63,7 +106,15 @@
     "village_not_found": "Vesnice nebyla nalezena.",
     "account_not_found": "Účet nebyl nalezen.",
     "network": "Server je nedostupný. Zkus to za chvíli znovu.",
-    "unknown": "Něco se pokazilo."
+    "unknown": "Něco se pokazilo.",
+    "queue_full": "Stavební fronta je plná.",
+    "requirements_not_met": "Požadavky ještě nejsou splněny.",
+    "max_level": "Už je na maximální úrovni.",
+    "not_enough_population": "Nedostatek obyvatel. Vylepši Sýpku.",
+    "not_enough_resources": "Nedostatek surovin.",
+    "can_only_cancel_last": "Zrušit lze jen poslední stavbu ve frontě.",
+    "build_order_not_found": "Tato stavba už neexistuje.",
+    "unknown_building": "Neznámá budova."
   },
   "fields": {
     "required": "Povinné",

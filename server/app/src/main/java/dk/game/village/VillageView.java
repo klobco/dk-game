@@ -19,16 +19,25 @@ public record VillageView(
         double storageCapacity,
         Population population,
         List<Building> buildings,
+        List<QueuedBuild> buildQueue,
+        int buildQueueSize,
         Instant serverTime) {
 
     public record Population(long used, long cap) {
     }
 
-    /** {@code nextCost} and {@code nextBuildSeconds} are null when the building is at max level. */
-    public record Building(String key, int level, int maxLevel, Resources nextCost, Long nextBuildSeconds,
-                           List<Requirement> missingRequirements) {
+    /**
+     * One building. {@code queuedLevel} is the level after every queued order finishes; the next order
+     * upgrades to {@code queuedLevel + 1} for {@code nextCost}. {@code blockedBy} is an error code
+     * (for example {@code queue_full}) when the next upgrade can't be ordered for a reason other than resources.
+     */
+    public record Building(String key, int level, int queuedLevel, int maxLevel, Resources nextCost,
+                           Long nextBuildSeconds, List<Requirement> missingRequirements, String blockedBy) {
     }
 
     public record Requirement(String building, int level) {
+    }
+
+    public record QueuedBuild(long id, String building, int targetLevel, Instant startsAt, Instant finishesAt) {
     }
 }

@@ -1,6 +1,13 @@
 {
-  "app": { "title": "DK game", "tagline": "Build your village, raise an army, rule the land." },
-  "nav": { "worlds": "Worlds", "logout": "Log out", "language": "Language" },
+  "app": {
+    "title": "DK game",
+    "tagline": "Build your village, raise an army, rule the land."
+  },
+  "nav": {
+    "worlds": "Worlds",
+    "logout": "Log out",
+    "language": "Language"
+  },
   "auth": {
     "login": "Log in",
     "register": "Create account",
@@ -33,20 +40,56 @@
     "nextCost": "Upgrade cost",
     "buildTime": "Build time",
     "requires": "Requires {building} level {level}",
-    "upgradeSoon": "Upgrading arrives in the next update",
-    "protectedUntil": "Beginner protection until {date}"
+    "protectedUntil": "Beginner protection until {date}",
+    "queue": "Build queue",
+    "queueEmpty": "Nothing is being built.",
+    "cancel": "Cancel",
+    "upgradeTo": "Upgrade to level {level}",
+    "build": "Build",
+    "finishesAt": "done at {time}"
   },
-  "resources": { "timber": "Timber", "stone": "Stone", "ore": "Ore" },
+  "resources": {
+    "timber": "Timber",
+    "stone": "Stone",
+    "ore": "Ore"
+  },
   "buildings": {
-    "keep": { "name": "Keep", "description": "The heart of the village. Higher levels build everything faster." },
-    "sawmill": { "name": "Sawmill", "description": "Produces timber." },
-    "quarry": { "name": "Quarry", "description": "Produces stone." },
-    "mine": { "name": "Mine", "description": "Produces ore." },
-    "storehouse": { "name": "Storehouse", "description": "Raises how much of each resource you can store." },
-    "granary": { "name": "Granary", "description": "Feeds more people, so you can build and recruit more." },
-    "barracks": { "name": "Barracks", "description": "Trains infantry." },
-    "rampart": { "name": "Rampart", "description": "Strengthens the troops defending the village." },
-    "stables": { "name": "Stables", "description": "Trains cavalry." }
+    "keep": {
+      "name": "Keep",
+      "description": "The heart of the village. Higher levels build everything faster."
+    },
+    "sawmill": {
+      "name": "Sawmill",
+      "description": "Produces timber."
+    },
+    "quarry": {
+      "name": "Quarry",
+      "description": "Produces stone."
+    },
+    "mine": {
+      "name": "Mine",
+      "description": "Produces ore."
+    },
+    "storehouse": {
+      "name": "Storehouse",
+      "description": "Raises how much of each resource you can store."
+    },
+    "granary": {
+      "name": "Granary",
+      "description": "Feeds more people, so you can build and recruit more."
+    },
+    "barracks": {
+      "name": "Barracks",
+      "description": "Trains infantry."
+    },
+    "rampart": {
+      "name": "Rampart",
+      "description": "Strengthens the troops defending the village."
+    },
+    "stables": {
+      "name": "Stables",
+      "description": "Trains cavalry."
+    }
   },
   "errors": {
     "email_taken": "An account with this email already exists.",
@@ -63,7 +106,15 @@
     "village_not_found": "Village not found.",
     "account_not_found": "Account not found.",
     "network": "Can't reach the server. Try again in a moment.",
-    "unknown": "Something went wrong."
+    "unknown": "Something went wrong.",
+    "queue_full": "The build queue is full.",
+    "requirements_not_met": "Requirements are not met yet.",
+    "max_level": "Already at maximum level.",
+    "not_enough_population": "Not enough population. Upgrade the Granary.",
+    "not_enough_resources": "Not enough resources.",
+    "can_only_cancel_last": "Only the last order in the queue can be cancelled.",
+    "build_order_not_found": "This order no longer exists.",
+    "unknown_building": "Unknown building."
   },
   "fields": {
     "required": "Required",

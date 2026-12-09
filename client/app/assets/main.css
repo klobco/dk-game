@@ -50,3 +50,7 @@ button.link { background: none; padding: 0; text-decoration: underline; }
 @media (max-width: 600px) {
   .building { flex-direction: column; }
 }
+button.secondary { background: none; color: var(--accent); border: 1px solid var(--accent); padding: .25rem .75rem; }
+.queue { margin-bottom: 1rem; }
+.queue ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.queue-item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }

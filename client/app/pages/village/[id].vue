@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import { RESOURCE_KEYS, resourcesAfter, type Resources } from '~/utils/resources'
+import { RESOURCE_KEYS, canAfford, resourcesAfter, type Resources } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
+import { secondsUntil, serverOffsetMs } from '~/utils/time'
 
 interface Building {
   key: string
   level: number
+  queuedLevel: number
   maxLevel: number
   nextCost: Resources | null
   nextBuildSeconds: number | null
   missingRequirements: { building: string; level: number }[]
+  blockedBy: string | null
+}
+interface QueuedBuild {
+  id: number
+  building: string
+  targetLevel: number
+  startsAt: string
+  finishesAt: string
 }
 interface VillageView {
   id: number
@@ -20,6 +30,8 @@ interface VillageView {
   storageCapacity: number
   population: { used: number; cap: number }
   buildings: Building[]
+  buildQueue: QueuedBuild[]
+  buildQueueSize: number
   serverTime: string
 }
 
@@ -27,24 +39,66 @@ const route = useRoute()
 const { t } = useI18n()
 const village = ref<VillageView | null>(null)
 const error = ref<unknown>(null)
-// Resources tick from the moment the response arrived, using the local clock, so a wrong device clock doesn't matter.
+const actionError = ref<unknown>(null)
+const busy = ref(false)
+// Resources tick from the moment the response arrived, using the local clock; countdowns use the server's clock.
 const loadedAt = ref(0)
+const offset = ref(0)
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
+let refreshing = false
+
+function show(view: VillageView) {
+  village.value = view
+  loadedAt.value = Date.now()
+  offset.value = serverOffsetMs(view.serverTime, loadedAt.value)
+  now.value = loadedAt.value
+}
 
 async function load() {
   try {
-    village.value = await api<VillageView>(`/api/villages/${route.params.id}`)
-    loadedAt.value = Date.now()
-    now.value = loadedAt.value
+    show(await api<VillageView>(`/api/villages/${route.params.id}`))
   } catch (e) {
     error.value = e
   }
 }
 
+async function upgrade(b: Building) {
+  busy.value = true
+  actionError.value = null
+  try {
+    show(await api<VillageView>(`/api/villages/${route.params.id}/build`, { method: 'POST', body: { building: b.key } }))
+  } catch (e) {
+    actionError.value = e
+  } finally {
+    busy.value = false
+  }
+}
+
+async function cancel(order: QueuedBuild) {
+  busy.value = true
+  actionError.value = null
+  try {
+    show(await api<VillageView>(`/api/villages/${route.params.id}/build/${order.id}`, { method: 'DELETE' }))
+  } catch (e) {
+    actionError.value = e
+  } finally {
+    busy.value = false
+  }
+}
+
 onMounted(() => {
   load()
-  timer = setInterval(() => (now.value = Date.now()), 1000)
+  timer = setInterval(async () => {
+    now.value = Date.now()
+    // When the first order finishes, ask the server for the new state (it applies the upgrade).
+    const first = village.value?.buildQueue[0]
+    if (first && !refreshing && secondsUntil(first.finishesAt, now.value, offset.value) === 0) {
+      refreshing = true
+      await load()
+      refreshing = false
+    }
+  }, 1000)
 })
 onBeforeUnmount(() => clearInterval(timer))
 
@@ -53,6 +107,18 @@ const current = computed(() => {
   if (!v) return null
   return resourcesAfter(v.resources, v.productionPerHour, v.storageCapacity, now.value - loadedAt.value)
 })
+
+function remaining(order: QueuedBuild) {
+  return secondsUntil(order.finishesAt, now.value, offset.value)
+}
+
+function finishClock(order: QueuedBuild) {
+  return new Date(Date.parse(order.finishesAt) - offset.value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+function canUpgrade(b: Building) {
+  return !busy.value && !b.blockedBy && !!b.nextCost && !!current.value && canAfford(current.value, b.nextCost)
+}
 </script>
 
 <template>
@@ -81,6 +147,24 @@ const current = computed(() => {
       </div>
     </div>
 
+    <section class="card queue">
+      <h2>{{ t('village.queue') }} <small class="muted">{{ village.buildQueue.length }} / {{ village.buildQueueSize }}</small></h2>
+      <p v-if="!village.buildQueue.length" class="muted">{{ t('village.queueEmpty') }}</p>
+      <ol v-else>
+        <li v-for="(order, i) in village.buildQueue" :key="order.id" class="queue-item">
+          <GameIcon :name="`building.${order.building}`" :size="24" />
+          <span>{{ t(`buildings.${order.building}.name`) }} · {{ t('village.level', { level: order.targetLevel }) }}</span>
+          <strong>{{ formatDuration(remaining(order)) }}</strong>
+          <small class="muted">{{ t('village.finishesAt', { time: finishClock(order) }) }}</small>
+          <button v-if="i === village.buildQueue.length - 1" type="button" class="secondary" :disabled="busy" @click="cancel(order)">
+            {{ t('village.cancel') }}
+          </button>
+        </li>
+      </ol>
+    </section>
+
+    <FormErrors :error="actionError" />
+
     <h2>{{ t('village.buildings') }}</h2>
     <ul class="buildings">
       <li v-for="b in village.buildings" :key="b.key" class="building card">
@@ -102,7 +186,10 @@ const current = computed(() => {
               <GameIcon :name="`resource.${key}`" :size="16" :label="t(`resources.${key}`)" /> {{ b.nextCost[key] }}
             </span>
             <span>⏱ {{ formatDuration(b.nextBuildSeconds ?? 0) }}</span>
-            <button type="button" disabled :title="t('village.upgradeSoon')">{{ t('village.level', { level: b.level + 1 }) }}</button>
+            <button type="button" :disabled="!canUpgrade(b)" @click="upgrade(b)">
+              {{ b.queuedLevel === 0 ? t('village.build') : t('village.upgradeTo', { level: b.queuedLevel + 1 }) }}
+            </button>
+            <small v-if="b.blockedBy && b.blockedBy !== 'requirements_not_met'" class="muted">{{ t(`errors.${b.blockedBy}`) }}</small>
           </div>
         </div>
       </li>
