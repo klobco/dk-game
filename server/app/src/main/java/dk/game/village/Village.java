@@ -1,0 +1,136 @@
+package dk.game.village;
+
+import dk.game.rules.BuildingType;
+import dk.game.rules.Resources;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.MapKeyEnumerated;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * A village on the map. Resources are stored with the time they were last brought up to date;
+ * {@link VillageService} adds production since then whenever the village is read or changed.
+ */
+@Entity
+@Table(name = "villages")
+public class Village {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "world_id", nullable = false)
+    private long worldId;
+
+    /** Null for abandoned villages. */
+    @Column(name = "player_id")
+    private Long playerId;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private int x;
+
+    @Column(nullable = false)
+    private int y;
+
+    @Column(nullable = false)
+    private double timber;
+
+    @Column(nullable = false)
+    private double stone;
+
+    @Column(nullable = false)
+    private double ore;
+
+    @Column(name = "resources_at", nullable = false)
+    private Instant resourcesAt;
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "village_buildings", joinColumns = @JoinColumn(name = "village_id"))
+    @MapKeyColumn(name = "building")
+    @MapKeyEnumerated(EnumType.STRING)
+    @Column(name = "level", nullable = false)
+    private Map<BuildingType, Integer> buildings = new HashMap<>();
+
+    protected Village() {
+    }
+
+    public Village(long worldId, Long playerId, String name, int x, int y,
+                   Resources resources, Map<BuildingType, Integer> buildings, Instant now) {
+        this.worldId = worldId;
+        this.playerId = playerId;
+        this.name = name;
+        this.x = x;
+        this.y = y;
+        setResources(resources, now);
+        this.buildings = new HashMap<>(buildings);
+        this.createdAt = now;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public long getWorldId() {
+        return worldId;
+    }
+
+    public Long getPlayerId() {
+        return playerId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public Resources getResources() {
+        return new Resources(timber, stone, ore);
+    }
+
+    public Instant getResourcesAt() {
+        return resourcesAt;
+    }
+
+    public void setResources(Resources resources, Instant at) {
+        this.timber = resources.timber();
+        this.stone = resources.stone();
+        this.ore = resources.ore();
+        this.resourcesAt = at;
+    }
+
+    public Map<BuildingType, Integer> getBuildings() {
+        EnumMap<BuildingType, Integer> copy = new EnumMap<>(BuildingType.class);
+        copy.putAll(buildings);
+        return copy;
+    }
+
+    public int level(BuildingType type) {
+        return buildings.getOrDefault(type, 0);
+    }
+}

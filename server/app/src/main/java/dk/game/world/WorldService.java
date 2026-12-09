@@ -1,0 +1,91 @@
+package dk.game.world;
+
+import dk.game.common.GameException;
+import dk.game.config.BalanceConfigs;
+import dk.game.config.GameProperties;
+import dk.game.rules.GameConfig;
+import dk.game.village.Village;
+import dk.game.village.VillageRepository;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class WorldService {
+
+    private final WorldRepository worlds;
+    private final PlayerRepository players;
+    private final VillageRepository villages;
+    private final SpawnLocator spawnLocator;
+    private final BalanceConfigs balance;
+    private final GameProperties properties;
+    private final Clock clock;
+
+    public WorldService(WorldRepository worlds, PlayerRepository players, VillageRepository villages,
+                        SpawnLocator spawnLocator, BalanceConfigs balance, GameProperties properties, Clock clock) {
+        this.worlds = worlds;
+        this.players = players;
+        this.villages = villages;
+        this.spawnLocator = spawnLocator;
+        this.balance = balance;
+        this.properties = properties;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<World> listWorlds() {
+        return worlds.findAll().stream()
+                .sorted((a, b) -> Long.compare(a.getId(), b.getId()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public World getWorld(long worldId) {
+        return worlds.findById(worldId).orElseThrow(() -> GameException.notFound("world_not_found"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Player> playersOf(long accountId) {
+        return players.findByAccountId(accountId);
+    }
+
+    @Transactional(readOnly = true)
+    public Player playerIn(long accountId, long worldId) {
+        return players.findByAccountIdAndWorldId(accountId, worldId)
+                .orElseThrow(() -> GameException.notFound("not_joined"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Village> villagesOf(Player player) {
+        return villages.findByPlayerIdOrderByIdAsc(player.getId());
+    }
+
+    /** Creates the account's player in a world and founds its first village. */
+    @Transactional
+    public Joined join(long accountId, long worldId, String playerName) {
+        World world = getWorld(worldId);
+        if (!world.isOpenForJoin()) {
+            throw GameException.conflict("world_closed");
+        }
+        if (players.findByAccountIdAndWorldId(accountId, worldId).isPresent()) {
+            throw GameException.conflict("already_joined");
+        }
+        String name = playerName.trim();
+        if (players.nameTaken(worldId, name)) {
+            throw GameException.conflict("player_name_taken");
+        }
+        Instant now = clock.instant();
+        Player player = players.save(new Player(accountId, worldId, name, now, now.plus(properties.beginnerProtection())));
+
+        GameConfig config = balance.get(world.getConfigVersion());
+        SpawnLocator.Tile tile = spawnLocator.find(world);
+        Village village = villages.save(new Village(worldId, player.getId(), name, tile.x(), tile.y(),
+                config.startResources(), config.startBuildings(), now));
+        return new Joined(player, village);
+    }
+
+    public record Joined(Player player, Village village) {
+    }
+}

@@ -1,0 +1,74 @@
+{
+  "app": { "title": "DK game", "tagline": "Postav si dedinu, zhromaždi armádu, ovládni krajinu." },
+  "nav": { "worlds": "Svety", "logout": "Odhlásiť sa", "language": "Jazyk" },
+  "auth": {
+    "login": "Prihlásiť sa",
+    "register": "Vytvoriť účet",
+    "email": "E-mail",
+    "password": "Heslo",
+    "passwordHint": "Aspoň 8 znakov",
+    "noAccount": "Si tu nový?",
+    "haveAccount": "Už máš účet?"
+  },
+  "worlds": {
+    "title": "Vyber si svet",
+    "speed": "Rýchlosť {speed}×",
+    "mapSize": "Mapa {size} × {size}",
+    "join": "Pridať sa",
+    "play": "Hrať",
+    "playerName": "Tvoje meno v tomto svete",
+    "playerNameHint": "3 až 24 písmen, číslic, medzier, _ alebo -",
+    "closed": "Zatvorený pre nových hráčov"
+  },
+  "village": {
+    "coords": "({x}{'|'}{y})",
+    "production": "Produkcia",
+    "perHour": "{amount} za hodinu",
+    "capacity": "Sklad {amount}",
+    "population": "Obyvateľstvo",
+    "buildings": "Budovy",
+    "level": "Úroveň {level}",
+    "notBuilt": "Nepostavené",
+    "maxed": "Maximálna úroveň",
+    "nextCost": "Cena vylepšenia",
+    "buildTime": "Čas stavby",
+    "requires": "Vyžaduje {building} na úrovni {level}",
+    "upgradeSoon": "Vylepšovanie príde v ďalšej aktualizácii",
+    "protectedUntil": "Ochrana začiatočníka do {date}"
+  },
+  "resources": { "timber": "Drevo", "stone": "Kameň", "ore": "Ruda" },
+  "buildings": {
+    "keep": { "name": "Pevnosť", "description": "Srdce dediny. Vyššie úrovne zrýchľujú všetky stavby." },
+    "sawmill": { "name": "Píla", "description": "Vyrába drevo." },
+    "quarry": { "name": "Kameňolom", "description": "Ťaží kameň." },
+    "mine": { "name": "Baňa", "description": "Ťaží rudu." },
+    "storehouse": { "name": "Sklad", "description": "Zvyšuje, koľko surovín môžeš uskladniť." },
+    "granary": { "name": "Sýpka", "description": "Uživí viac ľudí, takže môžeš viac stavať a verbovať." },
+    "barracks": { "name": "Kasárne", "description": "Cvičí pechotu." },
+    "rampart": { "name": "Val", "description": "Posilňuje jednotky, ktoré bránia dedinu." },
+    "stables": { "name": "Stajne", "description": "Cvičia jazdu." }
+  },
+  "errors": {
+    "email_taken": "Účet s týmto e-mailom už existuje.",
+    "wrong_email_or_password": "Nesprávny e-mail alebo heslo.",
+    "account_banned": "Tento účet je zablokovaný.",
+    "invalid_input": "Skontroluj označené polia.",
+    "not_logged_in": "Prihlás sa, prosím.",
+    "forbidden": "Toto nemôžeš urobiť.",
+    "world_not_found": "Tento svet neexistuje.",
+    "world_closed": "Tento svet je zatvorený pre nových hráčov.",
+    "already_joined": "V tomto svete už hráš.",
+    "player_name_taken": "Toto meno je v tomto svete obsadené.",
+    "not_joined": "V tomto svete ešte nehráš.",
+    "village_not_found": "Dedina sa nenašla.",
+    "account_not_found": "Účet sa nenašiel.",
+    "network": "Server je nedostupný. Skús to o chvíľu znova.",
+    "unknown": "Niečo sa pokazilo."
+  },
+  "fields": {
+    "required": "Povinné",
+    "email": "Zadaj platný e-mail",
+    "length": "Nesprávna dĺžka",
+    "format": "Nepovolené znaky"
+  }
+}

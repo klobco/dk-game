@@ -1,0 +1,74 @@
+{
+  "app": { "title": "DK game", "tagline": "Postav si vesnici, shromáždi armádu, ovládni zemi." },
+  "nav": { "worlds": "Světy", "logout": "Odhlásit se", "language": "Jazyk" },
+  "auth": {
+    "login": "Přihlásit se",
+    "register": "Vytvořit účet",
+    "email": "E-mail",
+    "password": "Heslo",
+    "passwordHint": "Alespoň 8 znaků",
+    "noAccount": "Jsi tu nový?",
+    "haveAccount": "Už máš účet?"
+  },
+  "worlds": {
+    "title": "Vyber si svět",
+    "speed": "Rychlost {speed}×",
+    "mapSize": "Mapa {size} × {size}",
+    "join": "Připojit se",
+    "play": "Hrát",
+    "playerName": "Tvé jméno v tomto světě",
+    "playerNameHint": "3 až 24 písmen, číslic, mezer, _ nebo -",
+    "closed": "Uzavřen pro nové hráče"
+  },
+  "village": {
+    "coords": "({x}{'|'}{y})",
+    "production": "Produkce",
+    "perHour": "{amount} za hodinu",
+    "capacity": "Sklad {amount}",
+    "population": "Obyvatelstvo",
+    "buildings": "Budovy",
+    "level": "Úroveň {level}",
+    "notBuilt": "Nepostaveno",
+    "maxed": "Maximální úroveň",
+    "nextCost": "Cena vylepšení",
+    "buildTime": "Doba stavby",
+    "requires": "Vyžaduje {building} na úrovni {level}",
+    "upgradeSoon": "Vylepšování přijde v příští aktualizaci",
+    "protectedUntil": "Ochrana začátečníka do {date}"
+  },
+  "resources": { "timber": "Dřevo", "stone": "Kámen", "ore": "Ruda" },
+  "buildings": {
+    "keep": { "name": "Pevnost", "description": "Srdce vesnice. Vyšší úrovně zrychlují všechny stavby." },
+    "sawmill": { "name": "Pila", "description": "Vyrábí dřevo." },
+    "quarry": { "name": "Lom", "description": "Těží kámen." },
+    "mine": { "name": "Důl", "description": "Těží rudu." },
+    "storehouse": { "name": "Sklad", "description": "Zvyšuje, kolik surovin můžeš uskladnit." },
+    "granary": { "name": "Sýpka", "description": "Uživí více lidí, takže můžeš více stavět a verbovat." },
+    "barracks": { "name": "Kasárna", "description": "Cvičí pěchotu." },
+    "rampart": { "name": "Val", "description": "Posiluje jednotky, které brání vesnici." },
+    "stables": { "name": "Stáje", "description": "Cvičí jízdu." }
+  },
+  "errors": {
+    "email_taken": "Účet s tímto e-mailem už existuje.",
+    "wrong_email_or_password": "Nesprávný e-mail nebo heslo.",
+    "account_banned": "Tento účet je zablokován.",
+    "invalid_input": "Zkontroluj označená pole.",
+    "not_logged_in": "Přihlas se, prosím.",
+    "forbidden": "Tohle nemůžeš udělat.",
+    "world_not_found": "Tento svět neexistuje.",
+    "world_closed": "Tento svět je uzavřen pro nové hráče.",
+    "already_joined": "V tomto světě už hraješ.",
+    "player_name_taken": "Toto jméno je v tomto světě obsazené.",
+    "not_joined": "V tomto světě ještě nehraješ.",
+    "village_not_found": "Vesnice nebyla nalezena.",
+    "account_not_found": "Účet nebyl nalezen.",
+    "network": "Server je nedostupný. Zkus to za chvíli znovu.",
+    "unknown": "Něco se pokazilo."
+  },
+  "fields": {
+    "required": "Povinné",
+    "email": "Zadej platný e-mail",
+    "length": "Nesprávná délka",
+    "format": "Nepovolené znaky"
+  }
+}

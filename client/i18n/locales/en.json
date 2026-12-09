@@ -1,0 +1,74 @@
+{
+  "app": { "title": "DK game", "tagline": "Build your village, raise an army, rule the land." },
+  "nav": { "worlds": "Worlds", "logout": "Log out", "language": "Language" },
+  "auth": {
+    "login": "Log in",
+    "register": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "noAccount": "New here?",
+    "haveAccount": "Already have an account?"
+  },
+  "worlds": {
+    "title": "Choose a world",
+    "speed": "Speed {speed}×",
+    "mapSize": "Map {size} × {size}",
+    "join": "Join",
+    "play": "Play",
+    "playerName": "Your name in this world",
+    "playerNameHint": "3 to 24 letters, digits, spaces, _ or -",
+    "closed": "Closed for new players"
+  },
+  "village": {
+    "coords": "({x}{'|'}{y})",
+    "production": "Production",
+    "perHour": "{amount} per hour",
+    "capacity": "Storage {amount}",
+    "population": "Population",
+    "buildings": "Buildings",
+    "level": "Level {level}",
+    "notBuilt": "Not built",
+    "maxed": "Maximum level",
+    "nextCost": "Upgrade cost",
+    "buildTime": "Build time",
+    "requires": "Requires {building} level {level}",
+    "upgradeSoon": "Upgrading arrives in the next update",
+    "protectedUntil": "Beginner protection until {date}"
+  },
+  "resources": { "timber": "Timber", "stone": "Stone", "ore": "Ore" },
+  "buildings": {
+    "keep": { "name": "Keep", "description": "The heart of the village. Higher levels build everything faster." },
+    "sawmill": { "name": "Sawmill", "description": "Produces timber." },
+    "quarry": { "name": "Quarry", "description": "Produces stone." },
+    "mine": { "name": "Mine", "description": "Produces ore." },
+    "storehouse": { "name": "Storehouse", "description": "Raises how much of each resource you can store." },
+    "granary": { "name": "Granary", "description": "Feeds more people, so you can build and recruit more." },
+    "barracks": { "name": "Barracks", "description": "Trains infantry." },
+    "rampart": { "name": "Rampart", "description": "Strengthens the troops defending the village." },
+    "stables": { "name": "Stables", "description": "Trains cavalry." }
+  },
+  "errors": {
+    "email_taken": "An account with this email already exists.",
+    "wrong_email_or_password": "Wrong email or password.",
+    "account_banned": "This account is banned.",
+    "invalid_input": "Please check the highlighted fields.",
+    "not_logged_in": "Please log in.",
+    "forbidden": "You can't do that.",
+    "world_not_found": "This world does not exist.",
+    "world_closed": "This world is closed for new players.",
+    "already_joined": "You already play in this world.",
+    "player_name_taken": "This name is taken in this world.",
+    "not_joined": "You don't play in this world yet.",
+    "village_not_found": "Village not found.",
+    "account_not_found": "Account not found.",
+    "network": "Can't reach the server. Try again in a moment.",
+    "unknown": "Something went wrong."
+  },
+  "fields": {
+    "required": "Required",
+    "email": "Enter a valid email",
+    "length": "Wrong length",
+    "format": "Not allowed characters"
+  }
+}
