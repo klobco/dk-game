@@ -8,7 +8,7 @@ node_modules/
 .nuxt/
 .output/
 .data/
-dist/
+dist
 # IDE / OS
 .idea/
 .vscode/

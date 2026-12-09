@@ -1,0 +1,33 @@
+// Single-page app: the server (Spring Boot) holds all game logic; this client only shows state and sends requests.
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-01',
+  ssr: false,
+  devtools: { enabled: false },
+  modules: ['@nuxtjs/i18n'],
+  css: ['~/assets/main.css'],
+  app: {
+    head: {
+      title: 'DK game',
+      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+    },
+  },
+  i18n: {
+    strategy: 'no_prefix',
+    defaultLocale: 'en',
+    locales: [
+      { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' },
+      { code: 'sk', language: 'sk-SK', name: 'Slovenčina', file: 'sk.json' },
+      { code: 'cs', language: 'cs-CZ', name: 'Čeština', file: 'cs.json' },
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'dk_locale',
+      fallbackLocale: 'en',
+    },
+  },
+  nitro: {
+    devProxy: {
+      '/api': { target: 'http://localhost:8080/api', changeOrigin: true },
+    },
+  },
+})

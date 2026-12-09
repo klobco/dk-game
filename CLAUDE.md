@@ -1,0 +1,25 @@
+# DK game
+
+Original medieval browser strategy game (villages, buildings, armies, attacks, tribes). Solo project by Martin, built with AI help. Do not copy names, art or text from Tribal Wars or other games.
+
+## Layout
+
+- `server/rules` – pure Java game rules (formulas, costs, production). No Spring or database code. Balance values live in `rules/src/main/resources/balance/*.json`, never in code.
+- `server/app` – Spring Boot API: accounts, worlds, villages. Flyway migrations in `app/src/main/resources/db/migration`.
+- `client` – Nuxt (SPA mode, `ssr: false`) web client. Translations in `client/i18n/locales/{en,sk,cs}.json`.
+- `client/public/skins/<name>/manifest.json` – maps image keys (`building.sawmill`, `resource.ore`) to files. Always reference images by key through `<GameIcon name="…">`.
+- `deploy/` – Docker Compose for one server (Postgres, app, Caddy).
+
+## Rules for changes
+
+- The server decides everything: costs, timers, battles, resources. The client only displays and sends intents.
+- Every API error is `{ "code": "snake_case_key", "fields": [] }`; the client translates `errors.<code>`. Add the key to all three locale files (a test checks they match).
+- Any user-visible text goes through i18n in EN, SK and CS. Note: `|` in vue-i18n messages is a plural separator; write `{'|'}` for a literal pipe.
+- Resources are lazy: stored amount + `resources_at`, computed with `ResourceCalculator` on read. Never tick them in a job.
+- Schema changes are new Flyway migrations; never edit an applied one.
+
+## Commands
+
+- Server tests: `cd server && ./gradlew test` (needs Postgres; default `jdbc:postgresql://localhost:5432/dk_test`, user/password `dk`/`dk`, override with `DB_TEST_URL`).
+- Run server: `cd server && ./gradlew :app:bootRun` (database `dk` on localhost).
+- Client: `cd client && pnpm install && pnpm dev` (proxies `/api` to localhost:8080), `pnpm test`, `pnpm typecheck`, `pnpm build`.

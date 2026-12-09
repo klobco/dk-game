@@ -1,0 +1,19 @@
+{
+  "name": "Default",
+  "icons": {
+    "village.default": "icons/village.svg",
+    "resource.timber": "icons/timber.svg",
+    "resource.stone": "icons/stone.svg",
+    "resource.ore": "icons/ore.svg",
+    "resource.population": "icons/population.svg",
+    "building.keep": "icons/keep.svg",
+    "building.sawmill": "icons/sawmill.svg",
+    "building.quarry": "icons/quarry.svg",
+    "building.mine": "icons/mine.svg",
+    "building.storehouse": "icons/storehouse.svg",
+    "building.granary": "icons/granary.svg",
+    "building.barracks": "icons/barracks.svg",
+    "building.rampart": "icons/rampart.svg",
+    "building.stables": "icons/stables.svg"
+  }
+}
