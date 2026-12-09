@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: dk-game
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dk}
+    username: ${DB_USER:dk}
+    password: ${DB_PASSWORD:dk}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        same-site: lax
+        http-only: true
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+game:
+  # New players cannot be attacked for this long after joining a world.
+  beginner-protection: 3d

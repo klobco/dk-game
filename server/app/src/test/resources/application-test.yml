@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${DB_TEST_URL:jdbc:postgresql://localhost:5432/dk_test}
+    username: ${DB_USER:dk}
+    password: ${DB_PASSWORD:dk}
+  flyway:
+    clean-disabled: false
