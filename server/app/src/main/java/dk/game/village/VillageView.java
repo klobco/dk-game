@@ -29,6 +29,8 @@ public record VillageView(
         List<StationView> stationedHere,
         List<StationView> stationedAway,
         long unreadReports,
+        Instant protectedUntil,
+        long points,
         Instant serverTime) {
 
     public record Population(long used, long cap) {

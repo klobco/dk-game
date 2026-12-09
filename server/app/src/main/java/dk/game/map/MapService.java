@@ -5,6 +5,8 @@ import dk.game.world.Player;
 import dk.game.world.World;
 import dk.game.world.WorldService;
 import jakarta.persistence.EntityManager;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,14 +20,17 @@ public class MapService {
 
     private final WorldService worldService;
     private final EntityManager em;
+    private final Clock clock;
 
-    public MapService(WorldService worldService, EntityManager em) {
+    public MapService(WorldService worldService, EntityManager em, Clock clock) {
         this.worldService = worldService;
         this.em = em;
+        this.clock = clock;
     }
 
+    /** {@code name} is empty for abandoned villages; the client shows a translated label instead. */
     public record MapVillage(long id, int x, int y, String name, Long playerId, String playerName,
-                             boolean own, boolean abandoned) {
+                             boolean own, boolean abandoned, long points, boolean protectedPlayer) {
     }
 
     public record MapView(long worldId, int mapSize, int x, int y, int radius, List<MapVillage> villages) {
@@ -37,13 +42,14 @@ public class MapService {
             throw GameException.badRequest("invalid_radius");
         }
         Player me = worldService.playerIn(accountId, worldId);
+        Instant now = clock.instant();
         World world = worldService.getWorld(worldId);
         int size = world.getMapSize();
         int cx = Math.clamp(x, 0, size - 1);
         int cy = Math.clamp(y, 0, size - 1);
 
         List<Object[]> rows = em.createQuery("""
-                        select v.id, v.x, v.y, v.name, p.id, p.name
+                        select v.id, v.x, v.y, v.name, p.id, p.name, v.points, p.protectedUntil
                         from Village v left join Player p on p.id = v.playerId
                         where v.worldId = :world and v.x between :x1 and :x2 and v.y between :y1 and :y2
                         order by v.y, v.x""", Object[].class)
@@ -53,8 +59,10 @@ public class MapService {
                 .getResultList();
         List<MapVillage> villages = rows.stream().map(r -> {
             Long playerId = (Long) r[4];
+            Instant protectedUntil = (Instant) r[7];
             return new MapVillage((Long) r[0], (Integer) r[1], (Integer) r[2], (String) r[3], playerId,
-                    (String) r[5], me.getId().equals(playerId), playerId == null);
+                    (String) r[5], me.getId().equals(playerId), playerId == null, (Long) r[6],
+                    protectedUntil != null && protectedUntil.isAfter(now));
         }).toList();
         return new MapView(worldId, size, cx, cy, radius, villages);
     }

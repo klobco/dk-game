@@ -113,6 +113,7 @@ public class VillageService {
             BuildOrder done = queue.removeFirst();
             produceUntil(village, world, config, done.getFinishesAt());
             village.setLevel(done.getBuilding(), done.getTargetLevel());
+            village.setPoints(config.villagePoints(village.getBuildings()));
             buildOrders.delete(done);
         }
         produceUntil(village, world, config, until);
@@ -305,6 +306,8 @@ public class VillageService {
                 here,
                 away,
                 army.unreadReports(),
+                army.protectedUntil() != null && army.protectedUntil().isAfter(s.now()) ? army.protectedUntil() : null,
+                village.getPoints(),
                 s.now());
     }
 }

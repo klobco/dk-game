@@ -198,7 +198,9 @@
     "yours": "tvoje vesnice",
     "empty": "Prázdná krajina",
     "distance": "Vzdálenost: {n} políček",
-    "openVillage": "Otevřít vesnici"
+    "openVillage": "Otevřít vesnici",
+    "points": "{points} bodů",
+    "protected": "ochrana začátečníka"
   },
   "army": {
     "movements": "Vojsko na cestě",
@@ -248,5 +250,12 @@
       "defense_won": "{defender} se ubránila proti {attacker}",
       "defense_lost": "{defender} prohrála proti {attacker}"
     }
+  },
+  "ranking": {
+    "title": "Žebříček",
+    "player": "Hráč",
+    "points": "Body",
+    "villages": "Vesnice",
+    "yourRank": "Jsi {rank}. z {total} hráčů s {points} body."
   }
 }

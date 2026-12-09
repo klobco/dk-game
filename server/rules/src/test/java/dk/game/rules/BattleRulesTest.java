@@ -63,4 +63,12 @@ class BattleRulesTest {
         assertThat(config.travelSeconds(java.util.List.of(UnitType.OUTRIDER, UnitType.MARAUDER), 5, 1)).isEqualTo(5400);
         assertThat(config.travelSeconds(java.util.List.of(UnitType.SCOUT), 2, 2)).isEqualTo(540);
     }
+
+    @Test
+    void villagePointsAddUpEveryBuildingLevel() {
+        // Level 1 = 10, level 2 = 12, level 3 = 14.4 -> 14
+        assertThat(config.villagePoints(Map.of(BuildingType.KEEP, 3))).isEqualTo(36);
+        assertThat(config.villagePoints(Map.of(BuildingType.KEEP, 1, BuildingType.SAWMILL, 1))).isEqualTo(20);
+        assertThat(config.villagePoints(Map.of())).isZero();
+    }
 }

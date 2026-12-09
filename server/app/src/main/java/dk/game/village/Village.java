@@ -64,6 +64,10 @@ public class Village {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** Ranking points, kept in step with building levels. */
+    @Column(nullable = false)
+    private long points;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "village_buildings", joinColumns = @JoinColumn(name = "village_id"))
     @MapKeyColumn(name = "building")
@@ -167,5 +171,17 @@ public class Village {
         } else {
             units.put(type, total);
         }
+    }
+
+    public long getPoints() {
+        return points;
+    }
+
+    public void setPoints(long points) {
+        this.points = points;
+    }
+
+    public boolean isAbandoned() {
+        return playerId == null;
     }
 }

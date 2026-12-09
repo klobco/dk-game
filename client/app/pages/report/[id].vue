@@ -5,6 +5,7 @@ import type { VillageRef } from '~/utils/army'
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const displayName = useVillageName()
 const report = ref<ReportView | null>(null)
 const error = ref<unknown>(null)
 
@@ -17,7 +18,7 @@ onMounted(async () => {
 })
 
 function name(v: VillageRef) {
-  return `${v.name} ${t('village.coords', { x: v.x, y: v.y })}`
+  return `${displayName(v.name)} ${t('village.coords', { x: v.x, y: v.y })}`
 }
 
 const attackerRows = computed(() => report.value ? unitRows(report.value.data.attackerSent, report.value.data.attackerLost, UNIT_ORDER) : [])
@@ -28,7 +29,7 @@ const defenderRows = computed(() => report.value ? unitRows(report.value.data.de
   <FormErrors :error="error" />
   <section v-if="report" class="report">
     <p><NuxtLink to="#" @click.prevent="$router.back()">← {{ t('reports.title') }}</NuxtLink></p>
-    <h1>{{ t(`reports.kind.${report.kind}`, { attacker: report.data.attacker.name, defender: report.data.defender.name }) }}</h1>
+    <h1>{{ t(`reports.kind.${report.kind}`, { attacker: displayName(report.data.attacker.name), defender: displayName(report.data.defender.name) }) }}</h1>
     <p class="muted">{{ new Date(report.happenedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }}</p>
     <p class="outcome" :class="report.data.attackerWon ? 'won' : 'lost'">
       {{ report.data.attackerWon ? t('reports.attackerWon') : t('reports.defenderWon') }}

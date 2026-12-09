@@ -13,6 +13,7 @@ interface MapView {
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const displayName = useVillageName()
 const worldId = computed(() => Number(route.params.worldId))
 // Where distances are measured from: the village the player came from.
 const from = computed(() => {
@@ -85,7 +86,7 @@ function tileClass(tile: MapTile) {
 
 function tileLabel(tile: MapTile) {
   const coords = t('village.coords', { x: tile.x, y: tile.y })
-  return tile.village ? `${tile.village.name} ${coords}` : coords
+  return tile.village ? `${displayName(tile.village.name)} ${coords}` : coords
 }
 
 watch(() => [route.query.x, route.query.y], load)
@@ -142,9 +143,10 @@ onMounted(() => {
 
       <section v-if="selected" class="card tile-info">
         <template v-if="selected.village">
-          <h2>{{ selected.village.name }} <span class="muted">{{ t('village.coords', { x: selected.x, y: selected.y }) }}</span></h2>
+          <h2>{{ displayName(selected.village.name) }} <span class="muted">{{ t('village.coords', { x: selected.x, y: selected.y }) }}</span></h2>
           <p v-if="selected.village.abandoned">{{ t('map.abandoned') }}</p>
           <p v-else>{{ t('map.owner', { name: selected.village.playerName }) }}<template v-if="selected.village.own"> · {{ t('map.yours') }}</template></p>
+          <p class="muted">{{ t('map.points', { points: selected.village.points }) }}<template v-if="selected.village.protectedPlayer"> · 🛡 {{ t('map.protected') }}</template></p>
         </template>
         <template v-else>
           <h2>{{ t('map.empty') }} <span class="muted">{{ t('village.coords', { x: selected.x, y: selected.y }) }}</span></h2>
@@ -153,7 +155,7 @@ onMounted(() => {
         <div class="tile-actions">
           <NuxtLink v-if="selected.village?.own" :to="`/village/${selected.village.id}`" class="button">{{ t('map.openVillage') }}</NuxtLink>
           <template v-if="selected.village && fromVillage && selected.village.id !== fromVillage">
-            <NuxtLink v-if="!selected.village.own" :to="{ path: `/village/${fromVillage}/send`, query: { x: selected.x, y: selected.y, kind: 'attack' } }" class="button">{{ t('army.kind.attack') }}</NuxtLink>
+            <NuxtLink v-if="!selected.village.own && !selected.village.protectedPlayer" :to="{ path: `/village/${fromVillage}/send`, query: { x: selected.x, y: selected.y, kind: 'attack' } }" class="button">{{ t('army.kind.attack') }}</NuxtLink>
             <NuxtLink :to="{ path: `/village/${fromVillage}/send`, query: { x: selected.x, y: selected.y, kind: 'support' } }" class="button secondary-link">{{ t('army.kind.support') }}</NuxtLink>
           </template>
         </div>

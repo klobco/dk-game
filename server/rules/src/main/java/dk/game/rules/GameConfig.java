@@ -22,7 +22,9 @@ public record GameConfig(
         int buildQueueSize,
         Map<UnitType, UnitDef> units,
         double recruitSpeedupPerLevel,
-        BattleSettings battle) {
+        BattleSettings battle,
+        Growth points,
+        AbandonedSettings abandoned) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -33,8 +35,8 @@ public record GameConfig(
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
-        if (battle == null) {
-            throw new IllegalArgumentException("Balance config " + version + " has no battle settings");
+        if (battle == null || points == null || abandoned == null) {
+            throw new IllegalArgumentException("Balance config " + version + " needs battle, points and abandoned");
         }
         for (UnitType type : UnitType.values()) {
             if (!units.containsKey(type)) {
@@ -155,6 +157,17 @@ public record GameConfig(
             throw new IllegalArgumentException("No units to travel");
         }
         return Math.max(1, Math.round(slowest * 60 * distance / worldSpeed));
+    }
+
+    /** Ranking points of a village: every building level is worth {@code points.at(level)}, rounded. */
+    public long villagePoints(Map<BuildingType, Integer> levels) {
+        long total = 0;
+        for (Map.Entry<BuildingType, Integer> entry : levels.entrySet()) {
+            for (int level = 1; level <= entry.getValue(); level++) {
+                total += Math.round(points.at(level));
+            }
+        }
+        return total;
     }
 
     /** Resources a group of units can carry home. */
