@@ -14,6 +14,12 @@
     "building.granary": "icons/granary.svg",
     "building.barracks": "icons/barracks.svg",
     "building.rampart": "icons/rampart.svg",
-    "building.stables": "icons/stables.svg"
+    "building.stables": "icons/stables.svg",
+    "unit.shieldbearer": "icons/shieldbearer.svg",
+    "unit.pikeman": "icons/pikeman.svg",
+    "unit.marauder": "icons/marauder.svg",
+    "unit.scout": "icons/scout.svg",
+    "unit.outrider": "icons/outrider.svg",
+    "unit.warden": "icons/warden.svg"
   }
 }

@@ -6,6 +6,45 @@
   },
   "keepSpeedupPerLevel": 0.05,
   "buildQueueSize": 2,
+  "recruitSpeedupPerLevel": 0.06,
+  "units": {
+    "shieldbearer": {
+      "building": "barracks", "requiredLevel": 1,
+      "cost": { "timber": 45, "stone": 35, "ore": 15 }, "population": 1, "recruitSeconds": 540,
+      "unitClass": "infantry", "attack": 8, "defenseInfantry": 20, "defenseCavalry": 30,
+      "minutesPerTile": 18, "carry": 20
+    },
+    "pikeman": {
+      "building": "barracks", "requiredLevel": 1,
+      "cost": { "timber": 40, "stone": 30, "ore": 30 }, "population": 1, "recruitSeconds": 600,
+      "unitClass": "infantry", "attack": 12, "defenseInfantry": 15, "defenseCavalry": 55,
+      "minutesPerTile": 18, "carry": 15
+    },
+    "marauder": {
+      "building": "barracks", "requiredLevel": 2,
+      "cost": { "timber": 55, "stone": 30, "ore": 50 }, "population": 1, "recruitSeconds": 660,
+      "unitClass": "infantry", "attack": 45, "defenseInfantry": 10, "defenseCavalry": 5,
+      "minutesPerTile": 18, "carry": 15
+    },
+    "scout": {
+      "building": "stables", "requiredLevel": 1,
+      "cost": { "timber": 50, "stone": 50, "ore": 20 }, "population": 2, "recruitSeconds": 450,
+      "unitClass": "scout", "attack": 0, "defenseInfantry": 2, "defenseCavalry": 1,
+      "minutesPerTile": 9, "carry": 0
+    },
+    "outrider": {
+      "building": "stables", "requiredLevel": 1,
+      "cost": { "timber": 120, "stone": 100, "ore": 150 }, "population": 4, "recruitSeconds": 900,
+      "unitClass": "cavalry", "attack": 120, "defenseInfantry": 25, "defenseCavalry": 35,
+      "minutesPerTile": 10, "carry": 80
+    },
+    "warden": {
+      "building": "stables", "requiredLevel": 3,
+      "cost": { "timber": 220, "stone": 180, "ore": 400 }, "population": 6, "recruitSeconds": 1800,
+      "unitClass": "cavalry", "attack": 150, "defenseInfantry": 200, "defenseCavalry": 90,
+      "minutesPerTile": 11, "carry": 50
+    }
+  },
   "buildings": {
     "keep": {
       "maxLevel": 30,

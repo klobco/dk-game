@@ -54,3 +54,7 @@ button.secondary { background: none; color: var(--accent); border: 1px solid var
 .queue { margin-bottom: 1rem; }
 .queue ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .queue-item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+
+.tabs { display: flex; gap: .5rem; margin: 1rem 0; }
+.tabs button { display: flex; align-items: center; gap: .4rem; flex: 1; justify-content: center; background: transparent; color: inherit; border: 2px solid var(--line); }
+.tabs button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }

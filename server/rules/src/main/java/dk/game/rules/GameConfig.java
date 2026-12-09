@@ -19,7 +19,9 @@ public record GameConfig(
         Map<BuildingType, Integer> startBuildings,
         Map<BuildingType, BuildingDef> buildings,
         double keepSpeedupPerLevel,
-        int buildQueueSize) {
+        int buildQueueSize,
+        Map<UnitType, UnitDef> units,
+        double recruitSpeedupPerLevel) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -29,6 +31,12 @@ public record GameConfig(
         }
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
+        units = new EnumMap<>(units);
+        for (UnitType type : UnitType.values()) {
+            if (!units.containsKey(type)) {
+                throw new IllegalArgumentException("Balance config " + version + " has no unit " + type.key());
+            }
+        }
         for (BuildingType type : BuildingType.values()) {
             if (!buildings.containsKey(type)) {
                 throw new IllegalArgumentException("Balance config " + version + " has no building " + type.key());
@@ -107,6 +115,28 @@ public record GameConfig(
     /** Extra population that upgrading a building to {@code level} uses. */
     public long populationForLevel(BuildingType type, int level) {
         return Math.round(building(type).population().at(level));
+    }
+
+    public UnitDef unit(UnitType type) {
+        return units.get(type);
+    }
+
+    /** Milliseconds to train one unit; each level of its building above 1 makes training faster. */
+    public long recruitMillisPerUnit(UnitType type, int buildingLevel, double worldSpeed) {
+        UnitDef def = unit(type);
+        double seconds = def.recruitSeconds()
+                * Math.pow(1 - recruitSpeedupPerLevel, Math.max(0, buildingLevel - 1))
+                / worldSpeed;
+        return Math.max(1000, Math.round(seconds * 1000));
+    }
+
+    /** Population used by units (at home, away or still in training). */
+    public long populationOfUnits(Map<UnitType, Long> counts) {
+        long used = 0;
+        for (Map.Entry<UnitType, Long> entry : counts.entrySet()) {
+            used += entry.getValue() * unit(entry.getKey()).population();
+        }
+        return used;
     }
 
     private double production(BuildingType type, Map<BuildingType, Integer> levels) {

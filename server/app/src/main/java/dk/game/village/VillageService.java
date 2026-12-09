@@ -7,6 +7,8 @@ import dk.game.rules.BuildingType;
 import dk.game.rules.GameConfig;
 import dk.game.rules.ResourceCalculator;
 import dk.game.rules.Resources;
+import dk.game.rules.UnitDef;
+import dk.game.rules.UnitType;
 import dk.game.world.Player;
 import dk.game.world.PlayerRepository;
 import dk.game.world.World;
@@ -17,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,15 +34,17 @@ public class VillageService {
 
     private final VillageRepository villages;
     private final BuildOrderRepository buildOrders;
+    private final RecruitOrderRepository recruitOrders;
     private final PlayerRepository players;
     private final WorldRepository worlds;
     private final BalanceConfigs balance;
     private final Clock clock;
 
-    public VillageService(VillageRepository villages, BuildOrderRepository buildOrders, PlayerRepository players,
-                          WorldRepository worlds, BalanceConfigs balance, Clock clock) {
+    public VillageService(VillageRepository villages, BuildOrderRepository buildOrders,
+                          RecruitOrderRepository recruitOrders, PlayerRepository players, WorldRepository worlds, BalanceConfigs balance, Clock clock) {
         this.villages = villages;
         this.buildOrders = buildOrders;
+        this.recruitOrders = recruitOrders;
         this.players = players;
         this.worlds = worlds;
         this.balance = balance;
@@ -47,7 +52,8 @@ public class VillageService {
     }
 
     /** A village locked for this transaction and settled to {@code now}, with its world and balance config. */
-    public record Settled(Village village, World world, GameConfig config, List<BuildOrder> queue, Instant now) {
+    public record Settled(Village village, World world, GameConfig config, List<BuildOrder> queue,
+                          List<RecruitOrder> recruitQueue, Instant now) {
     }
 
     /** Locks and settles a village the account owns. Other accounts get "not found", never "forbidden". */
@@ -77,7 +83,19 @@ public class VillageService {
             buildOrders.delete(done);
         }
         produceUntil(village, world, config, now);
-        return new Settled(village, world, config, queue, now);
+
+        // Units finish one by one; each finished unit moves home at once. Training times were fixed when
+        // ordering, so the order of builds and units does not matter here.
+        List<RecruitOrder> recruitQueue = new ArrayList<>();
+        for (RecruitOrder order : recruitOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId)) {
+            village.addUnits(order.getUnit(), order.collect(now));
+            if (order.isComplete()) {
+                recruitOrders.delete(order);
+            } else {
+                recruitQueue.add(order);
+            }
+        }
+        return new Settled(village, world, config, queue, recruitQueue, now);
     }
 
     private static void produceUntil(Village village, World world, GameConfig config, Instant until) {
@@ -108,8 +126,26 @@ public class VillageService {
         return levels;
     }
 
+    /** Population used by units at home and units still in training. */
+    static long unitPopulation(Village village, List<RecruitOrder> recruitQueue, GameConfig config) {
+        Map<UnitType, Long> counts = village.getUnits();
+        for (RecruitOrder order : recruitQueue) {
+            counts.merge(order.getUnit(), (long) order.remaining(), Long::sum);
+        }
+        return config.populationOfUnits(counts);
+    }
+
+    /** Population used by buildings (after the build queue) and units (including those in training). */
+    static long populationUsed(Settled s) {
+        return s.config().populationUsed(queuedLevels(s.village(), s.queue()))
+                + unitPopulation(s.village(), s.recruitQueue(), s.config());
+    }
+
     /** Why the next upgrade of {@code type} can't be ordered, ignoring resources; null when it can. */
-    static String blockedBy(BuildingType type, Village village, List<BuildOrder> queue, GameConfig config) {
+    static String blockedBy(BuildingType type, Settled s) {
+        Village village = s.village();
+        List<BuildOrder> queue = s.queue();
+        GameConfig config = s.config();
         Map<BuildingType, Integer> queued = queuedLevels(village, queue);
         BuildingDef def = config.building(type);
         int target = queued.getOrDefault(type, 0) + 1;
@@ -124,7 +160,7 @@ public class VillageService {
         if (queue.size() >= config.buildQueueSize()) {
             return "queue_full";
         }
-        long populationAfter = config.populationUsed(queued) + config.populationForLevel(type, target);
+        long populationAfter = populationUsed(s) + config.populationForLevel(type, target);
         if (populationAfter > config.populationCap(village.getBuildings())) {
             return "not_enough_population";
         }
@@ -156,12 +192,41 @@ public class VillageService {
                     maxed ? null : config.upgradeCost(type, queuedLevel + 1),
                     maxed ? null : config.buildSeconds(type, queuedLevel + 1, keepAfterQueue, world.getSpeed()),
                     missing,
-                    blockedBy(type, village, s.queue(), config)));
+                    blockedBy(type, s)));
         }
 
         List<VillageView.QueuedBuild> queue = s.queue().stream()
                 .map(o -> new VillageView.QueuedBuild(o.getId(), o.getBuilding().key(), o.getTargetLevel(),
                         o.getStartsAt(), o.getFinishesAt()))
+                .toList();
+
+        List<VillageView.Unit> units = new ArrayList<>();
+        for (UnitType type : UnitType.values()) {
+            UnitDef def = config.unit(type);
+            int buildingLevel = village.level(def.building());
+            long training = s.recruitQueue().stream()
+                    .filter(o -> o.getUnit() == type).mapToLong(RecruitOrder::remaining).sum();
+            units.add(new VillageView.Unit(
+                    type.key(),
+                    def.building().key(),
+                    def.requiredLevel(),
+                    village.units(type),
+                    training,
+                    def.cost(),
+                    def.population(),
+                    buildingLevel > 0 ? config.recruitMillisPerUnit(type, buildingLevel, world.getSpeed()) : null,
+                    def.unitClass().name().toLowerCase(Locale.ROOT),
+                    def.attack(),
+                    def.defenseInfantry(),
+                    def.defenseCavalry(),
+                    def.minutesPerTile() / world.getSpeed(),
+                    def.carry(),
+                    buildingLevel < def.requiredLevel() ? "building_too_low" : null));
+        }
+
+        List<VillageView.QueuedRecruit> recruitQueue = s.recruitQueue().stream()
+                .map(o -> new VillageView.QueuedRecruit(o.getId(), o.getBuilding().key(), o.getUnit().key(),
+                        o.getCount(), o.getDone(), o.getPerUnitMillis(), o.getStartsAt(), o.getFinishesAt()))
                 .toList();
 
         return new VillageView(
@@ -173,10 +238,12 @@ public class VillageService {
                 village.getResources().floor(),
                 config.productionPerHour(levels, world.getSpeed()),
                 config.storageCapacity(levels),
-                new VillageView.Population(config.populationUsed(queued), config.populationCap(levels)),
+                new VillageView.Population(populationUsed(s), config.populationCap(levels)),
                 buildings,
                 queue,
                 config.buildQueueSize(),
+                units,
+                recruitQueue,
                 s.now());
     }
 }

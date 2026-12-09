@@ -2,6 +2,8 @@
 import { RESOURCE_KEYS, canAfford, resourcesAfter, type Resources } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
 import { secondsUntil, serverOffsetMs } from '~/utils/time'
+import type { QueuedRecruit } from '~/utils/recruit'
+import type { Unit } from '~/components/RecruitPanel.vue'
 
 interface Building {
   key: string
@@ -32,6 +34,8 @@ interface VillageView {
   buildings: Building[]
   buildQueue: QueuedBuild[]
   buildQueueSize: number
+  units: Unit[]
+  recruitQueue: QueuedRecruit[]
   serverTime: string
 }
 
@@ -41,6 +45,7 @@ const village = ref<VillageView | null>(null)
 const error = ref<unknown>(null)
 const actionError = ref<unknown>(null)
 const busy = ref(false)
+const tab = ref<'buildings' | 'troops'>('buildings')
 // Resources tick from the moment the response arrived, using the local clock; countdowns use the server's clock.
 const loadedAt = ref(0)
 const offset = ref(0)
@@ -63,11 +68,15 @@ async function load() {
   }
 }
 
-async function upgrade(b: Building) {
+function upgrade(b: Building) {
+  return act('/build', { method: 'POST', body: { building: b.key } })
+}
+
+async function act(path: string, options: Parameters<typeof api>[1]) {
   busy.value = true
   actionError.value = null
   try {
-    show(await api<VillageView>(`/api/villages/${route.params.id}/build`, { method: 'POST', body: { building: b.key } }))
+    show(await api<VillageView>(`/api/villages/${route.params.id}${path}`, options))
   } catch (e) {
     actionError.value = e
   } finally {
@@ -75,25 +84,29 @@ async function upgrade(b: Building) {
   }
 }
 
-async function cancel(order: QueuedBuild) {
-  busy.value = true
-  actionError.value = null
-  try {
-    show(await api<VillageView>(`/api/villages/${route.params.id}/build/${order.id}`, { method: 'DELETE' }))
-  } catch (e) {
-    actionError.value = e
-  } finally {
-    busy.value = false
-  }
+function cancel(order: QueuedBuild) {
+  return act(`/build/${order.id}`, { method: 'DELETE' })
+}
+
+function recruit(unit: string, count: number) {
+  return act('/recruit', { method: 'POST', body: { unit, count } })
+}
+
+function cancelRecruit(order: QueuedRecruit) {
+  return act(`/recruit/${order.id}`, { method: 'DELETE' })
 }
 
 onMounted(() => {
   load()
   timer = setInterval(async () => {
     now.value = Date.now()
-    // When the first order finishes, ask the server for the new state (it applies the upgrade).
-    const first = village.value?.buildQueue[0]
-    if (first && !refreshing && secondsUntil(first.finishesAt, now.value, offset.value) === 0) {
+    // When a build order or a whole recruit batch finishes, ask the server for the new state.
+    // Single units finishing inside a batch are counted locally (RecruitPanel) without a request.
+    const v = village.value
+    const due = (iso: string) => secondsUntil(iso, now.value, offset.value) === 0
+    const first = v?.buildQueue[0]
+    const batchDone = v?.recruitQueue.some(o => due(o.finishesAt))
+    if (v && !refreshing && ((first && due(first.finishesAt)) || batchDone)) {
       refreshing = true
       await load()
       refreshing = false
@@ -115,6 +128,9 @@ function remaining(order: QueuedBuild) {
 function finishClock(order: QueuedBuild) {
   return new Date(Date.parse(order.finishesAt) - offset.value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
+
+const buildingLevels = computed(() =>
+  Object.fromEntries((village.value?.buildings ?? []).map(b => [b.key, b.level])) as Record<string, number>)
 
 function canUpgrade(b: Building) {
   return !busy.value && !b.blockedBy && !!b.nextCost && !!current.value && canAfford(current.value, b.nextCost)
@@ -147,6 +163,32 @@ function canUpgrade(b: Building) {
       </div>
     </div>
 
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" :aria-selected="tab === 'buildings'" :class="{ active: tab === 'buildings' }" @click="tab = 'buildings'">
+        <GameIcon name="building.keep" :size="20" /> {{ t('village.buildings') }}
+      </button>
+      <button type="button" role="tab" :aria-selected="tab === 'troops'" :class="{ active: tab === 'troops' }" @click="tab = 'troops'">
+        <GameIcon name="building.barracks" :size="20" /> {{ t('village.troops') }}
+      </button>
+    </nav>
+
+    <FormErrors :error="actionError" />
+
+    <RecruitPanel
+      v-if="tab === 'troops'"
+      :units="village.units"
+      :recruit-queue="village.recruitQueue"
+      :building-levels="buildingLevels"
+      :resources="current"
+      :free-population="village.population.cap - village.population.used"
+      :server-now="now + offset"
+      :offset="offset"
+      :busy="busy"
+      @recruit="recruit"
+      @cancel="cancelRecruit"
+    />
+
+    <template v-else>
     <section class="card queue">
       <h2>{{ t('village.queue') }} <small class="muted">{{ village.buildQueue.length }} / {{ village.buildQueueSize }}</small></h2>
       <p v-if="!village.buildQueue.length" class="muted">{{ t('village.queueEmpty') }}</p>
@@ -162,8 +204,6 @@ function canUpgrade(b: Building) {
         </li>
       </ol>
     </section>
-
-    <FormErrors :error="actionError" />
 
     <h2>{{ t('village.buildings') }}</h2>
     <ul class="buildings">
@@ -194,5 +234,6 @@ function canUpgrade(b: Building) {
         </div>
       </li>
     </ul>
+    </template>
   </section>
 </template>

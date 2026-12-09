@@ -46,7 +46,27 @@
     "cancel": "Cancel",
     "upgradeTo": "Upgrade to level {level}",
     "build": "Build",
-    "finishesAt": "done at {time}"
+    "finishesAt": "done at {time}",
+    "troops": "Troops",
+    "noTroops": "No troops in the village yet.",
+    "recruit": "Recruit",
+    "recruitQueue": "Training",
+    "recruitEmpty": "No units in training.",
+    "readyOf": "{done} of {count} ready",
+    "nextUnit": "next in {time}",
+    "max": "Max",
+    "requiresBuilding": "Requires {building} level {level}",
+    "buildFirst": "Build the {building} to recruit here.",
+    "perUnit": "per unit",
+    "atHome": "At home: {count}",
+    "inTraining": "in training: {count}",
+    "stats": {
+      "attack": "Attack",
+      "defenseInfantry": "Defense vs infantry",
+      "defenseCavalry": "Defense vs cavalry",
+      "speed": "Minutes per tile",
+      "carry": "Carry"
+    }
   },
   "resources": {
     "timber": "Timber",
@@ -114,12 +134,42 @@
     "not_enough_resources": "Not enough resources.",
     "can_only_cancel_last": "Only the last order in the queue can be cancelled.",
     "build_order_not_found": "This order no longer exists.",
-    "unknown_building": "Unknown building."
+    "unknown_building": "Unknown building.",
+    "building_too_low": "The building level is too low for this unit.",
+    "invalid_count": "Enter how many units to recruit.",
+    "unknown_unit": "Unknown unit.",
+    "recruit_order_not_found": "This order no longer exists."
   },
   "fields": {
     "required": "Required",
     "email": "Enter a valid email",
     "length": "Wrong length",
     "format": "Not allowed characters"
+  },
+  "units": {
+    "shieldbearer": {
+      "name": "Shieldbearer",
+      "description": "Cheap defender behind a big shield. Strong against cavalry."
+    },
+    "pikeman": {
+      "name": "Pikeman",
+      "description": "Long pike that stops riders. The best defense against cavalry."
+    },
+    "marauder": {
+      "name": "Marauder",
+      "description": "Axe fighter for attacks. Weak in defense."
+    },
+    "scout": {
+      "name": "Scout",
+      "description": "Fast rider who spies on other villages."
+    },
+    "outrider": {
+      "name": "Outrider",
+      "description": "Fast light cavalry for raids. Carries a lot of loot."
+    },
+    "warden": {
+      "name": "Warden",
+      "description": "Heavy armoured rider. Strong in defense, good in attack."
+    }
   }
 }

@@ -33,7 +33,7 @@ public class BuildService {
         GameConfig config = s.config();
         List<BuildOrder> queue = s.queue();
 
-        String blocked = VillageService.blockedBy(type, village, queue, config);
+        String blocked = VillageService.blockedBy(type, s);
         if (blocked != null) {
             throw GameException.conflict(blocked);
         }

@@ -2,6 +2,7 @@ package dk.game.village;
 
 import dk.game.rules.BuildingType;
 import dk.game.rules.Resources;
+import dk.game.rules.UnitType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -70,6 +71,14 @@ public class Village {
     @Column(name = "level", nullable = false)
     private Map<BuildingType, Integer> buildings = new HashMap<>();
 
+    /** Units at home, trained here. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "village_units", joinColumns = @JoinColumn(name = "village_id"))
+    @MapKeyColumn(name = "unit")
+    @MapKeyEnumerated(EnumType.STRING)
+    @Column(name = "count", nullable = false)
+    private Map<UnitType, Long> units = new HashMap<>();
+
     protected Village() {
     }
 
@@ -136,5 +145,27 @@ public class Village {
 
     public int level(BuildingType type) {
         return buildings.getOrDefault(type, 0);
+    }
+
+    public Map<UnitType, Long> getUnits() {
+        EnumMap<UnitType, Long> copy = new EnumMap<>(UnitType.class);
+        copy.putAll(units);
+        return copy;
+    }
+
+    public long units(UnitType type) {
+        return units.getOrDefault(type, 0L);
+    }
+
+    public void addUnits(UnitType type, long count) {
+        long total = units(type) + count;
+        if (total < 0) {
+            throw new IllegalStateException("Negative unit count for " + type);
+        }
+        if (total == 0) {
+            units.remove(type);
+        } else {
+            units.put(type, total);
+        }
     }
 }
