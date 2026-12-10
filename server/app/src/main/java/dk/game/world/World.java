@@ -69,6 +69,36 @@ public class World {
     protected World() {
     }
 
+    public World(WorldSettings settings) {
+        apply(settings);
+    }
+
+    /** Takes over an admin's settings. The map size and balance version are fixed once a world has villages. */
+    public void apply(WorldSettings s) {
+        this.name = s.name();
+        this.speed = s.speed();
+        this.unitSpeed = s.unitSpeed();
+        this.recruitSpeed = s.recruitSpeed();
+        this.buildSpeed = s.buildSpeed();
+        this.productionSpeed = s.productionSpeed();
+        this.traderSpeed = s.traderSpeed();
+        this.researchSpeed = s.researchSpeed();
+        this.allegianceSpeed = s.allegianceSpeed();
+        this.crownCost = s.crownCost();
+        this.beginnerProtectionHours = s.beginnerProtectionHours();
+        this.mapSize = s.mapSize();
+        this.configVersion = s.configVersion();
+        this.openForJoin = s.openForJoin();
+        this.startsAt = s.startsAt();
+        this.endsAt = s.endsAt();
+    }
+
+    public WorldSettings settings() {
+        return new WorldSettings(name, speed, unitSpeed, recruitSpeed, buildSpeed, productionSpeed, traderSpeed,
+                researchSpeed, allegianceSpeed, crownCost, beginnerProtectionHours, mapSize, configVersion,
+                openForJoin, startsAt, endsAt);
+    }
+
     public Long getId() {
         return id;
     }

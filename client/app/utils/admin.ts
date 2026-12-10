@@ -1,0 +1,88 @@
+// Types and helpers for the admin portal.
+
+export interface WorldSettings {
+  name: string
+  speed: number
+  unitSpeed: number
+  recruitSpeed: number
+  buildSpeed: number
+  productionSpeed: number
+  traderSpeed: number
+  researchSpeed: number
+  allegianceSpeed: number
+  crownCost: number
+  beginnerProtectionHours: number
+  mapSize: number
+  configVersion: string
+  openForJoin: boolean
+  startsAt: string
+  endsAt: string | null
+}
+
+export interface AdminWorld {
+  id: number
+  settings: WorldSettings
+  stats: { players: number; villages: number; abandoned: number }
+}
+
+export interface AccountRow {
+  id: number
+  email: string
+  role: 'PLAYER' | 'ADMIN'
+  createdAt: string
+  banned: boolean
+  bannedUntil: string | null
+  banReason: string | null
+  locale: string
+  playerNames: string[]
+}
+
+export interface PlayerRow {
+  id: number
+  accountId: number
+  accountEmail: string
+  worldId: number
+  worldName: string
+  name: string
+  villages: number
+  points: number
+  createdAt: string
+  protectedUntil: string | null
+}
+
+export interface LogEntry {
+  id: number
+  adminId: number
+  adminEmail: string
+  action: string
+  targetType: string
+  targetId: number | null
+  details: string
+  at: string
+}
+
+/** Multipliers on the balance data, in the order the form shows them. */
+export const MULTIPLIERS = [
+  'speed', 'unitSpeed', 'recruitSpeed', 'buildSpeed', 'productionSpeed', 'traderSpeed', 'researchSpeed',
+  'allegianceSpeed', 'crownCost',
+] as const
+
+export function newWorld(version: string, now = new Date()): WorldSettings {
+  return {
+    name: '', speed: 1, unitSpeed: 1, recruitSpeed: 1, buildSpeed: 1, productionSpeed: 1, traderSpeed: 1,
+    researchSpeed: 1, allegianceSpeed: 1, crownCost: 1, beginnerProtectionHours: 72, mapSize: 500,
+    configVersion: version, openForJoin: true, startsAt: now.toISOString(), endsAt: null,
+  }
+}
+
+/** ISO time to the value of an <input type="datetime-local"> (local time, minutes). */
+export function toLocalInput(iso: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+export function fromLocalInput(value: string): string | null {
+  return value ? new Date(value).toISOString() : null
+}

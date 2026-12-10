@@ -85,4 +85,8 @@ public class Player {
     public void mintCrowns(long count) {
         crownsMinted += count;
     }
+
+    public void rename(String name) {
+        this.name = name;
+    }
 }

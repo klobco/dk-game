@@ -98,3 +98,9 @@ button.secondary:hover:not(:disabled) { background: linear-gradient(#fff3da, #ea
 
 /* Table headers share the parchment bar look. */
 .bar-head, thead th { background: linear-gradient(#e3cb98, #d4b57a); color: #2e1a0b; }
+
+/* Admin portal tables */
+.admin-table { width: 100%; border-collapse: collapse; background: var(--panel); margin-bottom: .8rem; }
+.admin-table th, .admin-table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.admin-table tbody th { background: none; font-weight: 700; }
+.admin-table tbody tr:hover { background: rgba(124, 31, 16, .05); }

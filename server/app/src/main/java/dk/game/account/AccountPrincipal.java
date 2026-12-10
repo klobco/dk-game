@@ -9,8 +9,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 /** The logged-in account as Spring Security sees it. */
 public record AccountPrincipal(long accountId, String email, String passwordHash, boolean banned) implements UserDetails {
 
-    static AccountPrincipal from(Account account) {
-        return new AccountPrincipal(account.getId(), account.getEmail(), account.getPasswordHash(), account.getBannedAt() != null);
+    static AccountPrincipal from(Account account, java.time.Instant now) {
+        return new AccountPrincipal(account.getId(), account.getEmail(), account.getPasswordHash(), account.isBanned(now));
     }
 
     @Override
