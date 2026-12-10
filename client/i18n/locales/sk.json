@@ -83,7 +83,9 @@
     "nextLevel": "Úroveň {level}",
     "now": "Teraz",
     "upgradeInKeep": "Budovy sa stavajú a vylepšujú iba v budove {building}.",
-    "inLine": "čaká"
+    "inLine": "čaká",
+    "researchInSmithy": "Vyskúmaj ju v budove {building}.",
+    "techLevel": "Úroveň {level}"
   },
   "resources": {
     "timber": "Drevo",
@@ -126,6 +128,10 @@
     "stables": {
       "name": "Stajne",
       "description": "Cvičia jazdu."
+    },
+    "smithy": {
+      "name": "Kováčska dielňa",
+      "description": "Skúma nové jednotky a vylepšuje ich zbrane a zbroj."
     }
   },
   "errors": {
@@ -165,7 +171,12 @@
     "target_protected": "Tento hráč má ochranu pre začiatočníkov.",
     "station_not_found": "Toto vojsko tam už nie je.",
     "report_not_found": "Správa sa nenašla.",
-    "player_not_found": "Hráč neexistuje."
+    "player_not_found": "Hráč neexistuje.",
+    "not_researched": "Najprv túto jednotku vyskúmaj v kováčskej dielni.",
+    "smithy_too_low": "Kováčska dielňa má príliš nízku úroveň.",
+    "research_busy": "Kováčska dielňa už niečo skúma.",
+    "tech_maxed": "Jednotka je už úplne vylepšená.",
+    "research_not_found": "Výskum neexistuje."
   },
   "fields": {
     "required": "Povinné",
@@ -301,7 +312,8 @@
     "population_cap": "Limit populácie",
     "build_time_percent": "Čas stavby",
     "training_time_percent": "Čas výcviku",
-    "defense_bonus_percent": "Bonus k obrane"
+    "defense_bonus_percent": "Bonus k obrane",
+    "research_time_percent": "Čas výskumu"
   },
   "profile": {
     "you": "(ty)",
@@ -313,5 +325,21 @@
     "villageList": "Dediny ({n})",
     "village": "Dedina",
     "coords": "Súradnice"
+  },
+  "smithy": {
+    "title": "Výskum a vylepšenia",
+    "intro": "Vyskúmaj nové jednotky a potom ich vylepšuj. Každá úroveň pridá {bonus} % k útoku aj obrane.",
+    "running": "Prebieha",
+    "none": "Nič sa neskúma.",
+    "unit": "Jednotka",
+    "level": "Úroveň",
+    "next": "Ďalej",
+    "research": "Vyskúmať",
+    "upgrade": "Vylepšiť na {level}",
+    "needsSmithy": "Treba dielňu úr. {level}",
+    "notResearched": "nevyskúmané",
+    "maxed": "úplne vylepšené",
+    "cancel": "Zrušiť",
+    "finishesAt": "hotovo o {time}"
   }
 }

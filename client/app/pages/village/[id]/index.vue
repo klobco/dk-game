@@ -13,6 +13,7 @@ const SPOTS: Record<string, { x: number; y: number }> = {
   keep: { x: 50, y: 36 },
   barracks: { x: 27, y: 58 },
   stables: { x: 73, y: 60 },
+  smithy: { x: 50, y: 62 },
   rampart: { x: 50, y: 86 },
   sawmill: { x: 12, y: 20 },
   quarry: { x: 88, y: 18 },

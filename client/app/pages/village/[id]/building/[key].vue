@@ -12,7 +12,7 @@ const trains = computed(() => (village.value?.units ?? []).some(u => u.building 
 
 const detail = ref<BuildingDetail | null>(null)
 async function loadDetail() {
-  if (key.value === 'keep' || trains.value) return
+  if (key.value === 'keep' || key.value === 'smithy' || trains.value) return
   try {
     detail.value = await api<BuildingDetail>(`/api/villages/${route.params.id}/buildings/${key.value}`)
   } catch {
@@ -59,6 +59,8 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
       </ul>
     </template>
 
+    <SmithyPanel v-else-if="key === 'smithy' && building.level > 0" />
+    <p v-else-if="key === 'smithy'" class="muted">{{ t('village.buildFirst', { building: t('buildings.smithy.name') }) }}</p>
     <RecruitPanel v-else-if="trains && building.level > 0" :building="key" />
     <p v-else-if="trains" class="muted">{{ t('village.buildFirst', { building: t(`buildings.${key}.name`) }) }}</p>
 

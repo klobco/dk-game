@@ -18,6 +18,7 @@ import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.EnumMap;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -82,6 +83,14 @@ public class Village {
     @MapKeyEnumerated(EnumType.STRING)
     @Column(name = "count", nullable = false)
     private Map<UnitType, Long> units = new HashMap<>();
+
+    /** Smithy tech levels researched here; units known from the start have no entry until upgraded. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "village_techs", joinColumns = @JoinColumn(name = "village_id"))
+    @MapKeyColumn(name = "unit")
+    @MapKeyEnumerated(EnumType.STRING)
+    @Column(name = "level", nullable = false)
+    private Map<UnitType, Integer> techs = new HashMap<>();
 
     protected Village() {
     }
@@ -149,6 +158,14 @@ public class Village {
 
     public int level(BuildingType type) {
         return buildings.getOrDefault(type, 0);
+    }
+
+    public Map<UnitType, Integer> getTechs() {
+        return Collections.unmodifiableMap(techs);
+    }
+
+    public void setTech(UnitType type, int level) {
+        techs.put(type, level);
     }
 
     public Map<UnitType, Long> getUnits() {

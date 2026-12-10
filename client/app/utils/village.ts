@@ -58,7 +58,7 @@ export interface BuildingDetail {
 
 // Buildings that train units, and which building trains which unit, follow the server's balance data
 // (each unit carries its building); this list only fixes the order of the building menu.
-export const BUILDING_ORDER = ['keep', 'barracks', 'stables', 'rampart', 'sawmill', 'quarry', 'mine', 'storehouse', 'granary']
+export const BUILDING_ORDER = ['keep', 'barracks', 'stables', 'smithy', 'rampart', 'sawmill', 'quarry', 'mine', 'storehouse', 'granary']
 
 // Seconds until a resource reaches the storage limit, or null when it does not grow or is already full.
 export function secondsUntilFull(amount: number, perHour: number, capacity: number): number | null {

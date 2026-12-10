@@ -83,7 +83,9 @@
     "nextLevel": "Level {level}",
     "now": "Now",
     "upgradeInKeep": "Buildings are built and upgraded only in the {building}.",
-    "inLine": "waiting"
+    "inLine": "waiting",
+    "researchInSmithy": "Research it in the {building}.",
+    "techLevel": "Level {level}"
   },
   "resources": {
     "timber": "Timber",
@@ -126,6 +128,10 @@
     "stables": {
       "name": "Stables",
       "description": "Trains cavalry."
+    },
+    "smithy": {
+      "name": "Smithy",
+      "description": "Researches new units and upgrades their weapons and armour."
     }
   },
   "errors": {
@@ -165,7 +171,12 @@
     "target_protected": "This player is under beginner protection.",
     "station_not_found": "These troops are no longer there.",
     "report_not_found": "Report not found.",
-    "player_not_found": "Player not found."
+    "player_not_found": "Player not found.",
+    "not_researched": "Research this unit in the Smithy first.",
+    "smithy_too_low": "The Smithy level is too low.",
+    "research_busy": "The Smithy is already researching something.",
+    "tech_maxed": "This unit is fully upgraded.",
+    "research_not_found": "Research not found."
   },
   "fields": {
     "required": "Required",
@@ -301,7 +312,8 @@
     "population_cap": "Population limit",
     "build_time_percent": "Build time",
     "training_time_percent": "Training time",
-    "defense_bonus_percent": "Defense bonus"
+    "defense_bonus_percent": "Defense bonus",
+    "research_time_percent": "Research time"
   },
   "profile": {
     "you": "(you)",
@@ -313,5 +325,21 @@
     "villageList": "Villages ({n})",
     "village": "Village",
     "coords": "Coordinates"
+  },
+  "smithy": {
+    "title": "Research and upgrades",
+    "intro": "Research new units, then upgrade them. Each level adds {bonus} % to attack and defense.",
+    "running": "In progress",
+    "none": "Nothing is being researched.",
+    "unit": "Unit",
+    "level": "Level",
+    "next": "Next",
+    "research": "Research",
+    "upgrade": "Upgrade to {level}",
+    "needsSmithy": "Needs Smithy {level}",
+    "notResearched": "not researched",
+    "maxed": "fully upgraded",
+    "cancel": "Cancel",
+    "finishesAt": "done at {time}"
   }
 }
