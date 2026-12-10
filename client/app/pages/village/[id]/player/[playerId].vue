@@ -129,7 +129,7 @@ function far(v: ProfileVillage) {
   .profile-grid { grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
 }
 .panel { display: grid; gap: .5rem; }
-.bar { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .3rem .5rem; background: var(--panel); border-bottom: 2px solid var(--line); font-size: 1rem; }
+.bar { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .3rem .5rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 2px solid var(--line); font-size: 1rem; }
 .write { justify-self: start; }
 .dark-icon { filter: brightness(.3); }
 .table { width: 100%; border-collapse: collapse; }

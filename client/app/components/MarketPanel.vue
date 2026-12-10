@@ -143,7 +143,7 @@ onMounted(load)
   <section class="market">
     <FormErrors :error="error" />
     <p v-if="view" class="merchants">
-      <GameIcon name="building.market" :size="22" />
+      <GameIcon name="building.market" :size="28" />
       <strong>{{ t('market.merchants', { free: view.merchantsFree, total: view.merchants }) }}</strong>
       <small class="muted">{{ t('market.carryEach', { amount: view.carryPerMerchant }) }}</small>
     </p>
@@ -176,9 +176,9 @@ onMounted(load)
               <div>{{ villageName(o.seller) }}</div>
               <small v-if="o.seller.playerName" class="muted">{{ o.seller.playerName }}</small>
             </td>
-            <td class="amt"><GameIcon :name="`resource.${o.sell}`" :size="16" /> {{ o.sellAmount }}</td>
+            <td class="amt"><GameIcon :name="`resource.${o.sell}`" :size="22" /> {{ o.sellAmount }}</td>
             <td class="amt">
-              <GameIcon :name="`resource.${o.buy}`" :size="16" /> {{ o.buyAmount }}
+              <GameIcon :name="`resource.${o.buy}`" :size="22" /> {{ o.buyAmount }}
               <small class="muted">({{ ratio(o.sellAmount, o.buyAmount) }})</small>
             </td>
             <td>{{ o.lots }}</td>
@@ -230,8 +230,8 @@ onMounted(load)
         <thead><tr><th>{{ t('market.iOffer') }}</th><th>{{ t('market.iWant') }}</th><th>{{ t('market.lots') }}</th><th>{{ t('market.merchantsShort') }}</th><th /></tr></thead>
         <tbody>
           <tr v-for="o in view.ownOffers" :key="o.id">
-            <td class="amt"><GameIcon :name="`resource.${o.sell}`" :size="16" /> {{ o.sellAmount }}</td>
-            <td class="amt"><GameIcon :name="`resource.${o.buy}`" :size="16" /> {{ o.buyAmount }}</td>
+            <td class="amt"><GameIcon :name="`resource.${o.sell}`" :size="22" /> {{ o.sellAmount }}</td>
+            <td class="amt"><GameIcon :name="`resource.${o.buy}`" :size="22" /> {{ o.buyAmount }}</td>
             <td>{{ o.lots }}</td>
             <td>{{ o.merchants }}</td>
             <td class="act"><button type="button" class="secondary small-btn" :disabled="working" @click="cancelOffer(o.id)">{{ t('market.cancel') }}</button></td>
@@ -248,7 +248,7 @@ onMounted(load)
       </div>
       <div class="row">
         <label v-for="r in RESOURCE_KEYS" :key="r" class="res">
-          <span><GameIcon :name="`resource.${r}`" :size="16" /> {{ t(`resources.${r}`) }}</span>
+          <span><GameIcon :name="`resource.${r}`" :size="22" /> {{ t(`resources.${r}`) }}</span>
           <span class="pair">
             <input v-model.number="goods[r]" type="number" min="0" placeholder="0">
             <button type="button" class="link" @click="fillMax(r)">{{ t('market.max') }}</button>
@@ -271,7 +271,7 @@ onMounted(load)
           <strong>{{ formatDuration(secondsUntil(trip.arrivesAt, now, offset)) }}</strong>
           <small class="muted">{{ t('market.merchantsCount', { count: trip.merchants }) }}</small>
           <template v-if="trip.kind === 'trade'">
-            <span v-for="r in RESOURCE_KEYS" v-show="trip.goods[r] > 0" :key="r" class="amt"><GameIcon :name="`resource.${r}`" :size="14" /> {{ trip.goods[r] }}</span>
+            <span v-for="r in RESOURCE_KEYS" v-show="trip.goods[r] > 0" :key="r" class="amt"><GameIcon :name="`resource.${r}`" :size="20" /> {{ trip.goods[r] }}</span>
           </template>
         </li>
       </ul>

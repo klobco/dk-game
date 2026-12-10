@@ -2,9 +2,9 @@
   "name": "Default",
   "icons": {
     "village.default": "icons/village.svg",
-    "resource.timber": "icons/timber.svg",
-    "resource.stone": "icons/stone.svg",
-    "resource.ore": "icons/ore.svg",
+    "resource.timber": "icons/wood.svg",
+    "resource.stone": "icons/clay.svg",
+    "resource.ore": "icons/iron.svg",
     "resource.population": "icons/population.svg",
     "building.keep": "icons/keep.svg",
     "building.sawmill": "icons/sawmill.svg",

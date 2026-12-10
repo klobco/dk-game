@@ -80,7 +80,7 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
         <thead><tr><th>{{ t('village.resource') }}</th><th>{{ t('village.amount') }}</th><th>{{ t('village.fullIn') }}</th></tr></thead>
         <tbody>
           <tr v-for="r in RESOURCE_KEYS" :key="r">
-            <td><GameIcon :name="`resource.${r}`" :size="18" /> {{ t(`resources.${r}`) }}</td>
+            <td><GameIcon :name="`resource.${r}`" :size="24" /> {{ t(`resources.${r}`) }}</td>
             <td>{{ Math.floor(current[r]) }} / {{ village.storageCapacity }}</td>
             <td>{{ secondsUntilFull(current[r], village.productionPerHour[r], village.storageCapacity) === 0 ? t('village.full') : formatDuration(secondsUntilFull(current[r], village.productionPerHour[r], village.storageCapacity) ?? 0) }}</td>
           </tr>
@@ -96,7 +96,7 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
       </table>
 
       <p v-if="produces && current" class="muted">
-        <GameIcon :name="`resource.${produces}`" :size="18" />
+        <GameIcon :name="`resource.${produces}`" :size="24" />
         {{ t('village.inStore', { amount: Math.floor(current[produces]), capacity: village.storageCapacity }) }}
       </p>
 
@@ -115,7 +115,7 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
               <th>{{ t('village.nextCost') }}</th>
               <td>
                 <div class="costs">
-                  <span v-for="r in RESOURCE_KEYS" :key="r"><GameIcon :name="`resource.${r}`" :size="14" /> {{ detail.next.cost[r] }}</span>
+                  <span v-for="r in RESOURCE_KEYS" :key="r"><GameIcon :name="`resource.${r}`" :size="20" /> {{ detail.next.cost[r] }}</span>
                   <span>⏱ {{ formatDuration(detail.next.buildSeconds) }}</span>
                 </div>
               </td>

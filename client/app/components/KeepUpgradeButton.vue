@@ -19,7 +19,7 @@ const canUpgrade = computed(() =>
   <span v-else-if="!b.nextCost" class="muted small">{{ t('village.maxed') }}</span>
   <span v-else-if="current" class="cost small">
     <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < b.nextCost[key] }">
-      <GameIcon :name="`resource.${key}`" :size="14" /> {{ b.nextCost[key] }}
+      <GameIcon :name="`resource.${key}`" :size="20" /> {{ b.nextCost[key] }}
     </span>
     <span>⏱ {{ formatDuration(b.nextBuildSeconds ?? 0) }}</span>
     <button type="button" class="small-btn" :disabled="!canUpgrade" :title="b.blockedBy ? t(`errors.${b.blockedBy}`) : ''"

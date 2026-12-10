@@ -25,6 +25,13 @@ export default defineNuxtConfig({
       fallbackLocale: 'en',
     },
   },
+  runtimeConfig: {
+    public: {
+      // Extra host -> language entries as JSON, e.g. {"play.example.eu":"sk"} (env NUXT_PUBLIC_DOMAIN_LOCALES when building).
+      // .cz, .sk and .com domains need no entry.
+      domainLocales: '',
+    },
+  },
   nitro: {
     devProxy: {
       '/api': { target: 'http://localhost:8080/api', changeOrigin: true },

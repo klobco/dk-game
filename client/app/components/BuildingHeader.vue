@@ -42,7 +42,7 @@ function upgrade() {
       </p>
       <div v-else-if="current" class="cost">
         <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < b.nextCost[key] }">
-          <GameIcon :name="`resource.${key}`" :size="16" :label="t(`resources.${key}`)" /> {{ b.nextCost[key] }}
+          <GameIcon :name="`resource.${key}`" :size="22" :label="t(`resources.${key}`)" /> {{ b.nextCost[key] }}
         </span>
         <span>⏱ {{ formatDuration(b.nextBuildSeconds ?? 0) }}</span>
         <button type="button" :disabled="!canUpgrade" @click="upgrade">

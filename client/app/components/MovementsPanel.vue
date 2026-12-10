@@ -60,14 +60,14 @@ function unitList(units: Record<string, number> | null) {
         <div class="movement-body">
           <strong>{{ formatDuration(remaining(m)) }}</strong>
           <span v-for="[key, count] in unitList(m.units)" :key="key" class="unit-chip">
-            <GameIcon :name="`unit.${key}`" :size="18" :label="t(`units.${key}.name`)" /> {{ count }}
+            <GameIcon :name="`unit.${key}`" :size="24" :label="t(`units.${key}.name`)" /> {{ count }}
           </span>
           <span v-if="m.direction === 'incoming' && !m.units && m.kind !== 'trade'" class="muted">{{ t('army.unknownUnits') }}</span>
           <span v-if="m.loot" class="muted">
             {{ m.kind === 'trade' ? t('army.goods') : t('army.loot') }}:
-            <GameIcon name="resource.timber" :size="16" /> {{ m.loot.timber }}
-            <GameIcon name="resource.stone" :size="16" /> {{ m.loot.stone }}
-            <GameIcon name="resource.ore" :size="16" /> {{ m.loot.ore }}
+            <GameIcon name="resource.timber" :size="22" /> {{ m.loot.timber }}
+            <GameIcon name="resource.stone" :size="22" /> {{ m.loot.stone }}
+            <GameIcon name="resource.ore" :size="22" /> {{ m.loot.ore }}
           </span>
         </div>
         <small v-if="other(m).playerName" class="muted">{{ t('army.player', { name: other(m).playerName }) }}</small>
@@ -82,7 +82,7 @@ function unitList(units: Record<string, number> | null) {
         <li v-for="st in stationedHere" :key="st.id" class="station">
           <span>{{ villageName(st.village) }}<template v-if="st.village.playerName"> · {{ st.village.playerName }}</template></span>
           <span v-for="[key, count] in unitList(st.units)" :key="key" class="unit-chip">
-            <GameIcon :name="`unit.${key}`" :size="18" :label="t(`units.${key}.name`)" /> {{ count }}
+            <GameIcon :name="`unit.${key}`" :size="24" :label="t(`units.${key}.name`)" /> {{ count }}
           </span>
           <button type="button" class="secondary" :disabled="busy" @click="emit('sendHome', st)">{{ t('army.sendBack') }}</button>
         </li>
@@ -94,7 +94,7 @@ function unitList(units: Record<string, number> | null) {
         <li v-for="st in stationedAway" :key="st.id" class="station">
           <span>{{ villageName(st.village) }}<template v-if="st.village.playerName"> · {{ st.village.playerName }}</template></span>
           <span v-for="[key, count] in unitList(st.units)" :key="key" class="unit-chip">
-            <GameIcon :name="`unit.${key}`" :size="18" :label="t(`units.${key}.name`)" /> {{ count }}
+            <GameIcon :name="`unit.${key}`" :size="24" :label="t(`units.${key}.name`)" /> {{ count }}
           </span>
           <button type="button" class="secondary" :disabled="busy" @click="emit('sendHome', st)">{{ t('army.callBack') }}</button>
         </li>
