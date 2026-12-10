@@ -26,10 +26,12 @@ function other(m: MovementView): VillageRef {
 function label(m: MovementView) {
   if (m.direction === 'returning') return t('army.returningFrom', { village: villageName(m.from) })
   if (m.direction === 'incoming') {
+    if (m.kind === 'trade') return t('army.incomingTrade', { village: villageName(m.from) })
     return m.kind === 'attack'
       ? t('army.incomingAttack', { village: villageName(m.from) })
       : t('army.incomingSupport', { village: villageName(m.from) })
   }
+  if (m.kind === 'trade') return t('army.tradeTo', { village: villageName(m.to) })
   return m.kind === 'attack'
     ? t('army.attackOn', { village: villageName(m.to) })
     : t('army.supportFor', { village: villageName(m.to) })
@@ -52,7 +54,7 @@ function unitList(units: Record<string, number> | null) {
     <ol v-else>
       <li v-for="m in movements" :key="m.id" class="movement" :class="[m.direction, m.kind]">
         <div class="movement-head">
-          <span class="badge">{{ t(`army.kind.${m.direction === 'returning' ? 'return' : m.kind}`) }}</span>
+          <span class="badge">{{ t(`army.kind.${m.kind === 'trade_return' || m.kind === 'trade' ? 'trade' : m.direction === 'returning' ? 'return' : m.kind}`) }}</span>
           <span>{{ label(m) }}</span>
         </div>
         <div class="movement-body">
@@ -60,9 +62,9 @@ function unitList(units: Record<string, number> | null) {
           <span v-for="[key, count] in unitList(m.units)" :key="key" class="unit-chip">
             <GameIcon :name="`unit.${key}`" :size="18" :label="t(`units.${key}.name`)" /> {{ count }}
           </span>
-          <span v-if="m.direction === 'incoming' && !m.units" class="muted">{{ t('army.unknownUnits') }}</span>
+          <span v-if="m.direction === 'incoming' && !m.units && m.kind !== 'trade'" class="muted">{{ t('army.unknownUnits') }}</span>
           <span v-if="m.loot" class="muted">
-            {{ t('army.loot') }}:
+            {{ m.kind === 'trade' ? t('army.goods') : t('army.loot') }}:
             <GameIcon name="resource.timber" :size="16" /> {{ m.loot.timber }}
             <GameIcon name="resource.stone" :size="16" /> {{ m.loot.stone }}
             <GameIcon name="resource.ore" :size="16" /> {{ m.loot.ore }}
@@ -108,6 +110,7 @@ function unitList(units: Record<string, number> | null) {
 .movement.outgoing.attack { border-color: var(--accent); }
 .movement.support { border-color: #3f6a3a; }
 .movement.returning { border-color: #3f5f8a; }
+.movement.trade, .movement.trade_return { border-color: #b08a3a; }
 .movement-head, .movement-body, .station { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .badge { font-size: .8rem; padding: .05rem .4rem; border-radius: 4px; background: var(--line); }
 .incoming.attack .badge { background: var(--danger); color: #fff; }

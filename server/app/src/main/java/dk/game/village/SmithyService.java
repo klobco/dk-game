@@ -78,7 +78,9 @@ public class SmithyService {
                 running.getTargetLevel(), running.getStartsAt(), running.getFinishesAt());
         List<UnitTech> units = new ArrayList<>();
         for (UnitType type : UnitType.values()) {
-            units.add(tech(s, type));
+            if (s.config().maxTechLevel(type) > s.config().baseTechLevel(type)) {
+                units.add(tech(s, type));
+            }
         }
         return new SmithyView(s.village().level(BuildingType.SMITHY), 100 * s.config().smithy().bonusPerLevel(),
                 active, units);
@@ -88,7 +90,7 @@ public class SmithyService {
         GameConfig config = s.config();
         Village village = s.village();
         int level = config.techLevel(type, village.getTechs());
-        int max = config.smithy().maxTechLevel();
+        int max = config.maxTechLevel(type);
         if (level >= max) {
             return new UnitTech(type.key(), level, max, null, null, null, null, "tech_maxed");
         }

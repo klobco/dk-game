@@ -14,7 +14,8 @@ class RecruitRulesTest {
         for (UnitType type : UnitType.values()) {
             UnitDef def = config.unit(type);
             assertThat(def).as(type.key()).isNotNull();
-            assertThat(def.building()).isIn(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.WORKSHOP);
+            assertThat(def.building()).isIn(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.WORKSHOP,
+                    BuildingType.MANOR);
             assertThat(def.population()).isPositive();
         }
     }

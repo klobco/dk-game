@@ -1,6 +1,7 @@
 package dk.game.village;
 
 import dk.game.common.GameException;
+import dk.game.manor.ManorService;
 import dk.game.rules.GameConfig;
 import dk.game.rules.Resources;
 import dk.game.rules.UnitDef;
@@ -23,10 +24,12 @@ public class RecruitService {
 
     private final VillageService villageService;
     private final RecruitOrderRepository recruitOrders;
+    private final ManorService manor;
 
-    public RecruitService(VillageService villageService, RecruitOrderRepository recruitOrders) {
+    public RecruitService(VillageService villageService, RecruitOrderRepository recruitOrders, ManorService manor) {
         this.villageService = villageService;
         this.recruitOrders = recruitOrders;
+        this.manor = manor;
     }
 
     @Transactional
@@ -50,6 +53,8 @@ public class RecruitService {
         if (populationAfter > config.populationCap(village.getBuildings())) {
             throw GameException.conflict("not_enough_population");
         }
+        // Envoys also need gold crowns: the Nth envoy of the player locks N of them.
+        manor.checkEnvoys(s, type, count);
         Resources total = def.cost().times(count);
         if (!village.getResources().covers(total)) {
             throw GameException.conflict("not_enough_resources");

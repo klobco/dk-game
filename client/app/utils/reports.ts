@@ -33,4 +33,4 @@ export function unitRows(sent: Record<string, number> | null, lost: Record<strin
     .map(key => ({ key, sent: sent[key] ?? 0, lost: lost?.[key] ?? 0 }))
 }
 
-export const UNIT_ORDER = ['shieldbearer', 'pikeman', 'marauder', 'scout', 'outrider', 'warden', 'ram', 'trebuchet']
+export const UNIT_ORDER = ['shieldbearer', 'pikeman', 'marauder', 'scout', 'outrider', 'warden', 'ram', 'trebuchet', 'envoy']

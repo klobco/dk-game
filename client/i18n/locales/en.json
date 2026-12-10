@@ -136,6 +136,14 @@
     "workshop": {
       "name": "Workshop",
       "description": "Builds siege engines that break walls and buildings."
+    },
+    "market": {
+      "name": "Market",
+      "description": "Merchants carry resources to other villages and trade them with other players."
+    },
+    "manor": {
+      "name": "Manor",
+      "description": "Mints gold crowns and trains Envoys, who win villages over."
     }
   },
   "errors": {
@@ -180,7 +188,19 @@
     "smithy_too_low": "The Smithy level is too low.",
     "research_busy": "The Smithy is already researching something.",
     "tech_maxed": "This unit is fully upgraded.",
-    "research_not_found": "Research not found."
+    "research_not_found": "Research not found.",
+    "nothing_to_send": "Choose some resources to send.",
+    "not_enough_merchants": "Not enough free merchants.",
+    "market_required": "You need a Market first.",
+    "unknown_resource": "Unknown resource.",
+    "invalid_amount": "Invalid amount.",
+    "same_resource": "Offer and request must be different resources.",
+    "ratio_out_of_range": "The exchange rate is too uneven.",
+    "offer_not_found": "This offer no longer exists.",
+    "cannot_accept_own": "You can't accept your own offer.",
+    "offer_too_small": "The offer doesn't have that many lots left.",
+    "not_enough_crowns": "Not enough gold crowns for this Envoy.",
+    "manor_required": "You need a Manor first."
   },
   "fields": {
     "required": "Required",
@@ -220,6 +240,10 @@
     "trebuchet": {
       "name": "Trebuchet",
       "description": "Hurls stones at a chosen building after a won attack."
+    },
+    "envoy": {
+      "name": "Envoy",
+      "description": "Wins other villages' allegiance. Needs gold crowns."
     }
   },
   "map": {
@@ -252,7 +276,8 @@
       "info": "Village info",
       "player": "Player profile",
       "attack": "Send attack",
-      "support": "Send support"
+      "support": "Send support",
+      "trade": "Send resources"
     }
   },
   "army": {
@@ -278,10 +303,14 @@
     "kind": {
       "attack": "Attack",
       "support": "Support",
-      "return": "Return"
+      "return": "Return",
+      "trade": "Merchants"
     },
     "player": "Player: {name}",
-    "siegeTarget": "Trebuchets aim at"
+    "siegeTarget": "Trebuchets aim at",
+    "incomingTrade": "Merchants from {village}",
+    "tradeTo": "Merchants to {village}",
+    "goods": "Goods"
   },
   "reports": {
     "title": "Reports",
@@ -330,7 +359,8 @@
     "build_time_percent": "Build time",
     "training_time_percent": "Training time",
     "defense_bonus_percent": "Defense bonus",
-    "research_time_percent": "Research time"
+    "research_time_percent": "Research time",
+    "merchants": "Merchants"
   },
   "profile": {
     "you": "(you)",
@@ -358,5 +388,49 @@
     "maxed": "fully upgraded",
     "cancel": "Cancel",
     "finishesAt": "done at {time}"
+  },
+  "market": {
+    "merchants": "Merchants: {free} free of {total}",
+    "carryEach": "each carries {amount}",
+    "tab": {
+      "offers": "Offers",
+      "mine": "My offers",
+      "send": "Send resources"
+    },
+    "theyOffer": "Offers",
+    "theyWant": "Wants",
+    "any": "Any",
+    "seller": "Seller",
+    "lots": "Lots",
+    "travel": "Travel",
+    "accept": "Accept",
+    "noOffers": "No offers from other players right now.",
+    "newOffer": "New offer",
+    "iOffer": "I offer",
+    "iWant": "I want",
+    "offerSummary": "Needs {merchants} merchants and {total} resources now.",
+    "ratioHint": "The rate must be at most {max} : 1 either way.",
+    "post": "Post offer",
+    "myOffers": "My open offers",
+    "noOwnOffers": "You have no open offers.",
+    "merchantsShort": "Merchants",
+    "cancel": "Cancel",
+    "max": "max",
+    "sendSummary": "Needs {merchants} merchants ({free} free)",
+    "send": "Send",
+    "trips": "Merchants on the road",
+    "tripOut": "Delivering",
+    "tripBack": "Coming back",
+    "merchantsCount": "Merchants: {count}"
+  },
+  "manor": {
+    "crownsFree": "Free gold crowns: {count}",
+    "nextEnvoy": "Crowns for the next Envoy: {count}",
+    "explain": "Each Envoy needs one crown more than the one before: the first 1, the second 2, and so on. Every village beyond your first counts as an Envoy. If an Envoy dies, its crowns come back.",
+    "claims": "Envoys and extra villages: {envoys} · crowns minted: {minted}",
+    "mintTitle": "Mint gold crowns",
+    "perCrown": "One crown",
+    "count": "Crowns",
+    "mint": "Mint"
   }
 }

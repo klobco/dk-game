@@ -28,7 +28,15 @@ import java.util.Map;
 public class Movement {
 
     public enum Kind {
-        ATTACK, SUPPORT, RETURN
+        ATTACK, SUPPORT, RETURN,
+        /** Merchants carrying resources (in the loot fields) to another village. */
+        TRADE,
+        /** Merchants going home empty after a delivery. */
+        TRADE_RETURN;
+
+        public boolean isTrade() {
+            return this == TRADE || this == TRADE_RETURN;
+        }
     }
 
     @Id
@@ -62,7 +70,11 @@ public class Movement {
     @Column(name = "siege_target")
     private BuildingType siegeTarget;
 
-    /** Loot carried home (RETURN only). */
+    /** Merchants on the way (TRADE and TRADE_RETURN only). */
+    @Column(nullable = false)
+    private int merchants;
+
+    /** Loot carried home (RETURN), or goods delivered (TRADE). */
     @Column(nullable = false)
     private double timber;
 
@@ -135,6 +147,14 @@ public class Movement {
 
     public void setSiegeTarget(BuildingType siegeTarget) {
         this.siegeTarget = siegeTarget;
+    }
+
+    public int getMerchants() {
+        return merchants;
+    }
+
+    public void setMerchants(int merchants) {
+        this.merchants = merchants;
     }
 
     public Instant getArrivesAt() {

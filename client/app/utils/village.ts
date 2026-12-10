@@ -51,14 +51,14 @@ export interface BuildingDetail {
   level: number
   queuedLevel: number
   maxLevel: number
-  effect: 'production_per_hour' | 'storage_capacity' | 'population_cap' | 'build_time_percent' | 'training_time_percent' | 'defense_bonus_percent'
+  effect: 'production_per_hour' | 'storage_capacity' | 'population_cap' | 'build_time_percent' | 'training_time_percent' | 'defense_bonus_percent' | 'research_time_percent' | 'merchants'
   currentValue: number
   next: { level: number; value: number; cost: Resources; buildSeconds: number; population: number } | null
 }
 
 // Buildings that train units, and which building trains which unit, follow the server's balance data
 // (each unit carries its building); this list only fixes the order of the building menu.
-export const BUILDING_ORDER = ['keep', 'barracks', 'stables', 'workshop', 'smithy', 'rampart', 'sawmill', 'quarry', 'mine', 'storehouse', 'granary']
+export const BUILDING_ORDER = ['keep', 'barracks', 'stables', 'workshop', 'smithy', 'market', 'manor', 'rampart', 'sawmill', 'quarry', 'mine', 'storehouse', 'granary']
 
 // Seconds until a resource reaches the storage limit, or null when it does not grow or is already full.
 export function secondsUntilFull(amount: number, perHour: number, capacity: number): number | null {

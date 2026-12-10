@@ -14,7 +14,9 @@ public enum BuildingType {
     RAMPART,
     STABLES,
     SMITHY,
-    WORKSHOP;
+    WORKSHOP,
+    MARKET,
+    MANOR;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT);

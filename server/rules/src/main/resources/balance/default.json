@@ -13,6 +13,12 @@
     "resources": { "timber": 300, "stone": 300, "ore": 300 },
     "buildings": { "keep": 2, "sawmill": 3, "quarry": 3, "mine": 2, "storehouse": 2, "granary": 1 }
   },
+  "market": { "carryPerMerchant": 1000, "minutesPerTile": 6, "merchantsBase": 1, "merchantGrowth": 1.06, "maxRatio": 3 },
+  "conquest": {
+    "crownCost": { "timber": 28000, "stone": 30000, "ore": 25000 },
+    "allegianceDropMin": 20, "allegianceDropMax": 35, "allegianceRegenPerHour": 1,
+    "allegianceAfterConquest": 25, "maxDistance": 70
+  },
   "siege": { "ramsPerRampartLevelInBattle": 4, "ramsPerRampartLevelDamage": 8, "trebuchetsPerLevel": 6 },
   "smithy": {
     "maxTechLevel": 3, "bonusPerLevel": 0.1, "costFactor": 1.8, "timeFactor": 1.5,
@@ -75,6 +81,13 @@
       "unitClass": "siege", "attack": 100, "defenseInfantry": 100, "defenseCavalry": 50,
       "minutesPerTile": 30, "carry": 0,
       "research": { "smithyLevel": 8, "cost": { "timber": 1800, "stone": 2200, "ore": 1300 }, "seconds": 9000 }
+    },
+    "envoy": {
+      "building": "manor", "requiredLevel": 1,
+      "cost": { "timber": 40000, "stone": 50000, "ore": 50000 }, "population": 100, "recruitSeconds": 18000,
+      "unitClass": "infantry", "attack": 30, "defenseInfantry": 100, "defenseCavalry": 50,
+      "minutesPerTile": 35, "carry": 0,
+      "research": { "smithyLevel": 0, "cost": { "timber": 0, "stone": 0, "ore": 0 }, "seconds": 0, "maxLevel": 1 }
     }
   },
   "buildings": {
@@ -165,6 +178,22 @@
       "buildTime": { "base": 6000, "factor": 1.2 },
       "population": { "base": 8, "factor": 1.17 },
       "requires": { "keep": 8, "smithy": 5 }
+    },
+    "market": {
+      "maxLevel": 25,
+      "baseCost": { "timber": 100, "stone": 100, "ore": 100 },
+      "costFactor": 1.26,
+      "buildTime": { "base": 2700, "factor": 1.2 },
+      "population": { "base": 20, "factor": 1.17 },
+      "requires": { "keep": 3, "storehouse": 2 }
+    },
+    "manor": {
+      "maxLevel": 1,
+      "baseCost": { "timber": 15000, "stone": 25000, "ore": 10000 },
+      "costFactor": 2,
+      "buildTime": { "base": 64800, "factor": 1.2 },
+      "population": { "base": 80, "factor": 1.17 },
+      "requires": { "keep": 20, "smithy": 20, "market": 10 }
     }
   }
 }

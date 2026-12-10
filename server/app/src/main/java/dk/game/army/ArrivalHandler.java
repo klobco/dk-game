@@ -62,6 +62,10 @@ public class ArrivalHandler {
             case ATTACK -> battle(village, world, config, movement);
             case SUPPORT -> support(village, movement);
             case RETURN -> returnHome(village, config, movement);
+            case TRADE -> deliver(village, world, config, movement);
+            case TRADE_RETURN -> {
+                // Merchants are home again; they are free as soon as the movement is gone.
+            }
         }
         movements.delete(movement);
     }
@@ -75,16 +79,32 @@ public class ArrivalHandler {
 
     private void returnHome(Village home, GameConfig config, Movement movement) {
         movement.getUnits().forEach(home::addUnits);
-        Resources loot = movement.getLoot();
-        if (loot.timber() + loot.stone() + loot.ore() > 0) {
-            // Loot fills the storehouse but never beyond it (amounts already above stay as they are).
-            double cap = config.storageCapacity(home.getBuildings());
-            Resources have = home.getResources();
-            home.setResources(new Resources(
-                    Math.max(have.timber(), Math.min(cap, have.timber() + loot.timber())),
-                    Math.max(have.stone(), Math.min(cap, have.stone() + loot.stone())),
-                    Math.max(have.ore(), Math.min(cap, have.ore() + loot.ore()))), home.getResourcesAt());
+        fill(home, config, movement.getLoot());
+    }
+
+    /** Merchants unload their goods and set off home empty. */
+    private void deliver(Village target, World world, GameConfig config, Movement trade) {
+        fill(target, config, trade.getLoot());
+        Instant at = trade.getArrivesAt();
+        Instant back = at.plus(java.time.Duration.between(trade.getDepartsAt(), at));
+        Movement home = new Movement(world.getId(), Movement.Kind.TRADE_RETURN, trade.getHomeVillageId(),
+                target.getId(), trade.getHomeVillageId(), Map.of(), Resources.ZERO, at, back);
+        home.setMerchants(trade.getMerchants());
+        movements.save(home);
+        events.save(new GameEvent(world.getId(), GameEvent.Type.MOVEMENT_ARRIVED, trade.getHomeVillageId(), back, at));
+    }
+
+    /** Adds goods up to the storehouse capacity; the rest is lost (amounts already above stay as they are). */
+    private static void fill(Village village, GameConfig config, Resources goods) {
+        if (goods.timber() + goods.stone() + goods.ore() <= 0) {
+            return;
         }
+        double cap = config.storageCapacity(village.getBuildings());
+        Resources have = village.getResources();
+        village.setResources(new Resources(
+                Math.max(have.timber(), Math.min(cap, have.timber() + goods.timber())),
+                Math.max(have.stone(), Math.min(cap, have.stone() + goods.stone())),
+                Math.max(have.ore(), Math.min(cap, have.ore() + goods.ore()))), village.getResourcesAt());
     }
 
     /** Battle report content. Defender fields are null in the attacker's copy when no attacker survived. */

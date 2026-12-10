@@ -10,7 +10,7 @@ export interface VillageRef {
 
 export interface MovementView {
   id: number
-  kind: 'attack' | 'support' | 'return'
+  kind: 'attack' | 'support' | 'return' | 'trade' | 'trade_return'
   direction: 'outgoing' | 'returning' | 'incoming'
   from: VillageRef
   to: VillageRef
