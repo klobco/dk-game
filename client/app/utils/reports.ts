@@ -12,6 +12,7 @@ export interface BattleReport {
   loot: Resources
   carryCapacity: number
   rampartLevel: number
+  siege: { rampartInBattle: number; rampartAfter: number; target: string | null; targetBefore: number; targetAfter: number } | null
 }
 
 export interface ReportView {
@@ -22,12 +23,14 @@ export interface ReportView {
   data: BattleReport
 }
 
-// Rows for a unit table: every unit that took part, with sent and lost counts.
+// Rows for a unit table: every unit that took part, with sent and lost counts. Units missing from `order`
+// (added to the game later) come last, so no unit is ever left out of a report.
 export function unitRows(sent: Record<string, number> | null, lost: Record<string, number> | null, order: string[]) {
   if (!sent) return []
-  return order
+  const keys = [...order, ...Object.keys(sent).filter(k => !order.includes(k))]
+  return keys
     .filter(key => (sent[key] ?? 0) > 0)
     .map(key => ({ key, sent: sent[key] ?? 0, lost: lost?.[key] ?? 0 }))
 }
 
-export const UNIT_ORDER = ['shieldbearer', 'pikeman', 'marauder', 'scout', 'outrider', 'warden']
+export const UNIT_ORDER = ['shieldbearer', 'pikeman', 'marauder', 'scout', 'outrider', 'warden', 'ram', 'trebuchet']

@@ -1,5 +1,6 @@
 package dk.game.army;
 
+import dk.game.rules.BuildingType;
 import dk.game.rules.Resources;
 import dk.game.rules.UnitType;
 import jakarta.persistence.CollectionTable;
@@ -55,6 +56,11 @@ public class Movement {
 
     @Column(name = "arrives_at", nullable = false)
     private Instant arrivesAt;
+
+    /** Building surviving trebuchets aim at; null means the Keep. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "siege_target")
+    private BuildingType siegeTarget;
 
     /** Loot carried home (RETURN only). */
     @Column(nullable = false)
@@ -121,6 +127,14 @@ public class Movement {
 
     public Instant getDepartsAt() {
         return departsAt;
+    }
+
+    public BuildingType getSiegeTarget() {
+        return siegeTarget == null ? BuildingType.KEEP : siegeTarget;
+    }
+
+    public void setSiegeTarget(BuildingType siegeTarget) {
+        this.siegeTarget = siegeTarget;
     }
 
     public Instant getArrivesAt() {

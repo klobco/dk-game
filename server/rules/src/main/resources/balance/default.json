@@ -13,6 +13,7 @@
     "resources": { "timber": 300, "stone": 300, "ore": 300 },
     "buildings": { "keep": 2, "sawmill": 3, "quarry": 3, "mine": 2, "storehouse": 2, "granary": 1 }
   },
+  "siege": { "ramsPerRampartLevelInBattle": 4, "ramsPerRampartLevelDamage": 8, "trebuchetsPerLevel": 6 },
   "smithy": {
     "maxTechLevel": 3, "bonusPerLevel": 0.1, "costFactor": 1.8, "timeFactor": 1.5,
     "smithyLevelStep": 5, "speedupPerLevel": 0.04
@@ -60,6 +61,20 @@
       "unitClass": "cavalry", "attack": 150, "defenseInfantry": 200, "defenseCavalry": 90,
       "minutesPerTile": 11, "carry": 50,
       "research": { "smithyLevel": 5, "cost": { "timber": 3000, "stone": 2600, "ore": 3800 }, "seconds": 9000 }
+    },
+    "ram": {
+      "building": "workshop", "requiredLevel": 1,
+      "cost": { "timber": 300, "stone": 200, "ore": 200 }, "population": 5, "recruitSeconds": 1600,
+      "unitClass": "siege", "attack": 2, "defenseInfantry": 20, "defenseCavalry": 50,
+      "minutesPerTile": 30, "carry": 0,
+      "research": { "smithyLevel": 6, "cost": { "timber": 1500, "stone": 1200, "ore": 1300 }, "seconds": 7200 }
+    },
+    "trebuchet": {
+      "building": "workshop", "requiredLevel": 2,
+      "cost": { "timber": 320, "stone": 400, "ore": 100 }, "population": 8, "recruitSeconds": 2400,
+      "unitClass": "siege", "attack": 100, "defenseInfantry": 100, "defenseCavalry": 50,
+      "minutesPerTile": 30, "carry": 0,
+      "research": { "smithyLevel": 8, "cost": { "timber": 1800, "stone": 2200, "ore": 1300 }, "seconds": 9000 }
     }
   },
   "buildings": {
@@ -142,6 +157,14 @@
       "buildTime": { "base": 3000, "factor": 1.2 },
       "population": { "base": 20, "factor": 1.17 },
       "requires": { "keep": 5, "barracks": 1 }
+    },
+    "workshop": {
+      "maxLevel": 15,
+      "baseCost": { "timber": 300, "stone": 240, "ore": 260 },
+      "costFactor": 1.26,
+      "buildTime": { "base": 6000, "factor": 1.2 },
+      "population": { "base": 8, "factor": 1.17 },
+      "requires": { "keep": 8, "smithy": 5 }
     }
   }
 }

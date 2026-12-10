@@ -28,6 +28,9 @@
     "action.attack": "icons/action-attack.svg",
     "action.support": "icons/action-support.svg",
     "action.open": "icons/action-open.svg",
-    "building.smithy": "icons/smithy.svg"
+    "building.smithy": "icons/smithy.svg",
+    "building.workshop": "icons/workshop.svg",
+    "unit.ram": "icons/ram.svg",
+    "unit.trebuchet": "icons/trebuchet.svg"
   }
 }

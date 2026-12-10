@@ -44,3 +44,11 @@ describe('army helpers', () => {
     expect(totalUnits(null)).toBe(0)
   })
 })
+
+import { unitRows } from '../app/utils/reports'
+
+describe('report rows', () => {
+  it('keeps units that are not in the order list', () => {
+    expect(unitRows({ marauder: 3, catapult: 2 }, { catapult: 1 }, ['marauder']).map(r => r.key)).toEqual(['marauder', 'catapult'])
+  })
+})

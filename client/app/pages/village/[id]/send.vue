@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BUILDING_ORDER } from '~/utils/village'
 import { formatDuration } from '~/utils/format'
 import { distance } from '~/utils/map'
 import { totalUnits, travelSeconds } from '~/utils/army'
@@ -12,6 +13,10 @@ const kind = ref<'attack' | 'support'>(route.query.kind === 'support' ? 'support
 const targetX = ref<number | null>(route.query.x !== undefined ? Number(route.query.x) : null)
 const targetY = ref<number | null>(route.query.y !== undefined ? Number(route.query.y) : null)
 const counts = reactive<Record<string, number | null>>({})
+
+// Trebuchets aim at one building of the target; the Keep unless the player picks another.
+const siegeTarget = ref('keep')
+const withTrebuchets = computed(() => kind.value === 'attack' && (counts.trebuchet ?? 0) > 0)
 
 const available = computed(() => (village.value?.units ?? []).filter(u => u.home > 0))
 
@@ -45,7 +50,7 @@ async function send() {
   if (!canSend.value) return
   const ok = await act('/commands', {
     method: 'POST',
-    body: { kind: kind.value, x: targetX.value, y: targetY.value, units: chosen.value },
+    body: { kind: kind.value, x: targetX.value, y: targetY.value, units: chosen.value, siegeTarget: withTrebuchets.value ? siegeTarget.value : null },
   })
   if (ok) await router.push(`/village/${villageId.value}/troops`)
 }
@@ -82,6 +87,13 @@ async function send() {
         <button type="button" class="link" @click="all">{{ t('army.allUnits') }}</button>
       </template>
 
+      <label v-if="withTrebuchets" class="siege-target">
+        {{ t('army.siegeTarget') }}
+        <select v-model="siegeTarget">
+          <option v-for="b in BUILDING_ORDER" :key="b" :value="b">{{ t(`buildings.${b}.name`) }}</option>
+        </select>
+      </label>
+
       <p v-if="travel" class="travel">⏱ {{ t('army.travelTime', { time: formatDuration(travel) }) }}</p>
       <button type="submit" :disabled="!canSend">{{ kind === 'attack' ? t('army.sendAttack') : t('army.sendSupport') }}</button>
     </form>
@@ -97,6 +109,7 @@ async function send() {
 .target { display: flex; gap: .5rem; align-items: center; border: none; padding: 0; margin: 0; flex-wrap: wrap; }
 .target legend { padding: 0; margin-bottom: .3rem; font-weight: 600; }
 .target input { width: 5rem; }
+.siege-target { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .5rem 0; }
 .send-units { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .send-units li { display: flex; align-items: center; gap: .5rem; }
 .send-units .name { flex: 1; }

@@ -31,7 +31,7 @@ input, select { font: inherit; padding: .5rem; border: 1px solid var(--line); bo
 button, a.button { font: inherit; padding: .5rem 1rem; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 a.button { display: inline-block; text-decoration: none; }
 button:disabled { opacity: .5; cursor: not-allowed; }
-button.link { background: none; padding: 0; text-decoration: underline; }
+button.link { background: none; padding: 0; text-decoration: underline; color: var(--accent); }
 .error { color: var(--danger); }
 .error ul { margin: .25rem 0 0; padding-left: 1.25rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

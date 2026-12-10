@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import dk.game.event.GameWorker;
+import dk.game.rules.BuildingType;
 import dk.game.rules.Resources;
 import dk.game.rules.UnitType;
 import dk.game.village.Village;
@@ -180,6 +181,36 @@ class AttackFlowTest {
                 .andReturn();
         clock.advance(travel(recalled, 0));
         village(a).andExpect(jsonPath("$.units[?(@.key == 'pikeman')].home").value((int) left));
+    }
+
+    @Test
+    void siegeEnginesTearDownTheRampartAndTheTargetedBuilding() throws Exception {
+        P a = player("Sieger", false);
+        P b = player("Walled", false);
+        tx.executeWithoutResult(s -> {
+            Village v = villages.findById(b.villageId()).orElseThrow();
+            v.setLevel(BuildingType.RAMPART, 5);
+            v.setLevel(BuildingType.BARRACKS, 6);
+        });
+        give(a, Map.of(UnitType.MARAUDER, 300L, UnitType.RAM, 20L, UnitType.TREBUCHET, 12L));
+        give(b, Map.of(UnitType.SHIELDBEARER, 5L));
+
+        MvcResult sent = mvc.perform(post("/api/villages/" + a.villageId() + "/commands").session(a.session()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"attack\",\"x\":" + b.x() + ",\"y\":" + b.y()
+                                + ",\"units\":{\"marauder\":300,\"ram\":20,\"trebuchet\":12},\"siegeTarget\":\"barracks\"}"))
+                .andExpect(status().isOk()).andReturn();
+        clock.advance(travel(sent, 0));
+        village(b);
+
+        // 20 rams: the defenders fought behind Rampart 0 (5 - 20 / 4); about 20 survivors tear down 2 levels.
+        int rampart = tx.execute(s -> villages.findById(b.villageId()).orElseThrow().level(BuildingType.RAMPART));
+        int barracks = tx.execute(s -> villages.findById(b.villageId()).orElseThrow().level(BuildingType.BARRACKS));
+        assertThat(rampart).isEqualTo(3);
+        assertThat(barracks).isEqualTo(4);
+        String data = jdbc.queryForObject(
+                "select data::text from reports where player_id = ? order by id desc limit 1", String.class, b.playerId());
+        assertThat(data).contains("\"rampartInBattle\":0").contains("\"target\":\"barracks\"");
     }
 
     @Test

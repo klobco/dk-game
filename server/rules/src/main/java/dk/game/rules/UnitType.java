@@ -9,7 +9,9 @@ public enum UnitType {
     MARAUDER,
     SCOUT,
     OUTRIDER,
-    WARDEN;
+    WARDEN,
+    RAM,
+    TREBUCHET;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT);

@@ -9,6 +9,7 @@ import dk.game.rules.GameConfig;
 import dk.game.rules.LootRules;
 import dk.game.rules.MapRules;
 import dk.game.rules.Resources;
+import dk.game.rules.SiegeRules;
 import dk.game.rules.UnitType;
 import dk.game.village.Village;
 import dk.game.village.VillageRepository;
@@ -90,7 +91,14 @@ public class ArrivalHandler {
     public record BattleReport(VillageRef attacker, VillageRef defender, boolean attackerWon,
                                Map<String, Long> attackerSent, Map<String, Long> attackerLost,
                                Map<String, Long> defenderUnits, Map<String, Long> defenderLost,
-                               Resources loot, long carryCapacity, int rampartLevel) {
+                               Resources loot, long carryCapacity, int rampartLevel, Siege siege) {
+    }
+
+    /**
+     * Siege damage, null when no siege engines took part. {@code rampartInBattle} is the level the defenders
+     * fought with; {@code rampartAfter} and {@code targetAfter} the levels left after the attack.
+     */
+    public record Siege(int rampartInBattle, int rampartAfter, String target, int targetBefore, int targetAfter) {
     }
 
     private void battle(Village target, World world, GameConfig config, Movement attack) {
@@ -104,11 +112,14 @@ public class ArrivalHandler {
         hosted.forEach(st -> st.getUnits().forEach((t, c) -> defenders.merge(t, c, Long::sum)));
 
         int rampart = target.level(BuildingType.RAMPART);
+        long rams = attackers.getOrDefault(UnitType.RAM, 0L);
+        long trebuchets = attackers.getOrDefault(UnitType.TREBUCHET, 0L);
+        int rampartInBattle = SiegeRules.rampartInBattle(config, rampart, rams);
         // Smithy upgrades: the attackers fight with their home village's research (as last settled, read
         // without a lock), every defender with the defending village's.
         Map<UnitType, Integer> attackerTech = villages.findById(attack.getHomeVillageId())
                 .map(Village::getTechs).orElse(Map.of());
-        BattleRules.Result result = BattleRules.fight(config, attackers, defenders, rampart, attackerTech,
+        BattleRules.Result result = BattleRules.fight(config, attackers, defenders, rampartInBattle, attackerTech,
                 target.getTechs());
 
         // Every defending group (the village's own and each support) loses the same share.
@@ -134,6 +145,24 @@ public class ArrivalHandler {
             }
         });
 
+        // Siege damage after a won attack: surviving rams tear down the Rampart, surviving trebuchets the target.
+        Siege siege = null;
+        if (rams > 0 || trebuchets > 0) {
+            int rampartAfter = rampart;
+            BuildingType aim = attack.getSiegeTarget();
+            int before = target.level(aim);
+            int after = before;
+            if (result.attackerWon()) {
+                rampartAfter = SiegeRules.rampartAfter(config, rampart, survivors.getOrDefault(UnitType.RAM, 0L));
+                target.setLevel(BuildingType.RAMPART, rampartAfter);
+                before = target.level(aim);
+                after = SiegeRules.buildingAfter(config, aim, before, survivors.getOrDefault(UnitType.TREBUCHET, 0L));
+                target.setLevel(aim, after);
+                target.setPoints(config.villagePoints(target.getBuildings()));
+            }
+            siege = new Siege(rampartInBattle, rampartAfter, trebuchets > 0 ? aim.key() : null, before, after);
+        }
+
         Resources loot = Resources.ZERO;
         long carry = config.carryCapacity(survivors);
         if (!survivors.isEmpty()) {
@@ -151,10 +180,10 @@ public class ArrivalHandler {
         VillageRef defenderRef = loader.ref(target.getId());
         BattleReport full = new BattleReport(attackerRef, defenderRef, result.attackerWon(),
                 byKey(attackers), byKey(result.attackerLosses()), byKey(defenders), byKey(defenderLost),
-                loot, carry, rampart);
+                loot, carry, rampart, siege);
         BattleReport attackerView = survivors.isEmpty()
                 ? new BattleReport(attackerRef, defenderRef, false, full.attackerSent(), full.attackerLost(),
-                        null, null, loot, carry, rampart)
+                        null, null, loot, carry, rampart, null)
                 : full;
 
         Long attackerPlayer = villages.findById(attack.getHomeVillageId()).map(Village::getPlayerId).orElse(null);
