@@ -37,10 +37,8 @@ button.link { background: none; padding: 0; text-decoration: underline; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .game-icon { vertical-align: middle; }
 .village-head { display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem; }
-.village-links { margin-left: auto; display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
 a.button.secondary-link { background: none; color: var(--accent); border: 1px solid var(--accent); }
 .unread { display: inline-block; margin-left: .35rem; min-width: 1.3rem; padding: 0 .3rem; border-radius: 1rem; background: var(--danger); color: #fff; font-size: .8rem; text-align: center; }
-.send-row { margin: 0 0 .75rem; }
 .resource-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
 .resource { display: flex; align-items: center; gap: .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .7rem; }
 .resource.full strong { color: var(--danger); }
@@ -60,12 +58,6 @@ button.secondary { background: none; color: var(--accent); border: 1px solid var
 .queue ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .queue-item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 
-.tabs { display: flex; gap: .5rem; margin: 1rem 0; }
-.tabs button { display: flex; align-items: center; gap: .4rem; flex: 1; justify-content: center; background: transparent; color: inherit; border: 2px solid var(--line); }
-.tabs button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .village-meta { margin: .2rem 0 0; display: flex; gap: .75rem; flex-wrap: wrap; }
 .protection { color: #3f5f8a; }
-.village-head { flex-wrap: wrap; }
-@media (max-width: 600px) {
-  .village-links { flex-basis: 100%; margin-left: 0; justify-content: flex-start; }
-}
+.queue ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }

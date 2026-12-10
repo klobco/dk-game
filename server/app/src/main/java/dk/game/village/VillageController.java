@@ -41,6 +41,12 @@ public class VillageController {
         return villageService.viewOwn(principal.accountId(), villageId);
     }
 
+    @GetMapping("/{villageId}/buildings/{building}")
+    public BuildingDetail building(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long villageId,
+                                   @PathVariable String building) {
+        return villageService.buildingDetail(principal.accountId(), villageId, parseBuilding(building));
+    }
+
     @PostMapping("/{villageId}/build")
     public VillageView build(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long villageId,
                              @Valid @RequestBody BuildRequest body) {

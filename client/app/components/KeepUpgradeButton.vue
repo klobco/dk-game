@@ -1,0 +1,35 @@
+<script setup lang="ts">
+import { RESOURCE_KEYS, canAfford } from '~/utils/resources'
+import { formatDuration } from '~/utils/format'
+import type { Building } from '~/utils/village'
+
+// Compact cost + upgrade button for the Keep's building list.
+const props = defineProps<{ building: Building }>()
+const { t } = useI18n()
+const { current, busy, act } = useVillageState()
+const b = computed(() => props.building)
+const canUpgrade = computed(() =>
+  !busy.value && !b.value.blockedBy && !!b.value.nextCost && !!current.value && canAfford(current.value, b.value.nextCost))
+</script>
+
+<template>
+  <span v-if="b.missingRequirements.length" class="muted small">
+    {{ t('village.requires', { building: t(`buildings.${b.missingRequirements[0]!.building}.name`), level: b.missingRequirements[0]!.level }) }}
+  </span>
+  <span v-else-if="!b.nextCost" class="muted small">{{ t('village.maxed') }}</span>
+  <span v-else-if="current" class="cost small">
+    <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < b.nextCost[key] }">
+      <GameIcon :name="`resource.${key}`" :size="14" /> {{ b.nextCost[key] }}
+    </span>
+    <span>⏱ {{ formatDuration(b.nextBuildSeconds ?? 0) }}</span>
+    <button type="button" class="small-btn" :disabled="!canUpgrade" :title="b.blockedBy ? t(`errors.${b.blockedBy}`) : ''"
+            @click="act('/build', { method: 'POST', body: { building: b.key } })">
+      {{ b.queuedLevel === 0 ? t('village.build') : t('village.upgradeTo', { level: b.queuedLevel + 1 }) }}
+    </button>
+  </span>
+</template>
+
+<style scoped>
+.small { font-size: .85rem; }
+.small-btn { padding: .3rem .6rem; font-size: .85rem; }
+</style>

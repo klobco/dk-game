@@ -2,38 +2,16 @@
 import { formatDuration } from '~/utils/format'
 import { distance } from '~/utils/map'
 import { totalUnits, travelSeconds } from '~/utils/army'
-import type { Unit } from '~/components/RecruitPanel.vue'
-
-interface VillageLite {
-  id: number
-  worldId: number
-  name: string
-  x: number
-  y: number
-  units: Unit[]
-}
 
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { village, busy, act } = useVillageState()
 const villageId = computed(() => Number(route.params.id))
-
-const village = ref<VillageLite | null>(null)
-const error = ref<unknown>(null)
-const actionError = ref<unknown>(null)
-const busy = ref(false)
 const kind = ref<'attack' | 'support'>(route.query.kind === 'support' ? 'support' : 'attack')
 const targetX = ref<number | null>(route.query.x !== undefined ? Number(route.query.x) : null)
 const targetY = ref<number | null>(route.query.y !== undefined ? Number(route.query.y) : null)
 const counts = reactive<Record<string, number | null>>({})
-
-onMounted(async () => {
-  try {
-    village.value = await api<VillageLite>(`/api/villages/${villageId.value}`)
-  } catch (e) {
-    error.value = e
-  }
-})
 
 const available = computed(() => (village.value?.units ?? []).filter(u => u.home > 0))
 
@@ -65,29 +43,20 @@ function all() {
 
 async function send() {
   if (!canSend.value) return
-  busy.value = true
-  actionError.value = null
-  try {
-    await api(`/api/villages/${villageId.value}/commands`, {
-      method: 'POST',
-      body: { kind: kind.value, x: targetX.value, y: targetY.value, units: chosen.value },
-    })
-    await router.push({ path: `/village/${villageId.value}`, query: { tab: 'troops' } })
-  } catch (e) {
-    actionError.value = e
-  } finally {
-    busy.value = false
-  }
+  const ok = await act('/commands', {
+    method: 'POST',
+    body: { kind: kind.value, x: targetX.value, y: targetY.value, units: chosen.value },
+  })
+  if (ok) await router.push(`/village/${villageId.value}/troops`)
 }
 </script>
 
 <template>
-  <FormErrors :error="error" />
   <section v-if="village" class="send-page">
-    <p><NuxtLink :to="`/village/${village.id}?tab=troops`">← {{ village.name }}</NuxtLink></p>
+    <p><NuxtLink :to="`/village/${village.id}/troops`">← {{ t('village.troops') }}</NuxtLink></p>
     <h1>{{ t('army.sendTroops') }}</h1>
 
-    <form class="card send-form" @submit.prevent="send">
+    <form class="send-form" @submit.prevent="send">
       <div class="kind" role="radiogroup">
         <label :class="{ active: kind === 'attack' }"><input v-model="kind" type="radio" value="attack" /> {{ t('army.kind.attack') }}</label>
         <label :class="{ active: kind === 'support' }"><input v-model="kind" type="radio" value="support" /> {{ t('army.kind.support') }}</label>
@@ -114,7 +83,6 @@ async function send() {
       </template>
 
       <p v-if="travel" class="travel">⏱ {{ t('army.travelTime', { time: formatDuration(travel) }) }}</p>
-      <FormErrors :error="actionError" />
       <button type="submit" :disabled="!canSend">{{ kind === 'attack' ? t('army.sendAttack') : t('army.sendSupport') }}</button>
     </form>
   </section>

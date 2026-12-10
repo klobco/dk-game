@@ -63,4 +63,16 @@ class GameConfigTest {
         assertThat(config.productionPerHour(Map.of(), 1.0)).isEqualTo(Resources.ZERO);
         assertThat(config.building(BuildingType.SAWMILL).production().at(30)).isCloseTo(2370, within(30.0));
     }
+
+    @Test
+    void buildingEffectsPerLevel() {
+        GameConfig config = GameConfig.loadDefault();
+        assertThat(config.effectAt(BuildingType.SAWMILL, 1, 1)).isEqualTo(30);
+        assertThat(config.effectAt(BuildingType.STOREHOUSE, 1, 1)).isEqualTo(1000);
+        assertThat(config.effectAt(BuildingType.GRANARY, 1, 1)).isEqualTo(240);
+        assertThat(config.effectAt(BuildingType.KEEP, 1, 1)).isCloseTo(95, org.assertj.core.data.Offset.offset(1e-9));
+        assertThat(config.effectAt(BuildingType.BARRACKS, 1, 1)).isEqualTo(100);
+        assertThat(config.effectAt(BuildingType.RAMPART, 4, 1)).isCloseTo(20, org.assertj.core.data.Offset.offset(1e-9));
+        assertThat(GameConfig.effectKey(BuildingType.MINE)).isEqualTo("production_per_hour");
+    }
 }

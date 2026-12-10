@@ -1,279 +1,140 @@
 <script setup lang="ts">
-import { RESOURCE_KEYS, canAfford, resourcesAfter, type Resources } from '~/utils/resources'
+import { RESOURCE_KEYS } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
-import { secondsUntil, serverOffsetMs } from '~/utils/time'
-import type { QueuedRecruit } from '~/utils/recruit'
-import type { MovementView, StationView } from '~/utils/army'
-import type { Unit } from '~/components/RecruitPanel.vue'
+import { secondsUntil } from '~/utils/time'
+import { unitsReady } from '~/utils/recruit'
 
-interface Building {
-  key: string
-  level: number
-  queuedLevel: number
-  maxLevel: number
-  nextCost: Resources | null
-  nextBuildSeconds: number | null
-  missingRequirements: { building: string; level: number }[]
-  blockedBy: string | null
-}
-interface QueuedBuild {
-  id: number
-  building: string
-  targetLevel: number
-  startsAt: string
-  finishesAt: string
-}
-interface VillageView {
-  id: number
-  worldId: number
-  name: string
-  x: number
-  y: number
-  resources: Resources
-  productionPerHour: Resources
-  storageCapacity: number
-  population: { used: number; cap: number }
-  buildings: Building[]
-  buildQueue: QueuedBuild[]
-  buildQueueSize: number
-  units: Unit[]
-  recruitQueue: QueuedRecruit[]
-  movements: MovementView[]
-  stationedHere: StationView[]
-  stationedAway: StationView[]
-  unreadReports: number
-  protectedUntil: string | null
-  points: number
-  serverTime: string
+// Village overview: a picture of the village with every building, plus production, troops and what is under way.
+const { t } = useI18n()
+const { village, now, offset, serverNow } = useVillageState()
+
+// Where each building stands in the picture, in percent of width and height.
+const SPOTS: Record<string, { x: number; y: number }> = {
+  keep: { x: 50, y: 36 },
+  barracks: { x: 27, y: 58 },
+  stables: { x: 73, y: 60 },
+  rampart: { x: 50, y: 86 },
+  sawmill: { x: 12, y: 20 },
+  quarry: { x: 88, y: 18 },
+  mine: { x: 88, y: 82 },
+  storehouse: { x: 31, y: 18 },
+  granary: { x: 69, y: 18 },
 }
 
-const route = useRoute()
-const { t, locale } = useI18n()
-const village = ref<VillageView | null>(null)
-const error = ref<unknown>(null)
-const actionError = ref<unknown>(null)
-const busy = ref(false)
-const tab = ref<'buildings' | 'troops'>(route.query.tab === 'troops' ? 'troops' : 'buildings')
-// Resources tick from the moment the response arrived, using the local clock; countdowns use the server's clock.
-const loadedAt = ref(0)
-const offset = ref(0)
-const now = ref(Date.now())
-let timer: ReturnType<typeof setInterval> | undefined
-let refreshing = false
+const base = computed(() => `/village/${village.value?.id}`)
 
-function show(view: VillageView) {
-  village.value = view
-  loadedAt.value = Date.now()
-  offset.value = serverOffsetMs(view.serverTime, loadedAt.value)
-  now.value = loadedAt.value
-}
+const troops = computed(() => (village.value?.units ?? [])
+  .map(u => ({
+    key: u.key,
+    count: u.home + (village.value?.recruitQueue ?? [])
+      .filter(o => o.unit === u.key)
+      .reduce((s, o) => s + unitsReady(o, serverNow.value) - o.done, 0),
+  }))
+  .filter(u => u.count > 0))
 
-async function load() {
-  try {
-    show(await api<VillageView>(`/api/villages/${route.params.id}`))
-  } catch (e) {
-    error.value = e
-  }
-}
-
-function upgrade(b: Building) {
-  return act('/build', { method: 'POST', body: { building: b.key } })
-}
-
-async function act(path: string, options: Parameters<typeof api>[1]) {
-  busy.value = true
-  actionError.value = null
-  try {
-    show(await api<VillageView>(`/api/villages/${route.params.id}${path}`, options))
-  } catch (e) {
-    actionError.value = e
-  } finally {
-    busy.value = false
-  }
-}
-
-function cancel(order: QueuedBuild) {
-  return act(`/build/${order.id}`, { method: 'DELETE' })
-}
-
-function recruit(unit: string, count: number) {
-  return act('/recruit', { method: 'POST', body: { unit, count } })
-}
-
-function cancelRecruit(order: QueuedRecruit) {
-  return act(`/recruit/${order.id}`, { method: 'DELETE' })
-}
-
-function sendHome(station: StationView) {
-  return act(`/stations/${station.id}`, { method: 'DELETE' })
-}
-
-onMounted(() => {
-  load()
-  timer = setInterval(async () => {
-    now.value = Date.now()
-    // When a build order or a whole recruit batch finishes, ask the server for the new state.
-    // Single units finishing inside a batch are counted locally (RecruitPanel) without a request.
-    const v = village.value
-    const due = (iso: string) => secondsUntil(iso, now.value, offset.value) === 0
-    const first = v?.buildQueue[0]
-    const batchDone = v?.recruitQueue.some(o => due(o.finishesAt))
-    // Armies arriving are resolved by the server a moment after their time; ask again a second later.
-    const arrived = v?.movements.some(m => due(m.arrivesAt) && Date.now() + offset.value - Date.parse(m.arrivesAt) > 1000)
-    if (v && !refreshing && ((first && due(first.finishesAt)) || batchDone || arrived)) {
-      refreshing = true
-      await load()
-      refreshing = false
-    }
-  }, 1000)
-})
-onBeforeUnmount(() => clearInterval(timer))
-
-const current = computed(() => {
-  const v = village.value
-  if (!v) return null
-  return resourcesAfter(v.resources, v.productionPerHour, v.storageCapacity, now.value - loadedAt.value)
-})
-
-function remaining(order: QueuedBuild) {
-  return secondsUntil(order.finishesAt, now.value, offset.value)
-}
-
-function finishClock(order: QueuedBuild) {
-  return new Date(Date.parse(order.finishesAt) - offset.value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-}
-
-const buildingLevels = computed(() =>
-  Object.fromEntries((village.value?.buildings ?? []).map(b => [b.key, b.level])) as Record<string, number>)
-
-function canUpgrade(b: Building) {
-  return !busy.value && !b.blockedBy && !!b.nextCost && !!current.value && canAfford(current.value, b.nextCost)
-}
+const nextBuild = computed(() => village.value?.buildQueue[0] ?? null)
+const movementCount = computed(() => village.value?.movements.length ?? 0)
 </script>
 
 <template>
-  <FormErrors :error="error" />
-  <section v-if="village && current" class="village">
-    <header class="village-head">
-      <GameIcon name="village.default" :size="48" />
-      <div>
-        <h1>{{ village.name }} <span class="muted">{{ t('village.coords', { x: village.x, y: village.y }) }}</span></h1>
-        <p class="muted village-meta">
-          {{ t('map.points', { points: village.points }) }}
-          <span v-if="village.protectedUntil" class="protection">🛡 {{ t('village.protectedUntil', { date: new Date(Date.parse(village.protectedUntil) - offset).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }) }) }}</span>
-        </p>
-      </div>
-      <nav class="village-links">
-        <NuxtLink :to="{ path: `/map/${village.worldId}`, query: { x: village.x, y: village.y, fx: village.x, fy: village.y, fv: village.id } }" class="button">
-          {{ t('village.map') }}
-        </NuxtLink>
-        <NuxtLink :to="`/ranking/${village.worldId}`" class="button secondary-link">{{ t('ranking.title') }}</NuxtLink>
-        <NuxtLink :to="`/reports/${village.worldId}`" class="button secondary-link">
-          {{ t('reports.title') }}<span v-if="village.unreadReports" class="unread">{{ village.unreadReports }}</span>
-        </NuxtLink>
-      </nav>
-    </header>
-
-    <div class="resource-bar">
-      <div v-for="key in RESOURCE_KEYS" :key="key" class="resource" :class="{ full: current[key] >= village.storageCapacity }">
-        <GameIcon :name="`resource.${key}`" :size="24" :label="t(`resources.${key}`)" />
-        <strong>{{ Math.floor(current[key]) }}</strong>
-        <small class="muted">{{ t('village.perHour', { amount: Math.round(village.productionPerHour[key]) }) }}</small>
-      </div>
-      <div class="resource">
-        <GameIcon name="building.storehouse" :size="24" />
-        <span>{{ t('village.capacity', { amount: village.storageCapacity }) }}</span>
-      </div>
-      <div class="resource">
-        <GameIcon name="resource.population" :size="24" :label="t('village.population')" />
-        <strong>{{ village.population.used }} / {{ village.population.cap }}</strong>
-      </div>
+  <div v-if="village" class="overview">
+    <div class="scene" role="img" :aria-label="village.name">
+      <div class="plaza" />
+      <div v-if="village.buildings.find(b => b.key === 'rampart')?.level" class="wall" />
+      <NuxtLink
+        v-for="b in village.buildings"
+        :key="b.key"
+        :to="`${base}/building/${b.key}`"
+        class="spot"
+        :class="{ unbuilt: b.level === 0, upgrading: b.queuedLevel > b.level }"
+        :style="{ left: `${SPOTS[b.key]?.x ?? 50}%`, top: `${SPOTS[b.key]?.y ?? 50}%` }"
+        :title="`${t(`buildings.${b.key}.name`)} · ${b.level > 0 ? t('village.level', { level: b.level }) : t('village.notBuilt')}`"
+      >
+        <GameIcon :name="`building.${b.key}`" :size="52" :label="t(`buildings.${b.key}.name`)" />
+        <span class="badge">{{ b.level > 0 ? b.level : '+' }}</span>
+        <span class="label">{{ t(`buildings.${b.key}.name`) }}</span>
+      </NuxtLink>
     </div>
 
-    <nav class="tabs" role="tablist">
-      <button type="button" role="tab" :aria-selected="tab === 'buildings'" :class="{ active: tab === 'buildings' }" @click="tab = 'buildings'">
-        <GameIcon name="building.keep" :size="20" /> {{ t('village.buildings') }}
-      </button>
-      <button type="button" role="tab" :aria-selected="tab === 'troops'" :class="{ active: tab === 'troops' }" @click="tab = 'troops'">
-        <GameIcon name="building.barracks" :size="20" /> {{ t('village.troops') }}
-      </button>
-    </nav>
+    <aside class="panels">
+      <section class="panel">
+        <h3>{{ t('village.production') }}</h3>
+        <p v-for="key in RESOURCE_KEYS" :key="key" class="row">
+          <GameIcon :name="`resource.${key}`" :size="18" /> {{ t(`resources.${key}`) }}
+          <strong>{{ t('village.perHour', { amount: Math.round(village.productionPerHour[key]) }) }}</strong>
+        </p>
+      </section>
 
-    <FormErrors :error="actionError" />
+      <section class="panel">
+        <h3>{{ t('village.troops') }}</h3>
+        <p v-if="!troops.length" class="muted">{{ t('village.noTroops') }}</p>
+        <p v-for="u in troops" :key="u.key" class="row">
+          <GameIcon :name="`unit.${u.key}`" :size="18" /> {{ t(`units.${u.key}.name`) }} <strong>{{ u.count }}</strong>
+        </p>
+        <NuxtLink :to="`${base}/troops`">» {{ t('army.sendTroops') }}</NuxtLink>
+      </section>
 
-    <template v-if="tab === 'troops'">
-    <p class="send-row">
-      <NuxtLink :to="`/village/${village.id}/send`" class="button">{{ t('army.sendTroops') }}</NuxtLink>
-    </p>
-    <MovementsPanel
-      :movements="village.movements"
-      :stationed-here="village.stationedHere"
-      :stationed-away="village.stationedAway"
-      :now="now"
-      :offset="offset"
-      :busy="busy"
-      @send-home="sendHome"
-    />
-    <RecruitPanel
-      :units="village.units"
-      :recruit-queue="village.recruitQueue"
-      :building-levels="buildingLevels"
-      :resources="current"
-      :free-population="village.population.cap - village.population.used"
-      :server-now="now + offset"
-      :offset="offset"
-      :busy="busy"
-      @recruit="recruit"
-      @cancel="cancelRecruit"
-    />
-    </template>
+      <section class="panel">
+        <h3>{{ t('village.queue') }}</h3>
+        <p v-if="!nextBuild" class="muted">{{ t('village.queueEmpty') }}</p>
+        <p v-else class="row">
+          <GameIcon :name="`building.${nextBuild.building}`" :size="18" />
+          {{ t(`buildings.${nextBuild.building}.name`) }} {{ nextBuild.targetLevel }}
+          <strong>{{ formatDuration(secondsUntil(nextBuild.finishesAt, now, offset)) }}</strong>
+        </p>
+        <NuxtLink :to="`${base}/building/keep`">» {{ t(`buildings.keep.name`) }}</NuxtLink>
+      </section>
 
-    <template v-else>
-    <section class="card queue">
-      <h2>{{ t('village.queue') }} <small class="muted">{{ village.buildQueue.length }} / {{ village.buildQueueSize }}</small></h2>
-      <p v-if="!village.buildQueue.length" class="muted">{{ t('village.queueEmpty') }}</p>
-      <ol v-else>
-        <li v-for="(order, i) in village.buildQueue" :key="order.id" class="queue-item">
-          <GameIcon :name="`building.${order.building}`" :size="24" />
-          <span>{{ t(`buildings.${order.building}.name`) }} · {{ t('village.level', { level: order.targetLevel }) }}</span>
-          <strong>{{ formatDuration(remaining(order)) }}</strong>
-          <small class="muted">{{ t('village.finishesAt', { time: finishClock(order) }) }}</small>
-          <button v-if="i === village.buildQueue.length - 1" type="button" class="secondary" :disabled="busy" @click="cancel(order)">
-            {{ t('village.cancel') }}
-          </button>
-        </li>
-      </ol>
-    </section>
-
-    <h2>{{ t('village.buildings') }}</h2>
-    <ul class="buildings">
-      <li v-for="b in village.buildings" :key="b.key" class="building card">
-        <GameIcon :name="`building.${b.key}`" :size="48" />
-        <div class="building-body">
-          <h3>
-            {{ t(`buildings.${b.key}.name`) }}
-            <small class="muted">{{ b.level > 0 ? t('village.level', { level: b.level }) : t('village.notBuilt') }}</small>
-          </h3>
-          <p class="muted">{{ t(`buildings.${b.key}.description`) }}</p>
-          <p v-if="b.missingRequirements.length" class="requirement">
-            <span v-for="r in b.missingRequirements" :key="r.building">
-              {{ t('village.requires', { building: t(`buildings.${r.building}.name`), level: r.level }) }}
-            </span>
-          </p>
-          <p v-else-if="!b.nextCost" class="muted">{{ t('village.maxed') }}</p>
-          <div v-else class="cost">
-            <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < b.nextCost[key] }">
-              <GameIcon :name="`resource.${key}`" :size="16" :label="t(`resources.${key}`)" /> {{ b.nextCost[key] }}
-            </span>
-            <span>⏱ {{ formatDuration(b.nextBuildSeconds ?? 0) }}</span>
-            <button type="button" :disabled="!canUpgrade(b)" @click="upgrade(b)">
-              {{ b.queuedLevel === 0 ? t('village.build') : t('village.upgradeTo', { level: b.queuedLevel + 1 }) }}
-            </button>
-            <small v-if="b.blockedBy && b.blockedBy !== 'requirements_not_met'" class="muted">{{ t(`errors.${b.blockedBy}`) }}</small>
-          </div>
-        </div>
-      </li>
-    </ul>
-    </template>
-  </section>
+      <section v-if="movementCount" class="panel">
+        <h3>{{ t('army.movements') }}</h3>
+        <p class="row">{{ t('game.movementsUnderWay', { n: movementCount }) }}</p>
+        <NuxtLink :to="`${base}/troops`">» {{ t('game.show') }}</NuxtLink>
+      </section>
+    </aside>
+  </div>
 </template>
+
+<style scoped>
+.overview { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 15rem; align-items: start; }
+@media (max-width: 760px) { .overview { grid-template-columns: 1fr; } }
+.scene {
+  position: relative; aspect-ratio: 16 / 11; border-radius: 10px; overflow: hidden; border: 2px solid var(--line);
+  background:
+    radial-gradient(circle at 20% 80%, #7fa35a 0 8%, transparent 9%),
+    radial-gradient(circle at 85% 45%, #7fa35a 0 6%, transparent 7%),
+    linear-gradient(160deg, #9dbb6e, #84a85a);
+}
+.plaza {
+  position: absolute; left: 50%; top: 52%; width: 46%; height: 42%; transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, #e3cf9e 0 55%, #d4bd86 56% 100%); border-radius: 50%;
+  box-shadow: 0 0 0 .6rem rgba(227, 207, 158, .35);
+}
+.wall { position: absolute; inset: 5%; border: .35rem dashed #8c7b62; border-radius: 45%; opacity: .7; pointer-events: none; }
+.spot {
+  position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: .1rem;
+  text-decoration: none; color: var(--ink);
+}
+.spot img { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .3)); transition: transform .15s; }
+.spot:hover img, .spot:focus-visible img { transform: scale(1.1); }
+.spot.unbuilt img { opacity: .35; filter: grayscale(1); }
+.badge {
+  position: absolute; top: -.2rem; right: -.4rem; min-width: 1.4rem; padding: 0 .3rem; border-radius: 1rem;
+  background: #3f6a3a; color: #fff; font-size: .8rem; font-weight: 700; text-align: center; border: 2px solid #fff;
+}
+.spot.unbuilt .badge { background: #8c7b62; }
+.spot.upgrading .badge { background: var(--accent); }
+.label {
+  font-size: .72rem; font-weight: 600; background: rgba(255, 250, 240, .85); padding: 0 .3rem; border-radius: 4px;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .spot img { width: 36px; height: 36px; }
+  .label { display: none; }
+}
+.panels { display: grid; gap: .6rem; }
+.panel { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .7rem; background: #fffdf7; }
+.panel h3 { font-size: 1rem; margin: 0 0 .3rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+.panel p { margin: .2rem 0; }
+.row { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.row strong { margin-left: auto; }
+</style>

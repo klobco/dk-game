@@ -7,6 +7,7 @@ Original medieval browser strategy game (villages, buildings, armies, attacks, t
 - `server/rules` – pure Java game rules (formulas, costs, production). No Spring or database code. Balance values live in `rules/src/main/resources/balance/*.json`, never in code.
 - `server/app` – Spring Boot API: accounts, worlds, villages. Flyway migrations in `app/src/main/resources/db/migration`.
 - `client` – Nuxt (SPA mode, `ssr: false`) web client. Translations in `client/i18n/locales/{en,sk,cs}.json`.
+- Client game screens live under `pages/village/[id]/` (overview, `building/[key]`, troops, send, map, reports, ranking). `pages/village/[id].vue` is the shell: menus and resource bar stay, only the screen changes. Screens read shared state with `useVillageState()` (load, `act()` for actions, server clock).
 - `client/public/skins/<name>/manifest.json` – maps image keys (`building.sawmill`, `resource.ore`) to files. Always reference images by key through `<GameIcon name="…">`.
 - `deploy/` – Docker Compose for one server (Postgres, app, Caddy).
 

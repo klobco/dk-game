@@ -2,6 +2,8 @@
 import type { ReportView } from '~/utils/reports'
 
 const route = useRoute()
+const { village } = useVillageState()
+const worldId = computed(() => village.value?.worldId ?? 1)
 const { t, locale } = useI18n()
 const displayName = useVillageName()
 const reports = ref<ReportView[] | null>(null)
@@ -9,7 +11,7 @@ const error = ref<unknown>(null)
 
 onMounted(async () => {
   try {
-    reports.value = await api<ReportView[]>(`/api/worlds/${route.params.worldId}/reports`)
+    reports.value = await api<ReportView[]>(`/api/worlds/${worldId.value}/reports`)
   } catch (e) {
     error.value = e
   }
@@ -31,7 +33,7 @@ function good(r: ReportView) {
     <p v-if="reports && !reports.length" class="muted">{{ t('reports.empty') }}</p>
     <ul v-else-if="reports" class="report-list">
       <li v-for="r in reports" :key="r.id">
-        <NuxtLink :to="`/report/${r.id}`" class="card report-row" :class="{ unread: !r.read }">
+        <NuxtLink :to="`/village/${route.params.id}/report/${r.id}`" class="report-row" :class="{ unread: !r.read }">
           <span class="dot" :class="good(r) ? 'good' : 'bad'" />
           <span class="title">{{ t(`reports.kind.${r.kind}`, { attacker: displayName(r.data.attacker.name), defender: displayName(r.data.defender.name) }) }}</span>
           <small class="muted">{{ when(r.happenedAt) }}</small>
