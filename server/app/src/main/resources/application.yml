@@ -27,7 +27,3 @@ management:
     web:
       exposure:
         include: health
-
-game:
-  # New players cannot be attacked for this long after joining a world.
-  beginner-protection: 3d

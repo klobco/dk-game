@@ -136,7 +136,7 @@ public class ArrivalHandler {
             target.setResources(target.getResources().minus(loot), target.getResourcesAt());
             Village homeVillage = villages.findById(attack.getHomeVillageId()).orElseThrow();
             double distance = MapRules.distance(target.getX(), target.getY(), homeVillage.getX(), homeVillage.getY());
-            Instant back = at.plusSeconds(config.travelSeconds(survivors.keySet(), distance, world.getSpeed()));
+            Instant back = at.plusSeconds(config.travelSeconds(survivors.keySet(), distance, world.unitPace()));
             movements.save(new Movement(world.getId(), Movement.Kind.RETURN, homeVillage.getId(), target.getId(),
                     homeVillage.getId(), survivors, loot, at, back));
             events.save(new GameEvent(world.getId(), GameEvent.Type.MOVEMENT_ARRIVED, homeVillage.getId(), back, at));

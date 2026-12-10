@@ -23,6 +23,7 @@ Original medieval browser strategy game (villages, buildings, armies, attacks, t
 - Battle formulas live in `rules/BattleRules` and `LootRules`, with values under `battle` in the balance JSON.
 - Buildings are built and upgraded only from the Keep screen; other building screens show the effect now and at the next level only. The build queue runs one order at a time: only the first counts down.
 - Map: `/map` loads villages in 20 x 20 blocks as the player drags; `/minimap` sends compact `[x, y, kind]` dots. Scenery (forest, lake) is decorative, derived from coordinates on the client. The map camera never goes into the URL while panning (the shell keys screens by full path, so a URL change rebuilds the screen). Clicking a village opens a ring of actions on the map; add new village actions to `actions` in `map.vue`. Player profiles: `GET /api/worlds/{id}/players/{playerId}`, screen `player/[playerId]`.
+- World settings are multipliers on the balance data (an admin portal will set them per world). Game code never reads `World.getSpeed()` directly: use `productionPace()`, `buildPace()`, `recruitPace()`, `unitPace()`, `traderPace()` (speed x the setting's own multiplier). A new world-dependent value = a new multiplier column with default 1, not a hard-coded number.
 - Schema changes are new Flyway migrations; never edit an applied one.
 
 ## Commands

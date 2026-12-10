@@ -137,7 +137,7 @@ public class VillageService {
         Map<BuildingType, Integer> levels = village.getBuildings();
         Resources produced = ResourceCalculator.accumulate(
                 village.getResources(),
-                config.productionPerHour(levels, world.getSpeed()),
+                config.productionPerHour(levels, world.productionPace()),
                 config.storageCapacity(levels),
                 Duration.between(village.getResourcesAt(), until));
         village.setResources(produced, until);
@@ -153,18 +153,19 @@ public class VillageService {
     public BuildingDetail buildingDetail(long accountId, long villageId, BuildingType type) {
         Settled s = lockOwn(accountId, villageId);
         GameConfig config = s.config();
-        double speed = s.world().getSpeed();
+        double production = s.world().productionPace();
+        double build = s.world().buildPace();
         Map<BuildingType, Integer> queued = queuedLevels(s.village(), s.queue());
         int level = s.village().level(type);
         int queuedLevel = queued.getOrDefault(type, 0);
         int keepAfterQueue = queued.getOrDefault(BuildingType.KEEP, 0);
         int max = config.building(type).maxLevel();
         int l = queuedLevel + 1;
-        BuildingDetail.Row next = l > max ? null : new BuildingDetail.Row(l, config.effectAt(type, l, speed),
-                config.upgradeCost(type, l), config.buildSeconds(type, l, keepAfterQueue, speed),
+        BuildingDetail.Row next = l > max ? null : new BuildingDetail.Row(l, config.effectAt(type, l, production),
+                config.upgradeCost(type, l), config.buildSeconds(type, l, keepAfterQueue, build),
                 config.populationForLevel(type, l));
         return new BuildingDetail(type.key(), level, queuedLevel, max, GameConfig.effectKey(type),
-                config.effectAt(type, level, speed), next);
+                config.effectAt(type, level, production), next);
     }
 
     /** Building levels after every queued order finishes. */
@@ -242,7 +243,7 @@ public class VillageService {
                     queuedLevel,
                     def.maxLevel(),
                     maxed ? null : config.upgradeCost(type, queuedLevel + 1),
-                    maxed ? null : config.buildSeconds(type, queuedLevel + 1, keepAfterQueue, world.getSpeed()),
+                    maxed ? null : config.buildSeconds(type, queuedLevel + 1, keepAfterQueue, world.buildPace()),
                     missing,
                     blockedBy(type, s)));
         }
@@ -266,12 +267,12 @@ public class VillageService {
                     training,
                     def.cost(),
                     def.population(),
-                    buildingLevel > 0 ? config.recruitMillisPerUnit(type, buildingLevel, world.getSpeed()) : null,
+                    buildingLevel > 0 ? config.recruitMillisPerUnit(type, buildingLevel, world.recruitPace()) : null,
                     def.unitClass().name().toLowerCase(Locale.ROOT),
                     def.attack(),
                     def.defenseInfantry(),
                     def.defenseCavalry(),
-                    def.minutesPerTile() / world.getSpeed(),
+                    def.minutesPerTile() / world.unitPace(),
                     def.carry(),
                     buildingLevel < def.requiredLevel() ? "building_too_low" : null));
         }
@@ -313,7 +314,7 @@ public class VillageService {
                 village.getX(),
                 village.getY(),
                 village.getResources().floor(),
-                config.productionPerHour(levels, world.getSpeed()),
+                config.productionPerHour(levels, world.productionPace()),
                 config.storageCapacity(levels),
                 new VillageView.Population(populationUsed(s), config.populationCap(levels),
                         config.populationUsed(queued), unitPopulation(village, s.recruitQueue(), s.army(), config)),
