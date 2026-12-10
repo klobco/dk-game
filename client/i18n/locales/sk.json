@@ -333,14 +333,37 @@
       "attack_won": "{attacker} útočí na {defender} (víťazstvo)",
       "attack_lost": "{attacker} útočí na {defender} (prehra)",
       "defense_won": "{defender} sa ubránila proti {attacker}",
-      "defense_lost": "{defender} prehrala proti {attacker}"
+      "defense_lost": "{defender} prehrala proti {attacker}",
+      "support_arrived": "Podpora z {from} dorazila do {to}",
+      "support_received": "{from} poslala podporu do {to}",
+      "trade_delivered": "Obchodníci z {from} doručili do {to}",
+      "trade_received": "Suroviny z {from} prišli do {to}"
     },
     "siegeRampart": "Val počas boja: úroveň {level}",
     "rampartDamaged": "Val zbúraný z úrovne {before} na {after}",
     "buildingDamaged": "{building} poškodená z úrovne {before} na {after}",
     "buildingHeld": "{building} odolala trebuchetom (úroveň {level})",
     "conquered": "Dedina {village} bola získaná a teraz patrí útočníkovi.",
-    "allegianceDropped": "Vyslanci znížili oddanosť zo {before} na {after}."
+    "allegianceDropped": "Vyslanci znížili oddanosť zo {before} na {after}.",
+    "headline": {
+      "attack": "{attacker} ({origin}) útočí na {target}",
+      "support": "Podpora z {from} dorazila do {to}",
+      "trade": "Obchodníci z {from} doručili do {to}"
+    },
+    "group": {
+      "all": "Všetky",
+      "attacks": "Útoky",
+      "defense": "Obrana",
+      "support": "Podpora",
+      "trade": "Obchod"
+    },
+    "wins": "{name} víťazí",
+    "origin": "Pôvod",
+    "target": "Cieľ",
+    "count": "Počet",
+    "sender": "Odosielateľ",
+    "receiver": "Príjemca",
+    "tradeLost": "Nezmestilo sa do skladu:"
   },
   "ranking": {
     "title": "Rebríček",

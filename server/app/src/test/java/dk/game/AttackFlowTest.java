@@ -155,6 +155,14 @@ class AttackFlowTest {
         clock.advance(travel(send(a, "support", b, Map.of("pikeman", 20L)).andReturn(), 0));
         village(b).andExpect(jsonPath("$.stationedHere[0].village.id").value(a.villageId()))
                 .andExpect(jsonPath("$.stationedHere[0].units.pikeman").value(20));
+        // Both sides get a report: the sender that its troops arrived, the host that support came.
+        mvc.perform(get("/api/worlds/1/reports").session(b.session()))
+                .andExpect(jsonPath("$[0].kind").value("support_received"))
+                .andExpect(jsonPath("$[0].data.units.pikeman").value(20))
+                .andExpect(jsonPath("$[0].data.from.id").value(a.villageId()))
+                .andExpect(jsonPath("$[0].data.from.playerId").value(a.playerId()));
+        mvc.perform(get("/api/worlds/1/reports").session(a.session()))
+                .andExpect(jsonPath("$[0].kind").value("support_arrived"));
 
         // 10 outriders (1200 cavalry attack) meet 20 support + 20 own pikemen (40 * 55 = 2200 vs cavalry).
         // Defenders win and lose (1200 / 2200)^1.5 = 40%: 8 of the 20 support pikemen.

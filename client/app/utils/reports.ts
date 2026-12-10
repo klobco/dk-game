@@ -16,12 +16,52 @@ export interface BattleReport {
   conquest?: { allegianceBefore: number; allegianceAfter: number; conquered: boolean } | null
 }
 
+export interface UnitsReport {
+  from: VillageRef
+  to: VillageRef
+  units: Record<string, number>
+}
+
+export interface TradeReport {
+  from: VillageRef
+  to: VillageRef
+  goods: Resources
+  lost: Resources
+}
+
+export type BattleKind = 'attack_won' | 'attack_lost' | 'defense_won' | 'defense_lost'
+export type ReportKind = BattleKind | 'support_arrived' | 'support_received' | 'trade_delivered' | 'trade_received'
+
 export interface ReportView {
   id: number
-  kind: 'attack_won' | 'attack_lost' | 'defense_won' | 'defense_lost'
+  kind: ReportKind
   happenedAt: string
   read: boolean
-  data: BattleReport
+  data: any
+}
+
+export const BATTLE_KINDS: string[] = ['attack_won', 'attack_lost', 'defense_won', 'defense_lost']
+
+// Groups for the filter tabs on the report list.
+export const REPORT_GROUPS: Record<string, string[]> = {
+  attacks: ['attack_won', 'attack_lost'],
+  defense: ['defense_won', 'defense_lost'],
+  support: ['support_arrived', 'support_received'],
+  trade: ['trade_delivered', 'trade_received'],
+}
+
+// Good news is green in the list, bad news red, the rest neutral.
+export function reportTone(kind: string): 'good' | 'bad' | 'neutral' {
+  if (kind === 'attack_won' || kind === 'defense_won') return 'good'
+  if (kind === 'attack_lost' || kind === 'defense_lost') return 'bad'
+  return 'neutral'
+}
+
+// The names a report title needs: battles name attacker and defender, other reports sender and receiver.
+export function reportNames(r: ReportView): { attacker: string; defender: string; from: string; to: string } {
+  const a = r.data.attacker ?? r.data.from
+  const b = r.data.defender ?? r.data.to
+  return { attacker: a?.name ?? '', defender: b?.name ?? '', from: a?.name ?? '', to: b?.name ?? '' }
 }
 
 // Rows for a unit table: every unit that took part, with sent and lost counts. Units missing from `order`

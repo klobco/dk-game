@@ -32,6 +32,8 @@ button, a.button { font: inherit; padding: .5rem 1rem; border: 0; border-radius:
 a.button { display: inline-block; text-decoration: none; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.link { background: none; padding: 0; text-decoration: underline; color: var(--accent); }
+a.game-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+a.game-link:hover { text-decoration: underline; }
 .error { color: var(--danger); }
 .error ul { margin: .25rem 0 0; padding-left: 1.25rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

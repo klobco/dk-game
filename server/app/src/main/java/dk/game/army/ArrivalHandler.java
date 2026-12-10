@@ -85,6 +85,33 @@ public class ArrivalHandler {
                 .orElseGet(() -> new Station(host.getId(), movement.getHomeVillageId(), movement.getArrivesAt()));
         station.add(movement.getUnits());
         stations.save(station);
+        UnitsReport report = new UnitsReport(loader.ref(movement.getHomeVillageId()), loader.ref(host.getId()),
+                byKey(movement.getUnits()));
+        notifyBoth(host.getWorldId(), movement.getHomeVillageId(), host, "support_arrived", "support_received",
+                movement.getArrivesAt(), report);
+    }
+
+    /** Support or other troops reaching a village: who sent what where. */
+    public record UnitsReport(VillageRef from, VillageRef to, Map<String, Long> units) {
+    }
+
+    /** A merchant delivery; {@code lost} is what did not fit into the storehouse. */
+    public record TradeReport(VillageRef from, VillageRef to, Resources goods, Resources lost) {
+    }
+
+    /**
+     * Reports one event to the sending village's player ({@code senderKind}) and, when someone else owns the
+     * receiving village, to them too ({@code receiverKind}).
+     */
+    private void notifyBoth(long worldId, long senderVillageId, Village receiver, String senderKind,
+                            String receiverKind, Instant at, Object data) {
+        Long sender = villages.findById(senderVillageId).map(Village::getPlayerId).orElse(null);
+        if (sender != null) {
+            reports.create(worldId, sender, senderKind, at, data);
+        }
+        if (receiver.getPlayerId() != null && !receiver.getPlayerId().equals(sender)) {
+            reports.create(worldId, receiver.getPlayerId(), receiverKind, at, data);
+        }
     }
 
     private void returnHome(Village home, GameConfig config, Movement movement) {
@@ -94,7 +121,15 @@ public class ArrivalHandler {
 
     /** Merchants unload their goods and set off home empty. */
     private void deliver(Village target, World world, GameConfig config, Movement trade) {
+        Resources before = target.getResources();
         fill(target, config, trade.getLoot());
+        Resources kept = target.getResources().minus(before);
+        Resources lost = trade.getLoot().minus(kept).floor();
+        TradeReport report = new TradeReport(loader.ref(trade.getHomeVillageId()), loader.ref(target.getId()),
+                trade.getLoot().floor(), new Resources(Math.max(0, lost.timber()), Math.max(0, lost.stone()),
+                        Math.max(0, lost.ore())));
+        notifyBoth(world.getId(), trade.getHomeVillageId(), target, "trade_delivered", "trade_received",
+                trade.getArrivesAt(), report);
         Instant at = trade.getArrivesAt();
         Instant back = at.plus(java.time.Duration.between(trade.getDepartsAt(), at));
         Movement home = new Movement(world.getId(), Movement.Kind.TRADE_RETURN, trade.getHomeVillageId(),

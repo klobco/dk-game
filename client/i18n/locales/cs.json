@@ -333,14 +333,37 @@
       "attack_won": "{attacker} útočí na {defender} (vítězství)",
       "attack_lost": "{attacker} útočí na {defender} (prohra)",
       "defense_won": "{defender} se ubránila proti {attacker}",
-      "defense_lost": "{defender} prohrála proti {attacker}"
+      "defense_lost": "{defender} prohrála proti {attacker}",
+      "support_arrived": "Podpora z {from} dorazila do {to}",
+      "support_received": "{from} poslala podporu do {to}",
+      "trade_delivered": "Obchodníci z {from} doručili do {to}",
+      "trade_received": "Suroviny z {from} dorazily do {to}"
     },
     "siegeRampart": "Val během boje: úroveň {level}",
     "rampartDamaged": "Val zbořen z úrovně {before} na {after}",
     "buildingDamaged": "{building} poškozena z úrovně {before} na {after}",
     "buildingHeld": "{building} odolala trebuchetům (úroveň {level})",
     "conquered": "Vesnice {village} byla získána a nyní patří útočníkovi.",
-    "allegianceDropped": "Vyslanci snížili oddanost z {before} na {after}."
+    "allegianceDropped": "Vyslanci snížili oddanost z {before} na {after}.",
+    "headline": {
+      "attack": "{attacker} ({origin}) útočí na {target}",
+      "support": "Podpora z {from} dorazila do {to}",
+      "trade": "Obchodníci z {from} doručili do {to}"
+    },
+    "group": {
+      "all": "Všechny",
+      "attacks": "Útoky",
+      "defense": "Obrana",
+      "support": "Podpora",
+      "trade": "Obchod"
+    },
+    "wins": "{name} vítězí",
+    "origin": "Původ",
+    "target": "Cíl",
+    "count": "Počet",
+    "sender": "Odesílatel",
+    "receiver": "Příjemce",
+    "tradeLost": "Nevešlo se do skladu:"
   },
   "ranking": {
     "title": "Žebříček",
