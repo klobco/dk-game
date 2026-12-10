@@ -62,6 +62,10 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
 
     <SmithyPanel v-else-if="key === 'smithy' && building.level > 0" />
     <p v-else-if="key === 'smithy'" class="muted">{{ t('village.buildFirst', { building: t('buildings.smithy.name') }) }}</p>
+    <template v-else-if="key === 'manor' && building.level > 0">
+      <ManorPanel />
+      <RecruitPanel building="manor" />
+    </template>
     <RecruitPanel v-else-if="trains && building.level > 0" :building="key" />
     <p v-else-if="trains" class="muted">{{ t('village.buildFirst', { building: t(`buildings.${key}.name`) }) }}</p>
 

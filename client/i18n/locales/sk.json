@@ -140,6 +140,10 @@
     "market": {
       "name": "Trhovisko",
       "description": "Obchodníci vozia suroviny do iných dedín a obchodujú s ostatnými hráčmi."
+    },
+    "manor": {
+      "name": "Panské sídlo",
+      "description": "Razí zlaté koruny a cvičí vyslancov, ktorí získavajú dediny."
     }
   },
   "errors": {
@@ -194,7 +198,9 @@
     "ratio_out_of_range": "Výmenný pomer je príliš nevyvážený.",
     "offer_not_found": "Táto ponuka už neexistuje.",
     "cannot_accept_own": "Vlastnú ponuku nemôžeš prijať.",
-    "offer_too_small": "Ponuka už nemá toľko dávok."
+    "offer_too_small": "Ponuka už nemá toľko dávok.",
+    "not_enough_crowns": "Na tohto vyslanca nemáš dosť zlatých korún.",
+    "manor_required": "Najprv postav Panské sídlo."
   },
   "fields": {
     "required": "Povinné",
@@ -234,6 +240,10 @@
     "trebuchet": {
       "name": "Trebuchet",
       "description": "Po vyhratom útoku zasype kameňmi zvolenú budovu."
+    },
+    "envoy": {
+      "name": "Vyslanec",
+      "description": "Získava oddanosť iných dedín. Potrebuje zlaté koruny."
     }
   },
   "map": {
@@ -411,6 +421,16 @@
     "trips": "Obchodníci na ceste",
     "tripOut": "Doručuje",
     "tripBack": "Vracia sa",
-    "merchantsCount": "{count} obchodníkov"
+    "merchantsCount": "Obchodníci: {count}"
+  },
+  "manor": {
+    "crownsFree": "Voľné zlaté koruny: {count}",
+    "nextEnvoy": "Koruny pre ďalšieho vyslanca: {count}",
+    "explain": "Každý vyslanec potrebuje o korunu viac ako predošlý: prvý 1, druhý 2 a tak ďalej. Každá dedina okrem prvej sa počíta ako vyslanec. Keď vyslanec zomrie, koruny sa ti vrátia.",
+    "claims": "Vyslanci a ďalšie dediny: {envoys} · vyrazené koruny: {minted}",
+    "mintTitle": "Raziť zlaté koruny",
+    "perCrown": "Jedna koruna",
+    "count": "Koruny",
+    "mint": "Raziť"
   }
 }

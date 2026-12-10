@@ -32,6 +32,10 @@ public class Player {
     @Column(name = "protected_until")
     private Instant protectedUntil;
 
+    /** Gold crowns minted in total; envoys lock part of them (see {@code ConquestSettings}). */
+    @Column(name = "crowns_minted", nullable = false)
+    private long crownsMinted;
+
     protected Player() {
     }
 
@@ -72,5 +76,13 @@ public class Player {
         if (isProtectedAt(at)) {
             protectedUntil = at;
         }
+    }
+
+    public long getCrownsMinted() {
+        return crownsMinted;
+    }
+
+    public void mintCrowns(long count) {
+        crownsMinted += count;
     }
 }
