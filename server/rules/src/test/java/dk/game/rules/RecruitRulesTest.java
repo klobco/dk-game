@@ -10,11 +10,11 @@ class RecruitRulesTest {
     private final GameConfig config = GameConfig.loadDefault();
 
     @Test
-    void everyUnitHasStatsAndIsTrainedInBarracksOrStables() {
+    void everyUnitHasStatsAndIsTrainedInATrainingBuilding() {
         for (UnitType type : UnitType.values()) {
             UnitDef def = config.unit(type);
             assertThat(def).as(type.key()).isNotNull();
-            assertThat(def.building()).isIn(BuildingType.BARRACKS, BuildingType.STABLES);
+            assertThat(def.building()).isIn(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.WORKSHOP);
             assertThat(def.population()).isPositive();
         }
     }

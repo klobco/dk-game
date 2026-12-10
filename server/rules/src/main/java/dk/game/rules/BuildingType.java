@@ -13,7 +13,8 @@ public enum BuildingType {
     BARRACKS,
     RAMPART,
     STABLES,
-    SMITHY;
+    SMITHY,
+    WORKSHOP;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT);

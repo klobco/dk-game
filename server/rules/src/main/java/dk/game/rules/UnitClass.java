@@ -4,5 +4,7 @@ package dk.game.rules;
 public enum UnitClass {
     INFANTRY,
     CAVALRY,
-    SCOUT
+    SCOUT,
+    /** Rams and trebuchets: attack like infantry, then damage the Rampart or a building. */
+    SIEGE
 }

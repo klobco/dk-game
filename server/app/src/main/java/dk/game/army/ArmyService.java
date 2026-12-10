@@ -3,6 +3,7 @@ package dk.game.army;
 import dk.game.common.GameException;
 import dk.game.event.GameEvent;
 import dk.game.event.GameEventRepository;
+import dk.game.rules.BuildingType;
 import dk.game.rules.GameConfig;
 import dk.game.rules.MapRules;
 import dk.game.rules.Resources;
@@ -42,7 +43,7 @@ public class ArmyService {
 
     @Transactional
     public VillageView send(long accountId, long villageId, Movement.Kind kind, int x, int y,
-                            Map<String, Long> unitsByKey) {
+                            Map<String, Long> unitsByKey, BuildingType siegeTarget) {
         if (kind == Movement.Kind.RETURN) {
             throw GameException.badRequest("invalid_input");
         }
@@ -79,8 +80,12 @@ public class ArmyService {
         double distance = MapRules.distance(origin.getX(), origin.getY(), target.getX(), target.getY());
         Instant arrives = now.plusSeconds(config.travelSeconds(units.keySet(), distance, s.world().unitPace()));
         units.forEach((type, count) -> origin.addUnits(type, -count));
-        movements.save(new Movement(origin.getWorldId(), kind, origin.getId(), origin.getId(), target.getId(),
-                units, Resources.ZERO, now, arrives));
+        Movement movement = new Movement(origin.getWorldId(), kind, origin.getId(), origin.getId(), target.getId(),
+                units, Resources.ZERO, now, arrives);
+        if (kind == Movement.Kind.ATTACK) {
+            movement.setSiegeTarget(siegeTarget);
+        }
+        movements.save(movement);
         events.save(new GameEvent(origin.getWorldId(), GameEvent.Type.MOVEMENT_ARRIVED, target.getId(), arrives, now));
         return VillageService.toView(villageService.reloadArmy(s));
     }

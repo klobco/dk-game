@@ -132,6 +132,10 @@
     "smithy": {
       "name": "Kováčska dielňa",
       "description": "Skúma nové jednotky a vylepšuje ich zbrane a zbroj."
+    },
+    "workshop": {
+      "name": "Dielňa",
+      "description": "Stavia obliehacie stroje, ktoré búrajú val a budovy."
     }
   },
   "errors": {
@@ -208,6 +212,14 @@
     "warden": {
       "name": "Strážca",
       "description": "Ťažký obrnený jazdec. Silný v obrane, dobrý v útoku."
+    },
+    "ram": {
+      "name": "Baranidlo",
+      "description": "Počas boja oslabí val a po víťazstve ho búra."
+    },
+    "trebuchet": {
+      "name": "Trebuchet",
+      "description": "Po vyhratom útoku zasype kameňmi zvolenú budovu."
     }
   },
   "map": {
@@ -268,7 +280,8 @@
       "support": "Podpora",
       "return": "Návrat"
     },
-    "player": "Hráč: {name}"
+    "player": "Hráč: {name}",
+    "siegeTarget": "Trebuchety mieria na"
   },
   "reports": {
     "title": "Správy",
@@ -290,7 +303,11 @@
       "attack_lost": "{attacker} útočí na {defender} (prehra)",
       "defense_won": "{defender} sa ubránila proti {attacker}",
       "defense_lost": "{defender} prehrala proti {attacker}"
-    }
+    },
+    "siegeRampart": "Val počas boja: úroveň {level}",
+    "rampartDamaged": "Val zbúraný z úrovne {before} na {after}",
+    "buildingDamaged": "{building} poškodená z úrovne {before} na {after}",
+    "buildingHeld": "{building} odolala trebuchetom (úroveň {level})"
   },
   "ranking": {
     "title": "Rebríček",

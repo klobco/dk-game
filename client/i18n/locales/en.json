@@ -132,6 +132,10 @@
     "smithy": {
       "name": "Smithy",
       "description": "Researches new units and upgrades their weapons and armour."
+    },
+    "workshop": {
+      "name": "Workshop",
+      "description": "Builds siege engines that break walls and buildings."
     }
   },
   "errors": {
@@ -208,6 +212,14 @@
     "warden": {
       "name": "Warden",
       "description": "Heavy armoured rider. Strong in defense, good in attack."
+    },
+    "ram": {
+      "name": "Ram",
+      "description": "Weakens the Rampart during the fight and tears it down after a win."
+    },
+    "trebuchet": {
+      "name": "Trebuchet",
+      "description": "Hurls stones at a chosen building after a won attack."
     }
   },
   "map": {
@@ -268,7 +280,8 @@
       "support": "Support",
       "return": "Return"
     },
-    "player": "Player: {name}"
+    "player": "Player: {name}",
+    "siegeTarget": "Trebuchets aim at"
   },
   "reports": {
     "title": "Reports",
@@ -290,7 +303,11 @@
       "attack_lost": "{attacker} attacks {defender} (lost)",
       "defense_won": "{defender} held against {attacker}",
       "defense_lost": "{defender} lost against {attacker}"
-    }
+    },
+    "siegeRampart": "Rampart during the fight: level {level}",
+    "rampartDamaged": "Rampart torn down from level {before} to {after}",
+    "buildingDamaged": "{building} damaged from level {before} to {after}",
+    "buildingHeld": "{building} withstood the trebuchets (level {level})"
   },
   "ranking": {
     "title": "Ranking",

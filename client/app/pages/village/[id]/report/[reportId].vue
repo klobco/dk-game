@@ -69,6 +69,14 @@ const defenderRows = computed(() => report.value ? unitRows(report.value.data.de
         </tbody>
       </table>
       <p v-if="report.data.defenderUnits && report.data.rampartLevel" class="muted">{{ t('reports.rampart', { level: report.data.rampartLevel }) }}</p>
+      <template v-if="report.data.siege">
+        <p v-if="report.data.siege.rampartInBattle !== report.data.rampartLevel" class="muted">{{ t('reports.siegeRampart', { level: report.data.siege.rampartInBattle }) }}</p>
+        <p v-if="report.data.siege.rampartAfter < report.data.rampartLevel" class="siege">{{ t('reports.rampartDamaged', { before: report.data.rampartLevel, after: report.data.siege.rampartAfter }) }}</p>
+        <template v-if="report.data.siege.target && report.data.attackerWon">
+          <p v-if="report.data.siege.targetAfter < report.data.siege.targetBefore" class="siege">{{ t('reports.buildingDamaged', { building: t(`buildings.${report.data.siege.target}.name`), before: report.data.siege.targetBefore, after: report.data.siege.targetAfter }) }}</p>
+          <p v-else class="muted">{{ t('reports.buildingHeld', { building: t(`buildings.${report.data.siege.target}.name`), level: report.data.siege.targetBefore }) }}</p>
+        </template>
+      </template>
     </section>
 
     <section v-if="report.data.attackerWon" class="card">
@@ -89,5 +97,6 @@ const defenderRows = computed(() => report.value ? unitRows(report.value.data.de
 .side th, .side td { text-align: left; padding: .3rem .25rem; border-bottom: 1px solid var(--line); }
 .side td img { vertical-align: middle; }
 .lost { color: var(--danger); }
+.siege { font-weight: 600; color: var(--danger); }
 .loot { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
 </style>

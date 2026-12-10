@@ -25,7 +25,8 @@ public record GameConfig(
         BattleSettings battle,
         Growth points,
         AbandonedSettings abandoned,
-        SmithySettings smithy) {
+        SmithySettings smithy,
+        SiegeSettings siege) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -36,8 +37,8 @@ public record GameConfig(
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
-        if (battle == null || points == null || abandoned == null || smithy == null) {
-            throw new IllegalArgumentException("Balance config " + version + " needs battle, points, abandoned and smithy");
+        if (battle == null || points == null || abandoned == null || smithy == null || siege == null) {
+            throw new IllegalArgumentException("Balance config " + version + " needs battle, points, abandoned, smithy and siege");
         }
         for (UnitType type : UnitType.values()) {
             if (!units.containsKey(type)) {
@@ -171,7 +172,7 @@ public record GameConfig(
     public double effectAt(BuildingType type, int level, double worldSpeed) {
         if (level <= 0) {
             return switch (type) {
-                case KEEP, BARRACKS, STABLES, SMITHY -> 100;
+                case KEEP, BARRACKS, STABLES, SMITHY, WORKSHOP -> 100;
                 default -> 0;
             };
         }
@@ -179,7 +180,7 @@ public record GameConfig(
             case KEEP -> 100 * Math.pow(1 - keepSpeedupPerLevel, level);
             case SAWMILL, QUARRY, MINE -> building(type).production().at(level) * worldSpeed;
             case STOREHOUSE, GRANARY -> Math.floor(building(type).capacity().at(level));
-            case BARRACKS, STABLES -> 100 * Math.pow(1 - recruitSpeedupPerLevel, level - 1);
+            case BARRACKS, STABLES, WORKSHOP -> 100 * Math.pow(1 - recruitSpeedupPerLevel, level - 1);
             case RAMPART -> 100 * battle.rampartDefensePerLevel() * level;
             case SMITHY -> 100 * Math.pow(1 - smithy.speedupPerLevel(), level - 1);
         };
@@ -191,7 +192,7 @@ public record GameConfig(
             case SAWMILL, QUARRY, MINE -> "production_per_hour";
             case STOREHOUSE -> "storage_capacity";
             case GRANARY -> "population_cap";
-            case BARRACKS, STABLES -> "training_time_percent";
+            case BARRACKS, STABLES, WORKSHOP -> "training_time_percent";
             case RAMPART -> "defense_bonus_percent";
             case SMITHY -> "research_time_percent";
         };
