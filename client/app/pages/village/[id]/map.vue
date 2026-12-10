@@ -14,16 +14,13 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const displayName = useVillageName()
-const worldId = computed(() => Number(route.params.worldId))
+const { village: home } = useVillageState()
+const worldId = computed(() => home.value?.worldId ?? 1)
 // Where distances are measured from: the village the player came from.
-const from = computed(() => {
-  const fx = Number(route.query.fx)
-  const fy = Number(route.query.fy)
-  return Number.isFinite(fx) && Number.isFinite(fy) && route.query.fx !== undefined ? { x: fx, y: fy } : null
-})
+const from = computed(() => (home.value ? { x: home.value.x, y: home.value.y } : null))
 
 // The village the player came from, so attacks and support can be sent from it.
-const fromVillage = computed(() => (route.query.fv !== undefined ? Number(route.query.fv) : null))
+const fromVillage = computed(() => home.value?.id ?? null)
 
 const view = ref<MapView | null>(null)
 const error = ref<unknown>(null)
@@ -35,8 +32,8 @@ const radius = ref(4)
 
 async function load() {
   const size = view.value?.mapSize ?? 500
-  const x = clampCoord(Number(route.query.x ?? size / 2), size)
-  const y = clampCoord(Number(route.query.y ?? size / 2), size)
+  const x = clampCoord(Number(route.query.x ?? home.value?.x ?? size / 2), size)
+  const y = clampCoord(Number(route.query.y ?? home.value?.y ?? size / 2), size)
   try {
     view.value = await api<MapView>(`/api/worlds/${worldId.value}/map?x=${x}&y=${y}&radius=${radius.value}`)
     error.value = null

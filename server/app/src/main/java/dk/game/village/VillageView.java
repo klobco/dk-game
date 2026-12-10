@@ -33,7 +33,8 @@ public record VillageView(
         long points,
         Instant serverTime) {
 
-    public record Population(long used, long cap) {
+    /** {@code used} = {@code buildings} + {@code units} (at home, away and in training). */
+    public record Population(long used, long cap, long buildings, long units) {
     }
 
     /**

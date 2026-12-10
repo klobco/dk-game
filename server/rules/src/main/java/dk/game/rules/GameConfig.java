@@ -159,6 +159,38 @@ public record GameConfig(
         return Math.max(1, Math.round(slowest * 60 * distance / worldSpeed));
     }
 
+    /**
+     * What a building does at a level, as one number: production per hour (resource buildings), capacity
+     * (Storehouse, Granary) or a percentage (Keep build time, Barracks/Stables training time, Rampart defense).
+     * {@link #effectKey(BuildingType)} names which one, so clients can label it.
+     */
+    public double effectAt(BuildingType type, int level, double worldSpeed) {
+        if (level <= 0) {
+            return switch (type) {
+                case KEEP, BARRACKS, STABLES -> 100;
+                default -> 0;
+            };
+        }
+        return switch (type) {
+            case KEEP -> 100 * Math.pow(1 - keepSpeedupPerLevel, level);
+            case SAWMILL, QUARRY, MINE -> building(type).production().at(level) * worldSpeed;
+            case STOREHOUSE, GRANARY -> Math.floor(building(type).capacity().at(level));
+            case BARRACKS, STABLES -> 100 * Math.pow(1 - recruitSpeedupPerLevel, level - 1);
+            case RAMPART -> 100 * battle.rampartDefensePerLevel() * level;
+        };
+    }
+
+    public static String effectKey(BuildingType type) {
+        return switch (type) {
+            case KEEP -> "build_time_percent";
+            case SAWMILL, QUARRY, MINE -> "production_per_hour";
+            case STOREHOUSE -> "storage_capacity";
+            case GRANARY -> "population_cap";
+            case BARRACKS, STABLES -> "training_time_percent";
+            case RAMPART -> "defense_bonus_percent";
+        };
+    }
+
     /** Ranking points of a village: every building level is worth {@code points.at(level)}, rounded. */
     public long villagePoints(Map<BuildingType, Integer> levels) {
         long total = 0;

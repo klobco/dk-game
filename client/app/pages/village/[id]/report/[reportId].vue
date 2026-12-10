@@ -4,6 +4,7 @@ import { UNIT_ORDER, unitRows, type ReportView } from '~/utils/reports'
 import type { VillageRef } from '~/utils/army'
 
 const route = useRoute()
+const { load } = useVillageState()
 const { t, locale } = useI18n()
 const displayName = useVillageName()
 const report = ref<ReportView | null>(null)
@@ -11,7 +12,9 @@ const error = ref<unknown>(null)
 
 onMounted(async () => {
   try {
-    report.value = await api<ReportView>(`/api/reports/${route.params.id}`)
+    report.value = await api<ReportView>(`/api/reports/${route.params.reportId}`)
+    // Opening a report marks it read; refresh the unread count in the menu.
+    load()
   } catch (e) {
     error.value = e
   }
@@ -28,7 +31,7 @@ const defenderRows = computed(() => report.value ? unitRows(report.value.data.de
 <template>
   <FormErrors :error="error" />
   <section v-if="report" class="report">
-    <p><NuxtLink to="#" @click.prevent="$router.back()">← {{ t('reports.title') }}</NuxtLink></p>
+    <p><NuxtLink :to="`/village/${route.params.id}/reports`">← {{ t('reports.title') }}</NuxtLink></p>
     <h1>{{ t(`reports.kind.${report.kind}`, { attacker: displayName(report.data.attacker.name), defender: displayName(report.data.defender.name) }) }}</h1>
     <p class="muted">{{ new Date(report.happenedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }}</p>
     <p class="outcome" :class="report.data.attackerWon ? 'won' : 'lost'">

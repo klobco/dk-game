@@ -148,6 +148,26 @@ public class VillageService {
         return toView(lockOwn(accountId, villageId));
     }
 
+    /** One building's screen: what it does now and over the next levels. */
+    @Transactional
+    public BuildingDetail buildingDetail(long accountId, long villageId, BuildingType type) {
+        Settled s = lockOwn(accountId, villageId);
+        GameConfig config = s.config();
+        double speed = s.world().getSpeed();
+        Map<BuildingType, Integer> queued = queuedLevels(s.village(), s.queue());
+        int level = s.village().level(type);
+        int queuedLevel = queued.getOrDefault(type, 0);
+        int keepAfterQueue = queued.getOrDefault(BuildingType.KEEP, 0);
+        int max = config.building(type).maxLevel();
+        List<BuildingDetail.Row> rows = new ArrayList<>();
+        for (int l = queuedLevel + 1; l <= Math.min(max, queuedLevel + 5); l++) {
+            rows.add(new BuildingDetail.Row(l, config.effectAt(type, l, speed), config.upgradeCost(type, l),
+                    config.buildSeconds(type, l, keepAfterQueue, speed), config.populationForLevel(type, l)));
+        }
+        return new BuildingDetail(type.key(), level, queuedLevel, max, GameConfig.effectKey(type),
+                config.effectAt(type, level, speed), rows);
+    }
+
     /** Building levels after every queued order finishes. */
     static Map<BuildingType, Integer> queuedLevels(Village village, List<BuildOrder> queue) {
         Map<BuildingType, Integer> levels = new EnumMap<>(BuildingType.class);
@@ -296,7 +316,8 @@ public class VillageService {
                 village.getResources().floor(),
                 config.productionPerHour(levels, world.getSpeed()),
                 config.storageCapacity(levels),
-                new VillageView.Population(populationUsed(s), config.populationCap(levels)),
+                new VillageView.Population(populationUsed(s), config.populationCap(levels),
+                        config.populationUsed(queued), unitPopulation(village, s.recruitQueue(), s.army(), config)),
                 buildings,
                 queue,
                 config.buildQueueSize(),

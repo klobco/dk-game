@@ -3,6 +3,7 @@ interface Entry { rank: number; playerId: number; name: string; points: number; 
 interface Ranking { page: number; pageSize: number; totalPlayers: number; me: Entry; players: Entry[] }
 
 const route = useRoute()
+const { village } = useVillageState()
 const router = useRouter()
 const { t } = useI18n()
 const ranking = ref<Ranking | null>(null)
@@ -11,7 +12,7 @@ const page = computed(() => Math.max(0, Number(route.query.page ?? 0) || 0))
 
 async function load() {
   try {
-    ranking.value = await api<Ranking>(`/api/worlds/${route.params.worldId}/ranking?page=${page.value}`)
+    ranking.value = await api<Ranking>(`/api/worlds/${village.value?.worldId ?? 1}/ranking?page=${page.value}`)
   } catch (e) {
     error.value = e
   }

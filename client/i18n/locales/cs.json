@@ -67,7 +67,19 @@
       "speed": "Minuty na políčko",
       "carry": "Nosnost"
     },
-    "map": "Mapa"
+    "map": "Mapa",
+    "homeTotal": "ve vesnici {home} / celkem {total}",
+    "notAvailable": "Zatím nedostupné",
+    "resource": "Surovina",
+    "amount": "Množství",
+    "fullIn": "Plné za",
+    "full": "Plné",
+    "populationBuildings": "Budovy",
+    "populationUnits": "Jednotky",
+    "populationFree": "Volné",
+    "inStore": "Ve skladu: {amount} z {capacity}",
+    "nextLevels": "Další úrovně",
+    "levelShort": "Úroveň"
   },
   "resources": {
     "timber": "Dřevo",
@@ -257,5 +269,20 @@
     "points": "Body",
     "villages": "Vesnice",
     "yourRank": "Jsi {rank}. z {total} hráčů s {points} body."
+  },
+  "game": {
+    "overview": "Přehled",
+    "incomingAttacks": "Příchozí útoky: {n}, první dorazí za {time}.",
+    "show": "Zobrazit",
+    "serverTime": "Serverový čas {time}",
+    "movementsUnderWay": "Na cestě: {n}"
+  },
+  "effects": {
+    "production_per_hour": "Produkce",
+    "storage_capacity": "Kapacita na surovinu",
+    "population_cap": "Limit populace",
+    "build_time_percent": "Doba stavby",
+    "training_time_percent": "Doba výcviku",
+    "defense_bonus_percent": "Bonus k obraně"
   }
 }

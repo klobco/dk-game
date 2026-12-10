@@ -1,0 +1,68 @@
+import type { Resources } from './resources'
+import type { QueuedRecruit } from './recruit'
+import type { MovementView, StationView } from './army'
+import type { Unit } from '~/components/RecruitPanel.vue'
+
+export interface Building {
+  key: string
+  level: number
+  queuedLevel: number
+  maxLevel: number
+  nextCost: Resources | null
+  nextBuildSeconds: number | null
+  missingRequirements: { building: string; level: number }[]
+  blockedBy: string | null
+}
+
+export interface QueuedBuild {
+  id: number
+  building: string
+  targetLevel: number
+  startsAt: string
+  finishesAt: string
+}
+
+export interface VillageView {
+  id: number
+  worldId: number
+  name: string
+  x: number
+  y: number
+  resources: Resources
+  productionPerHour: Resources
+  storageCapacity: number
+  population: { used: number; cap: number; buildings: number; units: number }
+  buildings: Building[]
+  buildQueue: QueuedBuild[]
+  buildQueueSize: number
+  units: Unit[]
+  recruitQueue: QueuedRecruit[]
+  movements: MovementView[]
+  stationedHere: StationView[]
+  stationedAway: StationView[]
+  unreadReports: number
+  protectedUntil: string | null
+  points: number
+  serverTime: string
+}
+
+export interface BuildingDetail {
+  key: string
+  level: number
+  queuedLevel: number
+  maxLevel: number
+  effect: 'production_per_hour' | 'storage_capacity' | 'population_cap' | 'build_time_percent' | 'training_time_percent' | 'defense_bonus_percent'
+  currentValue: number
+  upcoming: { level: number; value: number; cost: Resources; buildSeconds: number; population: number }[]
+}
+
+// Buildings that train units, and which building trains which unit, follow the server's balance data
+// (each unit carries its building); this list only fixes the order of the building menu.
+export const BUILDING_ORDER = ['keep', 'barracks', 'stables', 'rampart', 'sawmill', 'quarry', 'mine', 'storehouse', 'granary']
+
+// Seconds until a resource reaches the storage limit, or null when it does not grow or is already full.
+export function secondsUntilFull(amount: number, perHour: number, capacity: number): number | null {
+  if (amount >= capacity) return 0
+  if (perHour <= 0) return null
+  return Math.ceil(((capacity - amount) / perHour) * 3600)
+}

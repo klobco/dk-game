@@ -67,7 +67,19 @@
       "speed": "Minutes per tile",
       "carry": "Carry"
     },
-    "map": "Map"
+    "map": "Map",
+    "homeTotal": "in village {home} / total {total}",
+    "notAvailable": "Not available yet",
+    "resource": "Resource",
+    "amount": "Amount",
+    "fullIn": "Full in",
+    "full": "Full",
+    "populationBuildings": "Used by buildings",
+    "populationUnits": "Used by units",
+    "populationFree": "Free",
+    "inStore": "In store: {amount} of {capacity}",
+    "nextLevels": "Next levels",
+    "levelShort": "Level"
   },
   "resources": {
     "timber": "Timber",
@@ -257,5 +269,20 @@
     "points": "Points",
     "villages": "Villages",
     "yourRank": "You are {rank}. of {total} players with {points} points."
+  },
+  "game": {
+    "overview": "Overview",
+    "incomingAttacks": "{n} incoming attack(s), the first arrives in {time}.",
+    "show": "Show",
+    "serverTime": "Server time {time}",
+    "movementsUnderWay": "{n} on the way"
+  },
+  "effects": {
+    "production_per_hour": "Production",
+    "storage_capacity": "Capacity per resource",
+    "population_cap": "Population limit",
+    "build_time_percent": "Build time",
+    "training_time_percent": "Training time",
+    "defense_bonus_percent": "Defense bonus"
   }
 }

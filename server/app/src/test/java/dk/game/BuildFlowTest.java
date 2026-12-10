@@ -177,6 +177,26 @@ class BuildFlowTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void buildingScreenShowsEffectAndNextLevels() throws Exception {
+        build("sawmill").andExpect(status().isOk());
+        mvc.perform(get("/api/villages/" + villageId + "/buildings/sawmill").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effect").value("production_per_hour"))
+                .andExpect(jsonPath("$.level").value(1))
+                .andExpect(jsonPath("$.queuedLevel").value(2))
+                .andExpect(jsonPath("$.currentValue").value(30.0))
+                .andExpect(jsonPath("$.upcoming[0].level").value(3))
+                .andExpect(jsonPath("$.upcoming.length()").value(5));
+        mvc.perform(get("/api/villages/" + villageId + "/buildings/granary").session(session))
+                .andExpect(jsonPath("$.effect").value("population_cap"))
+                .andExpect(jsonPath("$.currentValue").value(240.0));
+        village().andExpect(jsonPath("$.population.buildings").value(org.hamcrest.Matchers.greaterThan(0)))
+                .andExpect(jsonPath("$.population.units").value(0));
+        mvc.perform(get("/api/villages/" + villageId + "/buildings/tower").session(session))
+                .andExpect(status().isBadRequest());
+    }
+
     private ResultActions build(String building) throws Exception {
         return mvc.perform(post("/api/villages/" + villageId + "/build").session(session).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)

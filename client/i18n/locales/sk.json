@@ -67,7 +67,19 @@
       "speed": "Minúty na políčko",
       "carry": "Nosnosť"
     },
-    "map": "Mapa"
+    "map": "Mapa",
+    "homeTotal": "v dedine {home} / celkom {total}",
+    "notAvailable": "Zatiaľ nedostupné",
+    "resource": "Surovina",
+    "amount": "Množstvo",
+    "fullIn": "Plné o",
+    "full": "Plné",
+    "populationBuildings": "Budovy",
+    "populationUnits": "Jednotky",
+    "populationFree": "Voľné",
+    "inStore": "V sklade: {amount} z {capacity}",
+    "nextLevels": "Ďalšie úrovne",
+    "levelShort": "Úroveň"
   },
   "resources": {
     "timber": "Drevo",
@@ -257,5 +269,20 @@
     "points": "Body",
     "villages": "Dediny",
     "yourRank": "Si {rank}. z {total} hráčov s {points} bodmi."
+  },
+  "game": {
+    "overview": "Prehľad",
+    "incomingAttacks": "Prichádzajúce útoky: {n}, prvý dorazí o {time}.",
+    "show": "Zobraziť",
+    "serverTime": "Serverový čas {time}",
+    "movementsUnderWay": "Na ceste: {n}"
+  },
+  "effects": {
+    "production_per_hour": "Produkcia",
+    "storage_capacity": "Kapacita na surovinu",
+    "population_cap": "Limit populácie",
+    "build_time_percent": "Čas stavby",
+    "training_time_percent": "Čas výcviku",
+    "defense_bonus_percent": "Bonus k obrane"
   }
 }
