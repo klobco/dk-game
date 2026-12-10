@@ -66,7 +66,8 @@
       "defenseCavalry": "Obrana proti jízdě",
       "speed": "Minuty na políčko",
       "carry": "Nosnost"
-    }
+    },
+    "map": "Mapa"
   },
   "resources": {
     "timber": "Dřevo",
@@ -138,7 +139,8 @@
     "building_too_low": "Budova má pro tuto jednotku příliš nízkou úroveň.",
     "invalid_count": "Zadej, kolik jednotek chceš verbovat.",
     "unknown_unit": "Neznámá jednotka.",
-    "recruit_order_not_found": "Tato objednávka už neexistuje."
+    "recruit_order_not_found": "Tato objednávka už neexistuje.",
+    "invalid_radius": "Tato část mapy je příliš velká."
   },
   "fields": {
     "required": "Povinné",
@@ -171,5 +173,23 @@
       "name": "Strážce",
       "description": "Těžký obrněný jezdec. Silný v obraně, dobrý v útoku."
     }
+  },
+  "map": {
+    "title": "Mapa",
+    "go": "Přejít",
+    "north": "Sever",
+    "south": "Jih",
+    "west": "Západ",
+    "east": "Východ",
+    "centre": "Střed ({x}{'|'}{y})",
+    "legendOwn": "Tvoje vesnice",
+    "legendOther": "Jiní hráči",
+    "legendAbandoned": "Opuštěné",
+    "abandoned": "Opuštěná vesnice",
+    "owner": "Vlastník: {name}",
+    "yours": "tvoje vesnice",
+    "empty": "Prázdná krajina",
+    "distance": "Vzdálenost: {n} políček",
+    "openVillage": "Otevřít vesnici"
   }
 }

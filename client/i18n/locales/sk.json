@@ -66,7 +66,8 @@
       "defenseCavalry": "Obrana proti jazde",
       "speed": "Minúty na políčko",
       "carry": "Nosnosť"
-    }
+    },
+    "map": "Mapa"
   },
   "resources": {
     "timber": "Drevo",
@@ -138,7 +139,8 @@
     "building_too_low": "Budova má na túto jednotku príliš nízku úroveň.",
     "invalid_count": "Zadaj, koľko jednotiek chceš verbovať.",
     "unknown_unit": "Neznáma jednotka.",
-    "recruit_order_not_found": "Táto objednávka už neexistuje."
+    "recruit_order_not_found": "Táto objednávka už neexistuje.",
+    "invalid_radius": "Táto časť mapy je príliš veľká."
   },
   "fields": {
     "required": "Povinné",
@@ -171,5 +173,23 @@
       "name": "Strážca",
       "description": "Ťažký obrnený jazdec. Silný v obrane, dobrý v útoku."
     }
+  },
+  "map": {
+    "title": "Mapa",
+    "go": "Prejsť",
+    "north": "Sever",
+    "south": "Juh",
+    "west": "Západ",
+    "east": "Východ",
+    "centre": "Stred ({x}{'|'}{y})",
+    "legendOwn": "Tvoje dediny",
+    "legendOther": "Iní hráči",
+    "legendAbandoned": "Opustené",
+    "abandoned": "Opustená dedina",
+    "owner": "Vlastník: {name}",
+    "yours": "tvoja dedina",
+    "empty": "Prázdna krajina",
+    "distance": "Vzdialenosť: {n} políčok",
+    "openVillage": "Otvoriť dedinu"
   }
 }

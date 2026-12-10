@@ -66,7 +66,8 @@
       "defenseCavalry": "Defense vs cavalry",
       "speed": "Minutes per tile",
       "carry": "Carry"
-    }
+    },
+    "map": "Map"
   },
   "resources": {
     "timber": "Timber",
@@ -138,7 +139,8 @@
     "building_too_low": "The building level is too low for this unit.",
     "invalid_count": "Enter how many units to recruit.",
     "unknown_unit": "Unknown unit.",
-    "recruit_order_not_found": "This order no longer exists."
+    "recruit_order_not_found": "This order no longer exists.",
+    "invalid_radius": "This map area is too large."
   },
   "fields": {
     "required": "Required",
@@ -171,5 +173,23 @@
       "name": "Warden",
       "description": "Heavy armoured rider. Strong in defense, good in attack."
     }
+  },
+  "map": {
+    "title": "Map",
+    "go": "Go",
+    "north": "North",
+    "south": "South",
+    "west": "West",
+    "east": "East",
+    "centre": "Centre ({x}{'|'}{y})",
+    "legendOwn": "Your villages",
+    "legendOther": "Other players",
+    "legendAbandoned": "Abandoned",
+    "abandoned": "Abandoned village",
+    "owner": "Owner: {name}",
+    "yours": "your village",
+    "empty": "Empty land",
+    "distance": "Distance: {n} tiles",
+    "openVillage": "Open village"
   }
 }

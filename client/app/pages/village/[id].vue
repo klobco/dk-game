@@ -24,6 +24,7 @@ interface QueuedBuild {
 }
 interface VillageView {
   id: number
+  worldId: number
   name: string
   x: number
   y: number
@@ -145,6 +146,9 @@ function canUpgrade(b: Building) {
       <div>
         <h1>{{ village.name }} <span class="muted">{{ t('village.coords', { x: village.x, y: village.y }) }}</span></h1>
       </div>
+      <NuxtLink :to="{ path: `/map/${village.worldId}`, query: { x: village.x, y: village.y, fx: village.x, fy: village.y } }" class="button map-link">
+        {{ t('village.map') }}
+      </NuxtLink>
     </header>
 
     <div class="resource-bar">
