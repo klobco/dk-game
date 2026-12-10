@@ -3,7 +3,8 @@ import { UNIT_ORDER } from '~/utils/reports'
 
 // Every unit type as an icon column with a count row and a losses row, like a battle sheet.
 // Zeros are dimmed so the units that took part stand out.
-const props = defineProps<{ counts: Record<string, number>; lost?: Record<string, number> | null; countLabel: string }>()
+// lostHidden: the losses were hidden by whoever shared the report, so they show as "?".
+const props = defineProps<{ counts: Record<string, number>; lost?: Record<string, number> | null; countLabel: string; lostHidden?: boolean }>()
 const { t } = useI18n()
 const keys = computed(() => [...UNIT_ORDER, ...Object.keys(props.counts).filter(k => !UNIT_ORDER.includes(k))])
 </script>
@@ -22,9 +23,9 @@ const keys = computed(() => [...UNIT_ORDER, ...Object.keys(props.counts).filter(
           <th>{{ countLabel }}</th>
           <td v-for="k in keys" :key="k" :class="{ zero: !counts[k] }">{{ counts[k] ?? 0 }}</td>
         </tr>
-        <tr v-if="lost !== undefined">
+        <tr v-if="lost !== undefined || lostHidden">
           <th>{{ t('reports.lost') }}</th>
-          <td v-for="k in keys" :key="k" :class="{ zero: !lost?.[k], lost: lost?.[k] }">{{ lost?.[k] ?? 0 }}</td>
+          <td v-for="k in keys" :key="k" :class="{ zero: !lost?.[k], lost: lost?.[k] }">{{ lostHidden ? '?' : lost?.[k] ?? 0 }}</td>
         </tr>
       </tbody>
     </table>

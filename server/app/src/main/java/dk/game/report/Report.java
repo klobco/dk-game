@@ -38,6 +38,14 @@ public class Report {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** Name of the player who forwarded this copy; null for the player's own reports. */
+    @Column(name = "forwarded_by")
+    private String forwardedBy;
+
+    /** Parts removed from {@code data} (comma separated), see {@link ReportHiding}. */
+    @Column(nullable = false)
+    private String hidden = "";
+
     protected Report() {
     }
 
@@ -80,5 +88,21 @@ public class Report {
 
     public String getData() {
         return data;
+    }
+
+    public String getForwardedBy() {
+        return forwardedBy;
+    }
+
+    public String getHidden() {
+        return hidden;
+    }
+
+    /** A copy of this report for another player, with some parts removed. */
+    public Report forwardTo(long receiverPlayerId, String senderName, String hiddenParts, String hiddenData) {
+        Report copy = new Report(worldId, receiverPlayerId, kind, happenedAt, hiddenData);
+        copy.forwardedBy = senderName;
+        copy.hidden = hiddenParts;
+        return copy;
     }
 }
