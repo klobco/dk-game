@@ -26,7 +26,8 @@ public record GameConfig(
         Growth points,
         AbandonedSettings abandoned,
         SmithySettings smithy,
-        SiegeSettings siege) {
+        SiegeSettings siege,
+        MarketSettings market) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -37,8 +38,10 @@ public record GameConfig(
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
-        if (battle == null || points == null || abandoned == null || smithy == null || siege == null) {
-            throw new IllegalArgumentException("Balance config " + version + " needs battle, points, abandoned, smithy and siege");
+        if (battle == null || points == null || abandoned == null || smithy == null || siege == null
+                || market == null) {
+            throw new IllegalArgumentException("Balance config " + version
+                    + " needs battle, points, abandoned, smithy, siege and market");
         }
         for (UnitType type : UnitType.values()) {
             if (!units.containsKey(type)) {
@@ -183,6 +186,7 @@ public record GameConfig(
             case BARRACKS, STABLES, WORKSHOP -> 100 * Math.pow(1 - recruitSpeedupPerLevel, level - 1);
             case RAMPART -> 100 * battle.rampartDefensePerLevel() * level;
             case SMITHY -> 100 * Math.pow(1 - smithy.speedupPerLevel(), level - 1);
+            case MARKET -> merchants(level);
         };
     }
 
@@ -195,7 +199,28 @@ public record GameConfig(
             case BARRACKS, STABLES, WORKSHOP -> "training_time_percent";
             case RAMPART -> "defense_bonus_percent";
             case SMITHY -> "research_time_percent";
+            case MARKET -> "merchants";
         };
+    }
+
+    // ---- Market ----
+
+    /** Merchants a village has at a Market level. */
+    public int merchants(int marketLevel) {
+        if (marketLevel <= 0) {
+            return 0;
+        }
+        return (int) Math.round(marketLevel * market.merchantsBase() * Math.pow(market.merchantGrowth(), marketLevel - 1));
+    }
+
+    /** Merchants needed to carry an amount of resources. */
+    public int merchantsFor(double amount) {
+        return (int) Math.ceil(amount / market.carryPerMerchant());
+    }
+
+    /** Seconds merchants need for a distance. */
+    public long tradeSeconds(double distance, double worldPace) {
+        return Math.max(1, Math.round(distance * market.minutesPerTile() * 60 / worldPace));
     }
 
     // ---- Smithy: research and unit upgrades ----

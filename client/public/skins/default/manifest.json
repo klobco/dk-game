@@ -31,6 +31,8 @@
     "building.smithy": "icons/smithy.svg",
     "building.workshop": "icons/workshop.svg",
     "unit.ram": "icons/ram.svg",
-    "unit.trebuchet": "icons/trebuchet.svg"
+    "unit.trebuchet": "icons/trebuchet.svg",
+    "building.market": "icons/market.svg",
+    "action.trade": "icons/action-trade.svg"
   }
 }

@@ -136,6 +136,10 @@
     "workshop": {
       "name": "Dielňa",
       "description": "Stavia obliehacie stroje, ktoré búrajú val a budovy."
+    },
+    "market": {
+      "name": "Trhovisko",
+      "description": "Obchodníci vozia suroviny do iných dedín a obchodujú s ostatnými hráčmi."
     }
   },
   "errors": {
@@ -180,7 +184,17 @@
     "smithy_too_low": "Kováčska dielňa má príliš nízku úroveň.",
     "research_busy": "Kováčska dielňa už niečo skúma.",
     "tech_maxed": "Jednotka je už úplne vylepšená.",
-    "research_not_found": "Výskum neexistuje."
+    "research_not_found": "Výskum neexistuje.",
+    "nothing_to_send": "Vyber suroviny na odoslanie.",
+    "not_enough_merchants": "Nemáš dosť voľných obchodníkov.",
+    "market_required": "Najprv postav Trhovisko.",
+    "unknown_resource": "Neznáma surovina.",
+    "invalid_amount": "Neplatné množstvo.",
+    "same_resource": "Ponúkaná a požadovaná surovina musia byť rôzne.",
+    "ratio_out_of_range": "Výmenný pomer je príliš nevyvážený.",
+    "offer_not_found": "Táto ponuka už neexistuje.",
+    "cannot_accept_own": "Vlastnú ponuku nemôžeš prijať.",
+    "offer_too_small": "Ponuka už nemá toľko dávok."
   },
   "fields": {
     "required": "Povinné",
@@ -252,7 +266,8 @@
       "info": "Informácie o dedine",
       "player": "Profil hráča",
       "attack": "Poslať útok",
-      "support": "Poslať podporu"
+      "support": "Poslať podporu",
+      "trade": "Poslať suroviny"
     }
   },
   "army": {
@@ -278,10 +293,14 @@
     "kind": {
       "attack": "Útok",
       "support": "Podpora",
-      "return": "Návrat"
+      "return": "Návrat",
+      "trade": "Obchodníci"
     },
     "player": "Hráč: {name}",
-    "siegeTarget": "Trebuchety mieria na"
+    "siegeTarget": "Trebuchety mieria na",
+    "incomingTrade": "Obchodníci z {village}",
+    "tradeTo": "Obchodníci do {village}",
+    "goods": "Tovar"
   },
   "reports": {
     "title": "Správy",
@@ -330,7 +349,8 @@
     "build_time_percent": "Čas stavby",
     "training_time_percent": "Čas výcviku",
     "defense_bonus_percent": "Bonus k obrane",
-    "research_time_percent": "Čas výskumu"
+    "research_time_percent": "Čas výskumu",
+    "merchants": "Obchodníci"
   },
   "profile": {
     "you": "(ty)",
@@ -358,5 +378,39 @@
     "maxed": "úplne vylepšené",
     "cancel": "Zrušiť",
     "finishesAt": "hotovo o {time}"
+  },
+  "market": {
+    "merchants": "Obchodníci: {free} voľných z {total}",
+    "carryEach": "každý unesie {amount}",
+    "tab": {
+      "offers": "Ponuky",
+      "mine": "Moje ponuky",
+      "send": "Poslať suroviny"
+    },
+    "theyOffer": "Ponúka",
+    "theyWant": "Chce",
+    "any": "Hocičo",
+    "seller": "Predajca",
+    "lots": "Dávky",
+    "travel": "Cesta",
+    "accept": "Prijať",
+    "noOffers": "Ostatní hráči teraz nemajú žiadne ponuky.",
+    "newOffer": "Nová ponuka",
+    "iOffer": "Ponúkam",
+    "iWant": "Chcem",
+    "offerSummary": "Treba {merchants} obchodníkov a hneď {total} surovín.",
+    "ratioHint": "Pomer môže byť najviac {max} : 1 oboma smermi.",
+    "post": "Zverejniť ponuku",
+    "myOffers": "Moje otvorené ponuky",
+    "noOwnOffers": "Nemáš žiadne otvorené ponuky.",
+    "merchantsShort": "Obchodníci",
+    "cancel": "Zrušiť",
+    "max": "max",
+    "sendSummary": "Treba {merchants} obchodníkov ({free} voľných)",
+    "send": "Poslať",
+    "trips": "Obchodníci na ceste",
+    "tripOut": "Doručuje",
+    "tripBack": "Vracia sa",
+    "merchantsCount": "{count} obchodníkov"
   }
 }
