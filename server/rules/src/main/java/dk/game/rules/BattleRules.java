@@ -8,7 +8,8 @@ import java.util.Map;
  *
  * <p>Attack strength is split into infantry and cavalry. Each defender meets that mix with its matching
  * defense values, so pikemen are strong when cavalry attacks and weak against infantry. The Rampart
- * multiplies the defense. The stronger side wins; the winner loses {@code (weaker / stronger) ^ exponent}
+ * multiplies the defense. Smithy upgrades multiply each unit's attack and defense by
+ * {@link GameConfig#techMultiplier(int)}. The stronger side wins; the winner loses {@code (weaker / stronger) ^ exponent}
  * of its units, the loser loses everything.
  */
 public final class BattleRules {
@@ -25,13 +26,25 @@ public final class BattleRules {
                          Map<UnitType, Long> attackerLosses, Map<UnitType, Long> defenderLosses) {
     }
 
+    /** A fight with no Smithy research on either side. */
     public static Result fight(GameConfig config, Map<UnitType, Long> attackers, Map<UnitType, Long> defenders,
                                int rampartLevel) {
+        return fight(config, attackers, defenders, rampartLevel, Map.of(), Map.of());
+    }
+
+    /**
+     * @param attackerTech tech levels researched in the attacking village
+     * @param defenderTech tech levels researched in the defending village; support troops fight with them too
+     */
+    public static Result fight(GameConfig config, Map<UnitType, Long> attackers, Map<UnitType, Long> defenders,
+                               int rampartLevel, Map<UnitType, Integer> attackerTech,
+                               Map<UnitType, Integer> defenderTech) {
         double infantryAttack = 0;
         double cavalryAttack = 0;
         for (Map.Entry<UnitType, Long> e : attackers.entrySet()) {
             UnitDef def = config.unit(e.getKey());
-            double strength = (double) def.attack() * e.getValue();
+            double strength = def.attack() * config.techMultiplier(config.techLevel(e.getKey(), attackerTech))
+                    * e.getValue();
             if (def.unitClass() == UnitClass.CAVALRY) {
                 cavalryAttack += strength;
             } else {
@@ -46,7 +59,7 @@ public final class BattleRules {
         for (Map.Entry<UnitType, Long> e : defenders.entrySet()) {
             UnitDef def = config.unit(e.getKey());
             double perUnit = def.defenseInfantry() * infantryShare + def.defenseCavalry() * (1 - infantryShare);
-            defense += perUnit * e.getValue();
+            defense += perUnit * config.techMultiplier(config.techLevel(e.getKey(), defenderTech)) * e.getValue();
         }
         defense *= 1 + settings.rampartDefensePerLevel() * rampartLevel;
 

@@ -13,43 +13,53 @@
     "resources": { "timber": 300, "stone": 300, "ore": 300 },
     "buildings": { "keep": 2, "sawmill": 3, "quarry": 3, "mine": 2, "storehouse": 2, "granary": 1 }
   },
+  "smithy": {
+    "maxTechLevel": 3, "bonusPerLevel": 0.1, "costFactor": 1.8, "timeFactor": 1.5,
+    "smithyLevelStep": 5, "speedupPerLevel": 0.04
+  },
   "battle": { "lossExponent": 1.5, "rampartDefensePerLevel": 0.05, "rampartBaseDefense": 20 },
   "units": {
     "shieldbearer": {
       "building": "barracks", "requiredLevel": 1,
       "cost": { "timber": 45, "stone": 35, "ore": 15 }, "population": 1, "recruitSeconds": 540,
       "unitClass": "infantry", "attack": 8, "defenseInfantry": 20, "defenseCavalry": 30,
-      "minutesPerTile": 18, "carry": 20
+      "minutesPerTile": 18, "carry": 20,
+      "research": { "smithyLevel": 0, "cost": { "timber": 300, "stone": 250, "ore": 200 }, "seconds": 1800 }
     },
     "pikeman": {
       "building": "barracks", "requiredLevel": 1,
       "cost": { "timber": 40, "stone": 30, "ore": 30 }, "population": 1, "recruitSeconds": 600,
       "unitClass": "infantry", "attack": 12, "defenseInfantry": 15, "defenseCavalry": 55,
-      "minutesPerTile": 18, "carry": 15
+      "minutesPerTile": 18, "carry": 15,
+      "research": { "smithyLevel": 0, "cost": { "timber": 350, "stone": 300, "ore": 250 }, "seconds": 1800 }
     },
     "marauder": {
       "building": "barracks", "requiredLevel": 2,
       "cost": { "timber": 55, "stone": 30, "ore": 50 }, "population": 1, "recruitSeconds": 660,
       "unitClass": "infantry", "attack": 45, "defenseInfantry": 10, "defenseCavalry": 5,
-      "minutesPerTile": 18, "carry": 15
+      "minutesPerTile": 18, "carry": 15,
+      "research": { "smithyLevel": 2, "cost": { "timber": 700, "stone": 600, "ore": 600 }, "seconds": 3600 }
     },
     "scout": {
       "building": "stables", "requiredLevel": 1,
       "cost": { "timber": 50, "stone": 50, "ore": 20 }, "population": 2, "recruitSeconds": 450,
       "unitClass": "scout", "attack": 0, "defenseInfantry": 2, "defenseCavalry": 1,
-      "minutesPerTile": 9, "carry": 0
+      "minutesPerTile": 9, "carry": 0,
+      "research": { "smithyLevel": 1, "cost": { "timber": 560, "stone": 480, "ore": 480 }, "seconds": 2400 }
     },
     "outrider": {
       "building": "stables", "requiredLevel": 1,
       "cost": { "timber": 120, "stone": 100, "ore": 150 }, "population": 4, "recruitSeconds": 900,
       "unitClass": "cavalry", "attack": 120, "defenseInfantry": 25, "defenseCavalry": 35,
-      "minutesPerTile": 10, "carry": 80
+      "minutesPerTile": 10, "carry": 80,
+      "research": { "smithyLevel": 3, "cost": { "timber": 2200, "stone": 2400, "ore": 2000 }, "seconds": 7200 }
     },
     "warden": {
       "building": "stables", "requiredLevel": 3,
       "cost": { "timber": 220, "stone": 180, "ore": 400 }, "population": 6, "recruitSeconds": 1800,
       "unitClass": "cavalry", "attack": 150, "defenseInfantry": 200, "defenseCavalry": 90,
-      "minutesPerTile": 11, "carry": 50
+      "minutesPerTile": 11, "carry": 50,
+      "research": { "smithyLevel": 5, "cost": { "timber": 3000, "stone": 2600, "ore": 3800 }, "seconds": 9000 }
     }
   },
   "buildings": {
@@ -124,6 +134,14 @@
       "buildTime": { "base": 5000, "factor": 1.2 },
       "population": { "base": 8, "factor": 1.17 },
       "requires": { "keep": 10, "barracks": 5 }
+    },
+    "smithy": {
+      "maxLevel": 20,
+      "baseCost": { "timber": 220, "stone": 180, "ore": 240 },
+      "costFactor": 1.26,
+      "buildTime": { "base": 3000, "factor": 1.2 },
+      "population": { "base": 20, "factor": 1.17 },
+      "requires": { "keep": 5, "barracks": 1 }
     }
   }
 }

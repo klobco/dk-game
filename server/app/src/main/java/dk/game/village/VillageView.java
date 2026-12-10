@@ -55,11 +55,12 @@ public record VillageView(
     /**
      * One unit type with its stats. {@code home} units can be used now; {@code training} are still in the
      * recruit queue. {@code recruitMillis} is the time for one unit at the current building level (null when
-     * the building is not built). {@code blockedBy} is {@code building_too_low} when it can't be trained yet.
+     * the building is not built). {@code techLevel} is the Smithy level (0 = not researched). {@code blockedBy}
+     * is {@code building_too_low} or {@code not_researched} when it can't be trained yet.
      */
     public record Unit(String key, String building, int requiredLevel, long home, long training, Resources cost,
                        int population, Long recruitMillis, String unitClass, int attack, int defenseInfantry,
-                       int defenseCavalry, double minutesPerTile, int carry, String blockedBy) {
+                       int defenseCavalry, double minutesPerTile, int carry, int techLevel, String blockedBy) {
     }
 
     /**

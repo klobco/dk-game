@@ -22,18 +22,42 @@ public class VillageController {
     private final VillageService villageService;
     private final BuildService buildService;
     private final RecruitService recruitService;
+    private final SmithyService smithyService;
 
     public VillageController(VillageService villageService, BuildService buildService,
-                             RecruitService recruitService) {
+                             RecruitService recruitService, SmithyService smithyService) {
         this.villageService = villageService;
         this.buildService = buildService;
         this.recruitService = recruitService;
+        this.smithyService = smithyService;
     }
 
     public record BuildRequest(@NotBlank String building) {
     }
 
     public record RecruitRequest(@NotBlank String unit, int count) {
+    }
+
+    public record ResearchRequest(@NotBlank String unit) {
+    }
+
+    @GetMapping("/{villageId}/smithy")
+    public SmithyService.SmithyView smithy(@AuthenticationPrincipal AccountPrincipal principal,
+                                           @PathVariable long villageId) {
+        return smithyService.view(principal.accountId(), villageId);
+    }
+
+    @PostMapping("/{villageId}/smithy")
+    public SmithyService.SmithyView research(@AuthenticationPrincipal AccountPrincipal principal,
+                                             @PathVariable long villageId,
+                                             @Valid @RequestBody ResearchRequest request) {
+        return smithyService.research(principal.accountId(), villageId, parseUnit(request.unit()));
+    }
+
+    @DeleteMapping("/{villageId}/smithy/{orderId}")
+    public SmithyService.SmithyView cancelResearch(@AuthenticationPrincipal AccountPrincipal principal,
+                                                   @PathVariable long villageId, @PathVariable long orderId) {
+        return smithyService.cancel(principal.accountId(), villageId, orderId);
     }
 
     @GetMapping("/{villageId}")

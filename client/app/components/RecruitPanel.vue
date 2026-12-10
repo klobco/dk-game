@@ -18,6 +18,7 @@ export interface Unit {
   defenseCavalry: number
   minutesPerTile: number
   carry: number
+  techLevel: number
   blockedBy: string | null
 }
 
@@ -95,6 +96,7 @@ function finishClock(order: QueuedRecruit) {
           <h3>
             {{ t(`units.${u.key}.name`) }}
             <small class="muted">{{ t('village.homeTotal', { home: homeNow(u), total: totalNow(u) }) }}</small>
+            <small v-if="u.techLevel > 1" class="tech">{{ t('village.techLevel', { level: u.techLevel }) }}</small>
           </h3>
           <p class="muted desc">{{ t(`units.${u.key}.description`) }}</p>
           <p class="stats">
@@ -127,7 +129,14 @@ function finishClock(order: QueuedRecruit) {
       <li v-for="u in locked" :key="u.key">
         <GameIcon :name="`unit.${u.key}`" :size="28" />
         <strong>{{ t(`units.${u.key}.name`) }}</strong>
-        <span class="muted">{{ t('village.requiresBuilding', { building: t(`buildings.${u.building}.name`), level: u.requiredLevel }) }}</span>
+        <span v-if="u.blockedBy === 'not_researched'" class="muted">
+          <i18n-t keypath="village.researchInSmithy" tag="span">
+            <template #building>
+              <NuxtLink :to="`/village/${village!.id}/building/smithy`">{{ t('buildings.smithy.name') }}</NuxtLink>
+            </template>
+          </i18n-t>
+        </span>
+        <span v-else class="muted">{{ t('village.requiresBuilding', { building: t(`buildings.${u.building}.name`), level: u.requiredLevel }) }}</span>
       </li>
     </ul>
   </section>
@@ -138,6 +147,7 @@ function finishClock(order: QueuedRecruit) {
 .unit { display: flex; gap: .75rem; align-items: flex-start; border-bottom: 1px solid var(--line); padding-bottom: .6rem; }
 .unit-body { flex: 1; min-width: 0; display: grid; gap: .3rem; }
 .unit-body h3 { margin: 0; }
+.tech { margin-left: .4rem; padding: 0 .35rem; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; }
 .unit-body p { margin: 0; }
 .desc { font-size: .9rem; }
 .stats { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .9rem; }

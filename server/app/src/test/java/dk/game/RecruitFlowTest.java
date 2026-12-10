@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import dk.game.rules.BuildingType;
 import dk.game.rules.Resources;
+import dk.game.rules.UnitType;
 import dk.game.village.Village;
 import dk.game.village.VillageRepository;
 import java.time.Duration;
@@ -113,8 +114,11 @@ class RecruitFlowTest {
 
     @Test
     void batchesInOneBuildingRunOneAfterAnotherButBuildingsRunSideBySide() throws Exception {
-        tx.executeWithoutResult(s -> villages.findById((long) villageId).orElseThrow()
-                .setLevel(BuildingType.STABLES, 1));
+        tx.executeWithoutResult(s -> {
+            Village v = villages.findById((long) villageId).orElseThrow();
+            v.setLevel(BuildingType.STABLES, 1);
+            v.setTech(UnitType.SCOUT, 1);
+        });
 
         MvcResult first = recruit("shieldbearer", 10).andExpect(status().isOk()).andReturn();
         String firstFinish = JsonPath.read(first.getResponse().getContentAsString(), "$.recruitQueue[0].finishesAt");

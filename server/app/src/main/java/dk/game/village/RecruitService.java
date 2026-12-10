@@ -43,6 +43,9 @@ public class RecruitService {
         if (buildingLevel < def.requiredLevel()) {
             throw GameException.conflict("building_too_low");
         }
+        if (config.techLevel(type, village.getTechs()) == 0) {
+            throw GameException.conflict("not_researched");
+        }
         long populationAfter = VillageService.populationUsed(s) + (long) def.population() * count;
         if (populationAfter > config.populationCap(village.getBuildings())) {
             throw GameException.conflict("not_enough_population");

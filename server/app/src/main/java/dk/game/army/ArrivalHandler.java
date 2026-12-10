@@ -104,7 +104,12 @@ public class ArrivalHandler {
         hosted.forEach(st -> st.getUnits().forEach((t, c) -> defenders.merge(t, c, Long::sum)));
 
         int rampart = target.level(BuildingType.RAMPART);
-        BattleRules.Result result = BattleRules.fight(config, attackers, defenders, rampart);
+        // Smithy upgrades: the attackers fight with their home village's research (as last settled, read
+        // without a lock), every defender with the defending village's.
+        Map<UnitType, Integer> attackerTech = villages.findById(attack.getHomeVillageId())
+                .map(Village::getTechs).orElse(Map.of());
+        BattleRules.Result result = BattleRules.fight(config, attackers, defenders, rampart, attackerTech,
+                target.getTechs());
 
         // Every defending group (the village's own and each support) loses the same share.
         Map<UnitType, Long> defenderLost = new EnumMap<>(UnitType.class);

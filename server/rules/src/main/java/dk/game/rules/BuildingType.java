@@ -12,7 +12,8 @@ public enum BuildingType {
     GRANARY,
     BARRACKS,
     RAMPART,
-    STABLES;
+    STABLES,
+    SMITHY;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT);

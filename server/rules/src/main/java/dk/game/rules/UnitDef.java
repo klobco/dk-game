@@ -14,6 +14,7 @@ package dk.game.rules;
  * @param defenseCavalry  defense against cavalry
  * @param minutesPerTile  travel speed at world speed 1
  * @param carry           resources one unit can carry home from a raid
+ * @param research        how the Smithy researches and upgrades it
  */
 public record UnitDef(
         BuildingType building,
@@ -26,5 +27,6 @@ public record UnitDef(
         int defenseInfantry,
         int defenseCavalry,
         double minutesPerTile,
-        int carry) {
+        int carry,
+        ResearchDef research) {
 }

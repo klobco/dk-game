@@ -41,6 +41,7 @@ public class VillageService {
     private final VillageRepository villages;
     private final BuildOrderRepository buildOrders;
     private final RecruitOrderRepository recruitOrders;
+    private final ResearchOrderRepository researchOrders;
     private final MovementRepository movements;
     private final ArrivalHandler arrivals;
     private final ArmyLoader army;
@@ -50,11 +51,13 @@ public class VillageService {
     private final Clock clock;
 
     public VillageService(VillageRepository villages, BuildOrderRepository buildOrders,
-                          RecruitOrderRepository recruitOrders, MovementRepository movements,
+                          RecruitOrderRepository recruitOrders, ResearchOrderRepository researchOrders,
+                          MovementRepository movements,
                           ArrivalHandler arrivals, ArmyLoader army, PlayerRepository players, WorldRepository worlds, BalanceConfigs balance, Clock clock) {
         this.villages = villages;
         this.buildOrders = buildOrders;
         this.recruitOrders = recruitOrders;
+        this.researchOrders = researchOrders;
         this.movements = movements;
         this.arrivals = arrivals;
         this.army = army;
@@ -66,7 +69,8 @@ public class VillageService {
 
     /** A village locked for this transaction and settled to {@code now}, with its world and balance config. */
     public record Settled(Village village, World world, GameConfig config, List<BuildOrder> queue,
-                          List<RecruitOrder> recruitQueue, ArmyState army, Instant now) {
+                          List<RecruitOrder> recruitQueue, List<ResearchOrder> researchQueue, ArmyState army,
+                          Instant now) {
     }
 
     /** Locks and settles a village the account owns. Other accounts get "not found", never "forbidden". */
@@ -90,25 +94,32 @@ public class VillageService {
 
         List<BuildOrder> queue = new ArrayList<>(buildOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId));
         List<RecruitOrder> recruitQueue = new ArrayList<>(recruitOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId));
+        List<ResearchOrder> researchQueue = new ArrayList<>(researchOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId));
 
         // Everything happens in time order: an army arriving at 12:00 meets the units and resources the
         // village had at 12:00, including buildings and units that finished just before.
         for (Movement arrival : movements.findByToVillageIdAndArrivesAtLessThanEqualOrderByArrivesAtAscIdAsc(villageId, now)) {
-            advance(village, world, config, queue, recruitQueue, arrival.getArrivesAt());
+            advance(village, world, config, queue, recruitQueue, researchQueue, arrival.getArrivesAt());
             arrivals.arrive(village, world, config, arrival);
         }
-        advance(village, world, config, queue, recruitQueue, now);
-        return new Settled(village, world, config, queue, recruitQueue, army.load(village), now);
+        advance(village, world, config, queue, recruitQueue, researchQueue, now);
+        return new Settled(village, world, config, queue, recruitQueue, researchQueue, army.load(village), now);
     }
 
     /** Re-reads troops on the way and in other villages after they changed in this transaction. */
     public Settled reloadArmy(Settled s) {
-        return new Settled(s.village(), s.world(), s.config(), s.queue(), s.recruitQueue(), army.load(s.village()), s.now());
+        return new Settled(s.village(), s.world(), s.config(), s.queue(), s.recruitQueue(), s.researchQueue(),
+                army.load(s.village()), s.now());
     }
 
     /** Applies finished builds and units and counts production up to {@code until}. */
     private void advance(Village village, World world, GameConfig config, List<BuildOrder> queue,
-                         List<RecruitOrder> recruitQueue, Instant until) {
+                         List<RecruitOrder> recruitQueue, List<ResearchOrder> researchQueue, Instant until) {
+        while (!researchQueue.isEmpty() && !researchQueue.getFirst().getFinishesAt().isAfter(until)) {
+            ResearchOrder done = researchQueue.removeFirst();
+            village.setTech(done.getUnit(), done.getTargetLevel());
+            researchOrders.delete(done);
+        }
         while (!queue.isEmpty() && !queue.getFirst().getFinishesAt().isAfter(until)) {
             BuildOrder done = queue.removeFirst();
             produceUntil(village, world, config, done.getFinishesAt());
@@ -274,7 +285,9 @@ public class VillageService {
                     def.defenseCavalry(),
                     def.minutesPerTile() / world.unitPace(),
                     def.carry(),
-                    buildingLevel < def.requiredLevel() ? "building_too_low" : null));
+                    config.techLevel(type, village.getTechs()),
+                    buildingLevel < def.requiredLevel() ? "building_too_low"
+                            : config.techLevel(type, village.getTechs()) == 0 ? "not_researched" : null));
         }
 
         List<VillageView.QueuedRecruit> recruitQueue = s.recruitQueue().stream()

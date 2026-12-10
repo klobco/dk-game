@@ -24,7 +24,8 @@ public record GameConfig(
         double recruitSpeedupPerLevel,
         BattleSettings battle,
         Growth points,
-        AbandonedSettings abandoned) {
+        AbandonedSettings abandoned,
+        SmithySettings smithy) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -35,12 +36,15 @@ public record GameConfig(
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
-        if (battle == null || points == null || abandoned == null) {
-            throw new IllegalArgumentException("Balance config " + version + " needs battle, points and abandoned");
+        if (battle == null || points == null || abandoned == null || smithy == null) {
+            throw new IllegalArgumentException("Balance config " + version + " needs battle, points, abandoned and smithy");
         }
         for (UnitType type : UnitType.values()) {
             if (!units.containsKey(type)) {
                 throw new IllegalArgumentException("Balance config " + version + " has no unit " + type.key());
+            }
+            if (units.get(type).research() == null) {
+                throw new IllegalArgumentException("Balance config " + version + " has no research for " + type.key());
             }
         }
         for (BuildingType type : BuildingType.values()) {
@@ -167,7 +171,7 @@ public record GameConfig(
     public double effectAt(BuildingType type, int level, double worldSpeed) {
         if (level <= 0) {
             return switch (type) {
-                case KEEP, BARRACKS, STABLES -> 100;
+                case KEEP, BARRACKS, STABLES, SMITHY -> 100;
                 default -> 0;
             };
         }
@@ -177,6 +181,7 @@ public record GameConfig(
             case STOREHOUSE, GRANARY -> Math.floor(building(type).capacity().at(level));
             case BARRACKS, STABLES -> 100 * Math.pow(1 - recruitSpeedupPerLevel, level - 1);
             case RAMPART -> 100 * battle.rampartDefensePerLevel() * level;
+            case SMITHY -> 100 * Math.pow(1 - smithy.speedupPerLevel(), level - 1);
         };
     }
 
@@ -188,7 +193,43 @@ public record GameConfig(
             case GRANARY -> "population_cap";
             case BARRACKS, STABLES -> "training_time_percent";
             case RAMPART -> "defense_bonus_percent";
+            case SMITHY -> "research_time_percent";
         };
+    }
+
+    // ---- Smithy: research and unit upgrades ----
+
+    /** Tech level a unit has without any research: 1 for units known from the start, else 0. */
+    public int baseTechLevel(UnitType type) {
+        return unit(type).research().smithyLevel() == 0 ? 1 : 0;
+    }
+
+    /** A village's tech level for a unit: what it researched, or the base level. */
+    public int techLevel(UnitType type, Map<UnitType, Integer> researched) {
+        return Math.max(baseTechLevel(type), researched.getOrDefault(type, 0));
+    }
+
+    /** Smithy level needed to reach a tech level. */
+    public int smithyLevelFor(UnitType type, int techLevel) {
+        return Math.max(1, unit(type).research().smithyLevel() + (techLevel - 1) * smithy.smithyLevelStep());
+    }
+
+    public Resources researchCost(UnitType type, int techLevel) {
+        return unit(type).research().cost().times(Math.pow(smithy.costFactor(), techLevel - 1)).floor();
+    }
+
+    /** Seconds to reach a tech level; a higher Smithy and a faster world shorten it. */
+    public long researchSeconds(UnitType type, int techLevel, int smithyLevel, double worldPace) {
+        double seconds = unit(type).research().seconds()
+                * Math.pow(smithy.timeFactor(), techLevel - 1)
+                * Math.pow(1 - smithy.speedupPerLevel(), Math.max(0, smithyLevel - 1))
+                / worldPace;
+        return Math.max(1, Math.round(seconds));
+    }
+
+    /** Attack and defense multiplier of a unit at a tech level (levels 0 and 1 fight with base stats). */
+    public double techMultiplier(int techLevel) {
+        return 1 + smithy.bonusPerLevel() * Math.max(0, techLevel - 1);
     }
 
     /** Ranking points of a village: every building level is worth {@code points.at(level)}, rounded. */

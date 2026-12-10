@@ -38,6 +38,9 @@ public class World {
     @Column(name = "trader_speed", nullable = false)
     private double traderSpeed = 1;
 
+    @Column(name = "research_speed", nullable = false)
+    private double researchSpeed = 1;
+
     @Column(name = "beginner_protection_hours", nullable = false)
     private int beginnerProtectionHours = 72;
 
@@ -92,6 +95,15 @@ public class World {
     /** Multiplier for army movement on the map (higher = faster). */
     public double unitPace() {
         return speed * unitSpeed;
+    }
+
+    /** Multiplier for Smithy research (higher = faster). */
+    public double researchPace() {
+        return speed * researchSpeed;
+    }
+
+    public double getResearchSpeed() {
+        return researchSpeed;
     }
 
     /** Multiplier for merchants of the market (higher = faster). */
