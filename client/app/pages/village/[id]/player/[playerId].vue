@@ -81,6 +81,9 @@ function far(v: ProfileVillage) {
               <tr v-if="profile.protectedPlayer"><th>🛡</th><td>{{ t('map.protected') }}</td></tr>
             </tbody>
           </table>
+          <NuxtLink v-if="!profile.own" :to="{ path: `/village/${route.params.id}/messages/new`, query: { to: profile.name } }" class="button write">
+            ✉ {{ t('messages.writeTo') }}
+          </NuxtLink>
         </div>
 
         <div class="panel">
@@ -127,6 +130,7 @@ function far(v: ProfileVillage) {
 }
 .panel { display: grid; gap: .5rem; }
 .bar { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .3rem .5rem; background: var(--panel); border-bottom: 2px solid var(--line); font-size: 1rem; }
+.write { justify-self: start; }
 .dark-icon { filter: brightness(.3); }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }

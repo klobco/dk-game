@@ -183,7 +183,7 @@
     "cannot_attack_own": "Nemôžeš zaútočiť na vlastnú dedinu.",
     "target_protected": "Tento hráč má ochranu pre začiatočníkov.",
     "station_not_found": "Toto vojsko tam už nie je.",
-    "report_not_found": "Správa sa nenašla.",
+    "report_not_found": "Oznámenie sa nenašlo.",
     "player_not_found": "Hráč neexistuje.",
     "not_researched": "Najprv túto jednotku vyskúmaj v kováčskej dielni.",
     "smithy_too_low": "Kováčska dielňa má príliš nízku úroveň.",
@@ -203,8 +203,16 @@
     "not_enough_crowns": "Na tohto vyslanca nemáš dosť zlatých korún.",
     "manor_required": "Najprv postav Panské sídlo.",
     "envoy_too_far": "Vyslanci nemôžu cestovať tak ďaleko.",
-    "unknown_report_part": "Túto časť správy nemožno skryť.",
-    "cannot_forward_to_self": "Správu nemôžeš preposlať sám sebe."
+    "unknown_report_part": "Túto časť oznámenia nemožno skryť.",
+    "cannot_forward_to_self": "Oznámenie nemôžeš preposlať sám sebe.",
+    "subject_required": "Napíš predmet.",
+    "subject_too_long": "Predmet je príliš dlhý (najviac 100 znakov).",
+    "recipients_required": "Pridaj aspoň jedného príjemcu.",
+    "too_many_recipients": "Najviac 20 príjemcov.",
+    "cannot_message_self": "Nemôžeš písať len sám sebe.",
+    "message_empty": "Správa je prázdna.",
+    "message_too_long": "Správa je príliš dlhá (najviac 10 000 znakov).",
+    "conversation_not_found": "Konverzácia neexistuje."
   },
   "fields": {
     "required": "Povinné",
@@ -317,8 +325,8 @@
     "goods": "Tovar"
   },
   "reports": {
-    "title": "Správy",
-    "empty": "Zatiaľ žiadne správy.",
+    "title": "Oznámenia",
+    "empty": "Zatiaľ žiadne oznámenia.",
     "attacker": "Útočník",
     "defender": "Obranca",
     "unit": "Jednotka",
@@ -378,7 +386,7 @@
       "playerName": "Meno hráča",
       "forward": "Preposlať",
       "forwarded": "Odoslané hráčovi {name}.",
-      "publicTitle": "Zdieľaná správa",
+      "publicTitle": "Zdieľané oznámenie",
       "playToo": "Hraj aj ty",
       "part": {
         "attackerUnits": "Vojsko útočníka",
@@ -485,5 +493,38 @@
     "perCrown": "Jedna koruna",
     "count": "Koruny",
     "mint": "Raziť"
+  },
+  "messages": {
+    "title": "Správy",
+    "new": "Nová správa",
+    "empty": "Zatiaľ žiadne správy.",
+    "onlyYou": "len ty",
+    "to": "Komu",
+    "toHint": "Mená hráčov oddelené čiarkou",
+    "subject": "Predmet",
+    "send": "Odoslať",
+    "reply": "Odpovedať",
+    "replyHint": "Napíš odpoveď…",
+    "delete": "Zmazať",
+    "quote": "Citovať",
+    "older": "Staršie správy",
+    "members": "Účastníci",
+    "wrote": "{name} napísal(a):",
+    "reportLink": "Oznámenie",
+    "writeTo": "Napísať správu",
+    "preview": "Náhľad",
+    "edit": "Upraviť",
+    "toolbarLabel": "Tagy správy",
+    "tool": {
+      "b": "Tučné",
+      "i": "Kurzíva",
+      "u": "Podčiarknuté",
+      "s": "Prečiarknuté",
+      "quote": "Citát",
+      "coord": "Dedina podľa súradníc, napr. 512|555",
+      "player": "Hráč podľa mena",
+      "tribe": "Kmeň podľa mena",
+      "report": "Oznámenie (kód zo zdieľaného linku)"
+    }
   }
 }

@@ -204,7 +204,15 @@
     "manor_required": "You need a Manor first.",
     "envoy_too_far": "Envoys can't travel that far.",
     "unknown_report_part": "That part of a report can't be hidden.",
-    "cannot_forward_to_self": "You can't forward a report to yourself."
+    "cannot_forward_to_self": "You can't forward a report to yourself.",
+    "subject_required": "Write a subject.",
+    "subject_too_long": "The subject is too long (100 characters at most).",
+    "recipients_required": "Add at least one recipient.",
+    "too_many_recipients": "At most 20 recipients.",
+    "cannot_message_self": "You cannot write only to yourself.",
+    "message_empty": "The message is empty.",
+    "message_too_long": "The message is too long (10,000 characters at most).",
+    "conversation_not_found": "Conversation not found."
   },
   "fields": {
     "required": "Required",
@@ -485,5 +493,38 @@
     "perCrown": "One crown",
     "count": "Crowns",
     "mint": "Mint"
+  },
+  "messages": {
+    "title": "Messages",
+    "new": "New message",
+    "empty": "No messages yet.",
+    "onlyYou": "only you",
+    "to": "To",
+    "toHint": "Player names, separated by commas",
+    "subject": "Subject",
+    "send": "Send",
+    "reply": "Reply",
+    "replyHint": "Write a reply…",
+    "delete": "Delete",
+    "quote": "Quote",
+    "older": "Older messages",
+    "members": "Members",
+    "wrote": "{name} wrote:",
+    "reportLink": "Report",
+    "writeTo": "Write message",
+    "preview": "Preview",
+    "edit": "Edit",
+    "toolbarLabel": "Message tags",
+    "tool": {
+      "b": "Bold",
+      "i": "Italic",
+      "u": "Underline",
+      "s": "Strikethrough",
+      "quote": "Quote",
+      "coord": "Village by coordinates, e.g. 512|555",
+      "player": "Player by name",
+      "tribe": "Tribe by name",
+      "report": "Report (code from a shared link)"
+    }
   }
 }

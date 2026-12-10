@@ -1,5 +1,6 @@
 package dk.game.army;
 
+import dk.game.message.MessageService;
 import dk.game.report.ReportRepository;
 import dk.game.rules.UnitType;
 import dk.game.village.Village;
@@ -26,14 +27,16 @@ public class ArmyLoader {
     private final VillageRepository villages;
     private final PlayerRepository players;
     private final ReportRepository reports;
+    private final MessageService messages;
 
     public ArmyLoader(MovementRepository movements, StationRepository stations, VillageRepository villages,
-                      PlayerRepository players, ReportRepository reports) {
+                      PlayerRepository players, ReportRepository reports, MessageService messages) {
         this.movements = movements;
         this.stations = stations;
         this.villages = villages;
         this.players = players;
         this.reports = reports;
+        this.messages = messages;
     }
 
     public ArmyState load(Village village) {
@@ -61,12 +64,14 @@ public class ArmyLoader {
         ids.add(id);
 
         long unread = 0;
+        long unreadMessages = 0;
         Instant protectedUntil = null;
         if (village.getPlayerId() != null) {
             unread = reports.countByPlayerIdAndReadFalse(village.getPlayerId());
+            unreadMessages = messages.unreadCount(village.getPlayerId());
             protectedUntil = players.findById(village.getPlayerId()).map(Player::getProtectedUntil).orElse(null);
         }
-        return new ArmyState(own, incoming, hosted, away, refs(ids), awayUnits, unread, protectedUntil);
+        return new ArmyState(own, incoming, hosted, away, refs(ids), awayUnits, unread, unreadMessages, protectedUntil);
     }
 
     public Map<Long, VillageRef> refs(Set<Long> villageIds) {

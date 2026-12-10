@@ -15,11 +15,12 @@ import java.util.Map;
  * @param refs     names and positions of every village mentioned above
  * @param awayUnits all of this village's units outside it (they still use its population)
  * @param unreadReports reports the owner has not opened yet
+ * @param unreadMessages conversations with messages the owner has not read yet
  * @param protectedUntil end of the owner's beginner protection (null for none)
  */
 public record ArmyState(List<Movement> own, List<Movement> incoming, List<Station> hosted, List<Station> awayStations,
                         Map<Long, VillageRef> refs, Map<UnitType, Long> awayUnits, long unreadReports,
-                        Instant protectedUntil) {
+                        long unreadMessages, Instant protectedUntil) {
 
     public Map<UnitType, Long> away() {
         return awayUnits;
