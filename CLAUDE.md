@@ -16,6 +16,8 @@ Original medieval browser strategy game (villages, buildings, armies, attacks, t
 - Every API error is `{ "code": "snake_case_key", "fields": [] }`; the client translates `errors.<code>`. Add the key to all three locale files (a test checks they match).
 - Any user-visible text goes through i18n in EN, SK and CS. Note: `|` in vue-i18n messages is a plural separator; write `{'|'}` for a literal pipe.
 - Resources are lazy: stored amount + `resources_at`, computed with `ResourceCalculator` on read. Never tick them in a job.
+- Every change to a village goes through `VillageService.lockAndSettle` (row lock, then apply everything finished since the last update in time order, then produce up to now). The event worker (`GameWorker`) only wakes villages at `events.due_at`; it never contains game logic of its own.
+- Recruiting (phase 1) must finish units one at a time: finished = floor((now - starts_at) / per_unit_seconds), usable at once. Martin asked for this explicitly.
 - Schema changes are new Flyway migrations; never edit an applied one.
 
 ## Commands

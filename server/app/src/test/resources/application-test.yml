@@ -5,3 +5,6 @@ spring:
     password: ${DB_PASSWORD:dk}
   flyway:
     clean-disabled: false
+game:
+  worker:
+    enabled: false

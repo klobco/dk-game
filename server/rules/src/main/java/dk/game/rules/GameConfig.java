@@ -18,11 +18,15 @@ public record GameConfig(
         Resources startResources,
         Map<BuildingType, Integer> startBuildings,
         Map<BuildingType, BuildingDef> buildings,
-        double keepSpeedupPerLevel) {
+        double keepSpeedupPerLevel,
+        int buildQueueSize) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
     public GameConfig {
+        if (buildQueueSize < 1) {
+            throw new IllegalArgumentException("Balance config " + version + " needs buildQueueSize >= 1");
+        }
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
         for (BuildingType type : BuildingType.values()) {
@@ -89,16 +93,20 @@ public record GameConfig(
         return (long) Math.floor(building(BuildingType.GRANARY).capacity().at(levelOf(levels, BuildingType.GRANARY)));
     }
 
-    /** Population used by all building levels. Units will add to this in phase 1. */
+    /** Population used by all building levels. Units add to this once recruiting exists. */
     public long populationUsed(Map<BuildingType, Integer> levels) {
         long used = 0;
         for (Map.Entry<BuildingType, Integer> entry : levels.entrySet()) {
-            Growth growth = building(entry.getKey()).population();
             for (int level = 1; level <= entry.getValue(); level++) {
-                used += Math.round(growth.at(level));
+                used += populationForLevel(entry.getKey(), level);
             }
         }
         return used;
+    }
+
+    /** Extra population that upgrading a building to {@code level} uses. */
+    public long populationForLevel(BuildingType type, int level) {
+        return Math.round(building(type).population().at(level));
     }
 
     private double production(BuildingType type, Map<BuildingType, Integer> levels) {

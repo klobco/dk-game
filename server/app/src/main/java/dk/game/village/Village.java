@@ -130,6 +130,10 @@ public class Village {
         return copy;
     }
 
+    public void setLevel(BuildingType type, int level) {
+        buildings.put(type, level);
+    }
+
     public int level(BuildingType type) {
         return buildings.getOrDefault(type, 0);
     }
