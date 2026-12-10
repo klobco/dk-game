@@ -3,6 +3,7 @@ package dk.game.world;
 import dk.game.common.GameException;
 import dk.game.config.BalanceConfigs;
 import dk.game.config.GameProperties;
+import dk.game.rules.AbandonedSettings;
 import dk.game.rules.GameConfig;
 import dk.game.village.Village;
 import dk.game.village.VillageRepository;
@@ -81,9 +82,25 @@ public class WorldService {
 
         GameConfig config = balance.get(world.getConfigVersion());
         SpawnLocator.Tile tile = spawnLocator.find(world);
-        Village village = villages.save(new Village(worldId, player.getId(), name, tile.x(), tile.y(),
-                config.startResources(), config.startBuildings(), now));
+        Village village = new Village(worldId, player.getId(), name, tile.x(), tile.y(),
+                config.startResources(), config.startBuildings(), now);
+        village.setPoints(config.villagePoints(village.getBuildings()));
+        villages.save(village);
+        placeAbandoned(world, config, tile, now);
         return new Joined(player, village);
+    }
+
+    /** Abandoned villages near a new player, so there is something to raid from the first day. */
+    private void placeAbandoned(World world, GameConfig config, SpawnLocator.Tile around, Instant now) {
+        AbandonedSettings settings = config.abandoned();
+        for (int i = 0; i < settings.perNewPlayer(); i++) {
+            spawnLocator.near(world, around, settings.minDistance(), settings.maxDistance()).ifPresent(tile -> {
+                Village abandoned = new Village(world.getId(), null, "", tile.x(), tile.y(),
+                        settings.resources(), settings.buildings(), now);
+                abandoned.setPoints(config.villagePoints(abandoned.getBuildings()));
+                villages.save(abandoned);
+            });
+        }
     }
 
     public record Joined(Player player, Village village) {

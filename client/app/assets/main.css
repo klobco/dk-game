@@ -63,3 +63,9 @@ button.secondary { background: none; color: var(--accent); border: 1px solid var
 .tabs { display: flex; gap: .5rem; margin: 1rem 0; }
 .tabs button { display: flex; align-items: center; gap: .4rem; flex: 1; justify-content: center; background: transparent; color: inherit; border: 2px solid var(--line); }
 .tabs button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.village-meta { margin: .2rem 0 0; display: flex; gap: .75rem; flex-wrap: wrap; }
+.protection { color: #3f5f8a; }
+.village-head { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .village-links { flex-basis: 100%; margin-left: 0; justify-content: flex-start; }
+}

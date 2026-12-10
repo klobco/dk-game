@@ -42,11 +42,13 @@ interface VillageView {
   stationedHere: StationView[]
   stationedAway: StationView[]
   unreadReports: number
+  protectedUntil: string | null
+  points: number
   serverTime: string
 }
 
 const route = useRoute()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const village = ref<VillageView | null>(null)
 const error = ref<unknown>(null)
 const actionError = ref<unknown>(null)
@@ -156,11 +158,16 @@ function canUpgrade(b: Building) {
       <GameIcon name="village.default" :size="48" />
       <div>
         <h1>{{ village.name }} <span class="muted">{{ t('village.coords', { x: village.x, y: village.y }) }}</span></h1>
+        <p class="muted village-meta">
+          {{ t('map.points', { points: village.points }) }}
+          <span v-if="village.protectedUntil" class="protection">🛡 {{ t('village.protectedUntil', { date: new Date(Date.parse(village.protectedUntil) - offset).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }) }) }}</span>
+        </p>
       </div>
       <nav class="village-links">
         <NuxtLink :to="{ path: `/map/${village.worldId}`, query: { x: village.x, y: village.y, fx: village.x, fy: village.y, fv: village.id } }" class="button">
           {{ t('village.map') }}
         </NuxtLink>
+        <NuxtLink :to="`/ranking/${village.worldId}`" class="button secondary-link">{{ t('ranking.title') }}</NuxtLink>
         <NuxtLink :to="`/reports/${village.worldId}`" class="button secondary-link">
           {{ t('reports.title') }}<span v-if="village.unreadReports" class="unread">{{ village.unreadReports }}</span>
         </NuxtLink>

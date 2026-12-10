@@ -7,6 +7,12 @@
   "keepSpeedupPerLevel": 0.05,
   "buildQueueSize": 2,
   "recruitSpeedupPerLevel": 0.06,
+  "points": { "base": 10, "factor": 1.2 },
+  "abandoned": {
+    "perNewPlayer": 2, "minDistance": 3, "maxDistance": 8,
+    "resources": { "timber": 300, "stone": 300, "ore": 300 },
+    "buildings": { "keep": 2, "sawmill": 3, "quarry": 3, "mine": 2, "storehouse": 2, "granary": 1 }
+  },
   "battle": { "lossExponent": 1.5, "rampartDefensePerLevel": 0.05, "rampartBaseDefense": 20 },
   "units": {
     "shieldbearer": {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildGrid, clampCoord, distance, type MapVillage } from '../app/utils/map'
 
-const v: MapVillage = { id: 7, x: 10, y: 11, name: 'A', playerId: 1, playerName: 'P', own: true, abandoned: false }
+const v: MapVillage = { id: 7, x: 10, y: 11, name: 'A', playerId: 1, playerName: 'P', own: true, abandoned: false, points: 60, protectedPlayer: false }
 
 describe('map grid', () => {
   it('lays out a square around the centre with villages in place', () => {

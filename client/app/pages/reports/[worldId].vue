@@ -3,6 +3,7 @@ import type { ReportView } from '~/utils/reports'
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const displayName = useVillageName()
 const reports = ref<ReportView[] | null>(null)
 const error = ref<unknown>(null)
 
@@ -32,7 +33,7 @@ function good(r: ReportView) {
       <li v-for="r in reports" :key="r.id">
         <NuxtLink :to="`/report/${r.id}`" class="card report-row" :class="{ unread: !r.read }">
           <span class="dot" :class="good(r) ? 'good' : 'bad'" />
-          <span class="title">{{ t(`reports.kind.${r.kind}`, { attacker: r.data.attacker.name, defender: r.data.defender.name }) }}</span>
+          <span class="title">{{ t(`reports.kind.${r.kind}`, { attacker: displayName(r.data.attacker.name), defender: displayName(r.data.defender.name) }) }}</span>
           <small class="muted">{{ when(r.happenedAt) }}</small>
         </NuxtLink>
       </li>

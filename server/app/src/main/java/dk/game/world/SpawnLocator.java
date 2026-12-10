@@ -1,6 +1,7 @@
 package dk.game.world;
 
 import dk.game.village.VillageRepository;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
 
@@ -39,6 +40,24 @@ public class SpawnLocator {
             radius += 3;
         }
         throw new IllegalStateException("World " + world.getId() + " has no free tile near its frontier");
+    }
+
+    /** A free tile between {@code min} and {@code max} tiles from {@code around}, if one is found quickly. */
+    public Optional<Tile> near(World world, Tile around, int min, int max) {
+        int size = world.getMapSize();
+        for (int attempt = 0; attempt < ATTEMPTS_PER_RING * 2; attempt++) {
+            double angle = random.nextDouble(0, 2 * Math.PI);
+            double r = random.nextDouble(min, max + 1e-9);
+            int x = (int) Math.round(around.x() + r * Math.cos(angle));
+            int y = (int) Math.round(around.y() + r * Math.sin(angle));
+            if (x < 0 || y < 0 || x >= size || y >= size || (x == around.x() && y == around.y())) {
+                continue;
+            }
+            if (!villages.existsByWorldIdAndXAndY(world.getId(), x, y)) {
+                return Optional.of(new Tile(x, y));
+            }
+        }
+        return Optional.empty();
     }
 
     private static int clamp(int value, int size) {

@@ -198,7 +198,9 @@
     "yours": "your village",
     "empty": "Empty land",
     "distance": "Distance: {n} tiles",
-    "openVillage": "Open village"
+    "openVillage": "Open village",
+    "points": "{points} points",
+    "protected": "beginner protection"
   },
   "army": {
     "movements": "Troops on the way",
@@ -248,5 +250,12 @@
       "defense_won": "{defender} held against {attacker}",
       "defense_lost": "{defender} lost against {attacker}"
     }
+  },
+  "ranking": {
+    "title": "Ranking",
+    "player": "Player",
+    "points": "Points",
+    "villages": "Villages",
+    "yourRank": "You are {rank}. of {total} players with {points} points."
   }
 }

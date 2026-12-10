@@ -13,6 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ sendHome: [station: StationView] }>()
 const { t } = useI18n()
+const displayName = useVillageName()
 
 function remaining(m: MovementView) {
   return secondsUntil(m.arrivesAt, props.now, props.offset)
@@ -35,7 +36,7 @@ function label(m: MovementView) {
 }
 
 function villageName(v: VillageRef) {
-  return `${v.name} ${t('village.coords', { x: v.x, y: v.y })}`
+  return `${displayName(v.name)} ${t('village.coords', { x: v.x, y: v.y })}`
 }
 
 function unitList(units: Record<string, number> | null) {

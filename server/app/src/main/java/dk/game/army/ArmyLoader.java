@@ -6,6 +6,7 @@ import dk.game.village.Village;
 import dk.game.village.VillageRepository;
 import dk.game.world.Player;
 import dk.game.world.PlayerRepository;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -59,8 +60,13 @@ public class ArmyLoader {
         away.forEach(st -> ids.add(st.getHostVillageId()));
         ids.add(id);
 
-        long unread = village.getPlayerId() == null ? 0 : reports.countByPlayerIdAndReadFalse(village.getPlayerId());
-        return new ArmyState(own, incoming, hosted, away, refs(ids), awayUnits, unread);
+        long unread = 0;
+        Instant protectedUntil = null;
+        if (village.getPlayerId() != null) {
+            unread = reports.countByPlayerIdAndReadFalse(village.getPlayerId());
+            protectedUntil = players.findById(village.getPlayerId()).map(Player::getProtectedUntil).orElse(null);
+        }
+        return new ArmyState(own, incoming, hosted, away, refs(ids), awayUnits, unread, protectedUntil);
     }
 
     public Map<Long, VillageRef> refs(Set<Long> villageIds) {

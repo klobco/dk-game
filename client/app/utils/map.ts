@@ -9,6 +9,8 @@ export interface MapVillage {
   playerName: string | null
   own: boolean
   abandoned: boolean
+  points: number
+  protectedPlayer: boolean
 }
 
 export interface MapTile {

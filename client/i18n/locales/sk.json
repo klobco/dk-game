@@ -198,7 +198,9 @@
     "yours": "tvoja dedina",
     "empty": "Prázdna krajina",
     "distance": "Vzdialenosť: {n} políčok",
-    "openVillage": "Otvoriť dedinu"
+    "openVillage": "Otvoriť dedinu",
+    "points": "{points} bodov",
+    "protected": "ochrana začiatočníka"
   },
   "army": {
     "movements": "Vojsko na ceste",
@@ -248,5 +250,12 @@
       "defense_won": "{defender} sa ubránila proti {attacker}",
       "defense_lost": "{defender} prehrala proti {attacker}"
     }
+  },
+  "ranking": {
+    "title": "Rebríček",
+    "player": "Hráč",
+    "points": "Body",
+    "villages": "Dediny",
+    "yourRank": "Si {rank}. z {total} hráčov s {points} bodmi."
   }
 }

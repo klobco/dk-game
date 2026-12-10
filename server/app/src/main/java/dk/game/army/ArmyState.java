@@ -1,6 +1,7 @@
 package dk.game.army;
 
 import dk.game.rules.UnitType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -14,9 +15,11 @@ import java.util.Map;
  * @param refs     names and positions of every village mentioned above
  * @param awayUnits all of this village's units outside it (they still use its population)
  * @param unreadReports reports the owner has not opened yet
+ * @param protectedUntil end of the owner's beginner protection (null for none)
  */
 public record ArmyState(List<Movement> own, List<Movement> incoming, List<Station> hosted, List<Station> awayStations,
-                        Map<Long, VillageRef> refs, Map<UnitType, Long> awayUnits, long unreadReports) {
+                        Map<Long, VillageRef> refs, Map<UnitType, Long> awayUnits, long unreadReports,
+                        Instant protectedUntil) {
 
     public Map<UnitType, Long> away() {
         return awayUnits;
