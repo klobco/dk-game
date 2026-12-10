@@ -75,6 +75,12 @@ public class AdminController {
         return worlds.update(admin.accountId(), worldId, body);
     }
 
+    @PostMapping("/worlds/{worldId}/npc-villages")
+    public dk.game.world.NpcVillageGenerator.Filled fillNpcVillages(@AuthenticationPrincipal AccountPrincipal admin,
+                                                                   @PathVariable long worldId) {
+        return worlds.fillNpcVillages(admin.accountId(), worldId);
+    }
+
     @GetMapping("/worlds/{worldId}/players")
     public List<AdminAccountService.PlayerRow> players(@PathVariable long worldId,
                                                        @RequestParam(required = false) String q) {

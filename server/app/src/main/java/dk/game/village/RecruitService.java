@@ -50,7 +50,7 @@ public class RecruitService {
             throw GameException.conflict("not_researched");
         }
         long populationAfter = VillageService.populationUsed(s) + (long) def.population() * count;
-        if (populationAfter > config.populationCap(village.getBuildings())) {
+        if (populationAfter > config.populationCap(village.getBuildings(), village.bonusDef(config))) {
             throw GameException.conflict("not_enough_population");
         }
         // Envoys also need gold crowns: the Nth envoy of the player locks N of them.
@@ -67,7 +67,7 @@ public class RecruitService {
                 .max(Instant::compareTo)
                 .filter(last -> last.isAfter(s.now()))
                 .orElse(s.now());
-        long perUnit = config.recruitMillisPerUnit(type, buildingLevel, s.world().recruitPace());
+        long perUnit = config.recruitMillisPerUnit(type, buildingLevel, s.world().recruitPace(), village.bonusDef(config));
 
         village.setResources(village.getResources().minus(total), s.now());
         queue.add(recruitOrders.save(

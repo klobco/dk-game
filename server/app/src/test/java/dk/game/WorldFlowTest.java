@@ -64,7 +64,7 @@ class WorldFlowTest {
         assertThat(abandonedCount()).isEqualTo(before + 2);
 
         List<Map<String, Object>> near = jdbc.queryForList("""
-                select x, y, name, points from villages where player_id is null
+                select x, y, name, points from villages where player_id is null and world_id = 1
                 and abs(x - ?) <= 8 and abs(y - ?) <= 8""", p.x(), p.y());
         assertThat(near).hasSizeGreaterThanOrEqualTo(2);
         assertThat(near.getFirst().get("name")).isEqualTo("");
@@ -81,7 +81,7 @@ class WorldFlowTest {
         P p = player("Farmer");
         jdbc.update("update players set protected_until = null where id = ?", p.playerId());
         Map<String, Object> target = jdbc.queryForMap("""
-                select id, x, y from villages where player_id is null
+                select id, x, y from villages where player_id is null and world_id = 1
                 order by (x - ?) * (x - ?) + (y - ?) * (y - ?) limit 1""", p.x(), p.x(), p.y(), p.y());
         tx.executeWithoutResult(s -> villages.findById(p.villageId()).orElseThrow().addUnits(UnitType.MARAUDER, 20L));
 
@@ -147,14 +147,16 @@ class WorldFlowTest {
     dk.game.event.GameWorker worker;
 
     private boolean resolve(long villageId) {
-        worker.runOnce();
+        while (worker.runOnce() > 0) {
+            // apply everything that is due
+        }
         Long attacks = jdbc.queryForObject("select count(*) from movements where to_village_id = ? and kind = 'ATTACK'",
                 Long.class, villageId);
         return attacks == 0;
     }
 
     private long abandonedCount() {
-        return jdbc.queryForObject("select count(*) from villages where player_id is null", Long.class);
+        return jdbc.queryForObject("select count(*) from villages where player_id is null and world_id = 1", Long.class);
     }
 
     private org.springframework.test.web.servlet.ResultActions village(P p) throws Exception {

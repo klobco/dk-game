@@ -26,7 +26,9 @@ public class SpawnLocator {
     public Tile find(World world) {
         int size = world.getMapSize();
         double centre = (size - 1) / 2.0;
-        double radius = 4 + 1.5 * Math.sqrt(villages.countByWorldId(world.getId()));
+        // The frontier grows with the players' villages (each newcomer used to bring two abandoned ones, hence x3);
+        // barbarian and bonus villages scattered over the whole map don't push it outward.
+        double radius = 4 + 1.5 * Math.sqrt(3.0 * villages.countByWorldIdAndPlayerIdIsNotNull(world.getId()));
         for (int ring = 0; ring < MAX_RINGS; ring++) {
             for (int attempt = 0; attempt < ATTEMPTS_PER_RING; attempt++) {
                 double angle = random.nextDouble(0, 2 * Math.PI);

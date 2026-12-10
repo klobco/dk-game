@@ -17,12 +17,16 @@ export interface WorldSettings {
   openForJoin: boolean
   startsAt: string
   endsAt: string | null
+  barbarianDensity: number
+  bonusDensity: number
+  npcGrowthHours: number
+  npcMaxPoints: number
 }
 
 export interface AdminWorld {
   id: number
   settings: WorldSettings
-  stats: { players: number; villages: number; abandoned: number }
+  stats: { players: number; villages: number; abandoned: number; bonus: number }
 }
 
 export interface AccountRow {
@@ -72,6 +76,7 @@ export function newWorld(version: string, now = new Date()): WorldSettings {
     name: '', speed: 1, unitSpeed: 1, recruitSpeed: 1, buildSpeed: 1, productionSpeed: 1, traderSpeed: 1,
     researchSpeed: 1, allegianceSpeed: 1, crownCost: 1, beginnerProtectionHours: 72, mapSize: 500,
     configVersion: version, openForJoin: true, startsAt: now.toISOString(), endsAt: null,
+    barbarianDensity: 0.4, bonusDensity: 0.08, npcGrowthHours: 8, npcMaxPoints: 2500,
   }
 }
 
@@ -85,4 +90,9 @@ export function toLocalInput(iso: string | null): string {
 
 export function fromLocalInput(value: string): string | null {
   return value ? new Date(value).toISOString() : null
+}
+
+/** How many villages a density (percent of the map's tiles) gives on a map of the given size. */
+export function npcCount(density: number, mapSize: number): number {
+  return Math.round(mapSize * mapSize * (density || 0) / 100)
 }

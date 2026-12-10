@@ -34,6 +34,7 @@ public record VillageView(
         Instant protectedUntil,
         long points,
         int allegiance,
+        String bonus,
         Instant serverTime) {
 
     /** {@code used} = {@code buildings} + {@code units} (at home, away and in training). */

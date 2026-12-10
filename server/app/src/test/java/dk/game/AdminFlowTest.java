@@ -137,7 +137,8 @@ class AdminFlowTest {
         return """
                 {"name":"%s","speed":%s,"unitSpeed":%s,"recruitSpeed":1,"buildSpeed":1,"productionSpeed":1,
                  "traderSpeed":1,"researchSpeed":1,"allegianceSpeed":1,"crownCost":1,"beginnerProtectionHours":48,
-                 "mapSize":%d,"configVersion":"default-1","openForJoin":%s,"startsAt":"2026-12-01T00:00:00Z","endsAt":null}
+                 "mapSize":%d,"configVersion":"default-1","openForJoin":%s,"startsAt":"2026-12-01T00:00:00Z","endsAt":null,
+                 "barbarianDensity":0,"bonusDensity":0,"npcGrowthHours":8,"npcMaxPoints":2500}
                 """.formatted(name, speed, unitSpeed, mapSize, open);
     }
 

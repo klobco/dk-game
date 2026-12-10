@@ -25,9 +25,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class WorldController {
 
     private final WorldService worldService;
+    private final dk.game.config.BalanceConfigs balance;
 
-    public WorldController(WorldService worldService) {
+    public WorldController(WorldService worldService, dk.game.config.BalanceConfigs balance) {
         this.worldService = worldService;
+        this.balance = balance;
+    }
+
+    /** What each bonus village kind gives in this world, by bonus key (fractions: 1.0 = +100%). */
+    @GetMapping("/{worldId}/bonuses")
+    public java.util.Map<String, dk.game.rules.BonusDef> bonuses(@PathVariable long worldId) {
+        return balance.get(worldService.getWorld(worldId).getConfigVersion()).npc().bonuses();
     }
 
     public record WorldSummary(long id, String name, double speed, int mapSize, boolean openForJoin, Long playerId) {

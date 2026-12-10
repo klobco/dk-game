@@ -229,7 +229,11 @@ class AttackFlowTest {
         give(b, Map.of(UnitType.SHIELDBEARER, 1L));
         clock.advance(travel(send(a, "attack", b, Map.of("marauder", 10L)).andReturn(), 0));
 
-        assertThat(worker.runOnce()).isGreaterThanOrEqualTo(1);
+        int applied = 0;
+        for (int n = worker.runOnce(); n > 0; n = worker.runOnce()) {
+            applied += n;
+        }
+        assertThat(applied).isGreaterThanOrEqualTo(1);
         Long left = tx.execute(s -> villages.findById(b.villageId()).orElseThrow().units(UnitType.SHIELDBEARER));
         assertThat(left).isZero();
         Long reports = jdbc.queryForObject("select count(*) from reports where player_id = ?", Long.class, b.playerId());

@@ -21,15 +21,18 @@ public class WorldService {
     private final SpawnLocator spawnLocator;
     private final BalanceConfigs balance;
     private final Clock clock;
+    private final NpcVillageGenerator npcVillages;
 
     public WorldService(WorldRepository worlds, PlayerRepository players, VillageRepository villages,
-                        SpawnLocator spawnLocator, BalanceConfigs balance, Clock clock) {
+                        SpawnLocator spawnLocator, BalanceConfigs balance, Clock clock,
+                        NpcVillageGenerator npcVillages) {
         this.worlds = worlds;
         this.players = players;
         this.villages = villages;
         this.spawnLocator = spawnLocator;
         this.balance = balance;
         this.clock = clock;
+        this.npcVillages = npcVillages;
     }
 
     @Transactional(readOnly = true)
@@ -116,6 +119,7 @@ public class WorldService {
                         settings.resources(), settings.buildings(), now);
                 abandoned.setPoints(config.villagePoints(abandoned.getBuildings()));
                 villages.save(abandoned);
+                npcVillages.startGrowth(world, abandoned, now);
             });
         }
     }

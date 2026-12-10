@@ -9,7 +9,11 @@ import dk.game.common.GameException;
 import dk.game.config.BalanceConfigs;
 import dk.game.rules.BuildingDef;
 import dk.game.rules.BuildingType;
+import dk.game.event.GameEvent;
+import dk.game.event.GameEventRepository;
 import dk.game.rules.GameConfig;
+import dk.game.rules.NpcRules;
+import java.util.Optional;
 import dk.game.rules.ResourceCalculator;
 import dk.game.rules.Resources;
 import dk.game.rules.UnitDef;
@@ -49,11 +53,13 @@ public class VillageService {
     private final WorldRepository worlds;
     private final BalanceConfigs balance;
     private final Clock clock;
+    private final GameEventRepository events;
 
     public VillageService(VillageRepository villages, BuildOrderRepository buildOrders,
                           RecruitOrderRepository recruitOrders, ResearchOrderRepository researchOrders,
                           MovementRepository movements,
-                          ArrivalHandler arrivals, ArmyLoader army, PlayerRepository players, WorldRepository worlds, BalanceConfigs balance, Clock clock) {
+                          ArrivalHandler arrivals, ArmyLoader army, PlayerRepository players, WorldRepository worlds, BalanceConfigs balance, Clock clock,
+                          GameEventRepository events) {
         this.villages = villages;
         this.buildOrders = buildOrders;
         this.recruitOrders = recruitOrders;
@@ -65,6 +71,7 @@ public class VillageService {
         this.worlds = worlds;
         this.balance = balance;
         this.clock = clock;
+        this.events = events;
     }
 
     /** A village locked for this transaction and settled to {@code now}, with its world and balance config. */
@@ -133,6 +140,7 @@ public class VillageService {
             village.setPoints(config.villagePoints(village.getBuildings()));
             buildOrders.delete(done);
         }
+        growUntil(village, world, config, until);
         produceUntil(village, world, config, until);
 
         // Units finish one by one; each finished unit moves home at once. Training times were fixed when
@@ -147,6 +155,28 @@ public class VillageService {
         }
     }
 
+    /**
+     * A village without an owner grows one building level at each {@code growsAt} up to {@code until}, until it
+     * reaches the world's NPC point limit. Each step books the event that wakes the village for the next one.
+     */
+    private void growUntil(Village village, World world, GameConfig config, Instant until) {
+        while (village.getPlayerId() == null && village.getGrowsAt() != null && !village.getGrowsAt().isAfter(until)) {
+            Instant at = village.getGrowsAt();
+            produceUntil(village, world, config, at);
+            Optional<BuildingType> grows = village.getPoints() >= world.getNpcMaxPoints() ? Optional.empty()
+                    : NpcRules.nextGrowth(config, village.getBuildings(), village.getId() * 7919L + at.getEpochSecond());
+            if (grows.isEmpty()) {
+                village.setGrowsAt(null);
+                return;
+            }
+            village.setLevel(grows.get(), village.level(grows.get()) + 1);
+            village.setPoints(config.villagePoints(village.getBuildings()));
+            Instant next = at.plus(world.npcGrowthInterval());
+            village.setGrowsAt(next);
+            events.save(new GameEvent(world.getId(), GameEvent.Type.NPC_GROWTH, village.getId(), next, at));
+        }
+    }
+
     private static void produceUntil(Village village, World world, GameConfig config, Instant until) {
         if (!until.isAfter(village.getResourcesAt())) {
             return;
@@ -154,8 +184,8 @@ public class VillageService {
         Map<BuildingType, Integer> levels = village.getBuildings();
         Resources produced = ResourceCalculator.accumulate(
                 village.getResources(),
-                config.productionPerHour(levels, world.productionPace()),
-                config.storageCapacity(levels),
+                config.productionPerHour(levels, world.productionPace(), village.bonusDef(config)),
+                config.storageCapacity(levels, village.bonusDef(config)),
                 Duration.between(village.getResourcesAt(), until));
         village.setResources(produced, until);
     }
@@ -231,7 +261,7 @@ public class VillageService {
             return "queue_full";
         }
         long populationAfter = populationUsed(s) + config.populationForLevel(type, target);
-        if (populationAfter > config.populationCap(village.getBuildings())) {
+        if (populationAfter > config.populationCap(village.getBuildings(), village.bonusDef(config))) {
             return "not_enough_population";
         }
         return null;
@@ -284,7 +314,7 @@ public class VillageService {
                     training,
                     def.cost(),
                     def.population(),
-                    buildingLevel > 0 ? config.recruitMillisPerUnit(type, buildingLevel, world.recruitPace()) : null,
+                    buildingLevel > 0 ? config.recruitMillisPerUnit(type, buildingLevel, world.recruitPace(), village.bonusDef(config)) : null,
                     def.unitClass().name().toLowerCase(Locale.ROOT),
                     def.attack(),
                     def.defenseInfantry(),
@@ -337,9 +367,9 @@ public class VillageService {
                 village.getX(),
                 village.getY(),
                 village.getResources().floor(),
-                config.productionPerHour(levels, world.productionPace()),
-                config.storageCapacity(levels),
-                new VillageView.Population(populationUsed(s), config.populationCap(levels),
+                config.productionPerHour(levels, world.productionPace(), village.bonusDef(config)),
+                config.storageCapacity(levels, village.bonusDef(config)),
+                new VillageView.Population(populationUsed(s), config.populationCap(levels, village.bonusDef(config)),
                         config.populationUsed(queued), unitPopulation(village, s.recruitQueue(), s.army(), config)),
                 buildings,
                 queue,
@@ -354,6 +384,7 @@ public class VillageService {
                 army.protectedUntil() != null && army.protectedUntil().isAfter(s.now()) ? army.protectedUntil() : null,
                 village.getPoints(),
                 (int) Math.floor(village.allegiance(config, s.now(), world.allegiancePace())),
+                village.getBonus(),
                 s.now());
     }
 }

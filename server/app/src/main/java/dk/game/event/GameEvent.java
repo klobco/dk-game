@@ -20,7 +20,8 @@ public class GameEvent {
 
     public enum Type {
         BUILD_FINISHED,
-        MOVEMENT_ARRIVED
+        MOVEMENT_ARRIVED,
+        NPC_GROWTH
     }
 
     @Id

@@ -1,5 +1,6 @@
 package dk.game.village;
 
+import dk.game.rules.BonusDef;
 import dk.game.rules.BuildingType;
 import dk.game.rules.ConquestRules;
 import dk.game.rules.GameConfig;
@@ -78,6 +79,14 @@ public class Village {
     /** Ranking points, kept in step with building levels. */
     @Column(nullable = false)
     private long points;
+
+    /** Bonus key of a bonus village (see {@code npc.bonuses}); null for ordinary villages. */
+    @Column
+    private String bonus;
+
+    /** When a village without an owner grows its next building level; null when it no longer grows. */
+    @Column(name = "grows_at")
+    private Instant growsAt;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "village_buildings", joinColumns = @JoinColumn(name = "village_id"))
@@ -228,5 +237,26 @@ public class Village {
 
     public boolean isAbandoned() {
         return playerId == null;
+    }
+
+    public String getBonus() {
+        return bonus;
+    }
+
+    public void setBonus(String bonus) {
+        this.bonus = bonus;
+    }
+
+    /** The bonus this village gives (none for ordinary villages). */
+    public BonusDef bonusDef(GameConfig config) {
+        return config.npc().bonus(bonus);
+    }
+
+    public Instant getGrowsAt() {
+        return growsAt;
+    }
+
+    public void setGrowsAt(Instant growsAt) {
+        this.growsAt = growsAt;
     }
 }

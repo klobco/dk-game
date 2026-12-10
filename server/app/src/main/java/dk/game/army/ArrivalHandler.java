@@ -144,7 +144,7 @@ public class ArrivalHandler {
         if (goods.timber() + goods.stone() + goods.ore() <= 0) {
             return;
         }
-        double cap = config.storageCapacity(village.getBuildings());
+        double cap = config.storageCapacity(village.getBuildings(), village.bonusDef(config));
         Resources have = village.getResources();
         village.setResources(new Resources(
                 Math.max(have.timber(), Math.min(cap, have.timber() + goods.timber())),

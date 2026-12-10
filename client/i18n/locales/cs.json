@@ -86,7 +86,8 @@
     "inLine": "čeká",
     "researchInSmithy": "Vyzkoumej ji v budově {building}.",
     "techLevel": "Úroveň {level}",
-    "allegiance": "Oddanost"
+    "allegiance": "Oddanost",
+    "bonus": "Bonus vesnice"
   },
   "resources": {
     "timber": "Dřevo",
@@ -279,7 +280,7 @@
     "west": "Západ",
     "east": "Východ",
     "centre": "Střed ({x}{'|'}{y})",
-    "abandoned": "Opuštěná vesnice",
+    "abandoned": "Barbarská vesnice",
     "owner": "Vlastník: {name}",
     "yours": "tvoje vesnice",
     "empty": "Prázdná krajina",
@@ -291,7 +292,8 @@
       "current": "Tato vesnice",
       "own": "Tvé vesnice",
       "other": "Ostatní hráči",
-      "abandoned": "Opuštěné"
+      "abandoned": "Barbaři",
+      "bonus": "Bonusová vesnice"
     },
     "dragHint": "Podrž tlačítko myši (nebo prst) a táhni, mapa se posune. Kliknutím na políčko zobrazíš detail.",
     "centreMap": "Vycentrovat mapu",
@@ -303,7 +305,8 @@
       "attack": "Poslat útok",
       "support": "Poslat podporu",
       "trade": "Poslat suroviny"
-    }
+    },
+    "bonusVillage": "Bonusová vesnice"
   },
   "army": {
     "movements": "Vojsko na cestě",
@@ -617,7 +620,20 @@
       "status": "Stav",
       "open": "Otevřený",
       "closed": "Zavřený",
-      "playerList": "Hráči v tomto světě"
+      "playerList": "Hráči v tomto světě",
+      "npc": "Barbarské a bonusové vesnice",
+      "npcHint": "Vytvoří se při vzniku světa a dají se doplnit. Hustota je procento políček mapy. Barbarské a bonusové vesnice pomalu rostou o jeden stupeň budovy, i když jsou vyrabované.",
+      "barbarianDensity": "Barbarské vesnice (% políček)",
+      "bonusDensity": "Bonusové vesnice (% políček)",
+      "densityHint": "Asi {n} vesnic na této mapě",
+      "npcGrowthHours": "Růst každých (hodin)",
+      "npcGrowthHint": "Jeden stupeň budovy za interval, děleno rychlostí světa",
+      "npcMaxPoints": "Přestat růst při bodech",
+      "npcMaxPointsHint": "0 = nerostou",
+      "bonusVillages": "Bonusové vesnice",
+      "fillNpc": "Doplnit barbarské a bonusové vesnice",
+      "fillNpcHint": "Přidá vesnice až po hustotu výše (po jejím zvýšení nebo zvětšení mapy).",
+      "filled": "Přidáno {barbarian} barbarských a {bonus} bonusových vesnic."
     },
     "player": {
       "name": "Hráč",
@@ -665,7 +681,19 @@
       "account_unbanned": "Blokování zrušeno",
       "account_role": "Role změněna",
       "account_password": "Heslo změněno",
-      "player_renamed": "Hráč přejmenován"
+      "player_renamed": "Hráč přejmenován",
+      "npc_villages_filled": "Doplněné NPC vesnice"
     }
+  },
+  "bonus": {
+    "effect": {
+      "timber": "+{pct} % dřeva",
+      "stone": "+{pct} % hlíny",
+      "ore": "+{pct} % železa",
+      "storage": "+{pct} % skladu",
+      "population": "+{pct} % obyvatel",
+      "recruit": "+{pct} % rychlosti verbování"
+    },
+    "unknown": "zvláštní bonus"
   }
 }

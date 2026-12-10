@@ -160,7 +160,11 @@ class BuildFlowTest {
         build("mine").andExpect(status().isOk());
         clock.advance(Duration.ofHours(1));
 
-        assertThat(worker.runOnce()).isGreaterThanOrEqualTo(1);
+        int applied = 0;
+        for (int n = worker.runOnce(); n > 0; n = worker.runOnce()) {
+            applied += n;
+        }
+        assertThat(applied).isGreaterThanOrEqualTo(1);
 
         Integer level = tx.execute(s -> villages.findById((long) villageId).orElseThrow().level(BuildingType.MINE));
         assertThat(level).isEqualTo(2);
