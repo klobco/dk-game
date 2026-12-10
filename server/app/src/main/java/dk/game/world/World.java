@@ -41,6 +41,10 @@ public class World {
     @Column(name = "research_speed", nullable = false)
     private double researchSpeed = 1;
 
+    /** Multiplier on the resources a gold crown costs (not tied to the world speed). */
+    @Column(name = "crown_cost", nullable = false)
+    private double crownCost = 1;
+
     @Column(name = "beginner_protection_hours", nullable = false)
     private int beginnerProtectionHours = 72;
 
@@ -107,6 +111,10 @@ public class World {
     }
 
     /** Multiplier for merchants of the market (higher = faster). */
+    public double crownCostFactor() {
+        return crownCost;
+    }
+
     public double traderPace() {
         return speed * traderSpeed;
     }

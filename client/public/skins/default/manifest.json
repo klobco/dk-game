@@ -33,6 +33,9 @@
     "unit.ram": "icons/ram.svg",
     "unit.trebuchet": "icons/trebuchet.svg",
     "building.market": "icons/market.svg",
-    "action.trade": "icons/action-trade.svg"
+    "action.trade": "icons/action-trade.svg",
+    "building.manor": "icons/manor.svg",
+    "unit.envoy": "icons/envoy.svg",
+    "item.crown": "icons/crown.svg"
   }
 }

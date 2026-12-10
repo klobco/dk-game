@@ -11,7 +11,8 @@ public enum UnitType {
     OUTRIDER,
     WARDEN,
     RAM,
-    TREBUCHET;
+    TREBUCHET,
+    ENVOY;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT);

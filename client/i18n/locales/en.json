@@ -140,6 +140,10 @@
     "market": {
       "name": "Market",
       "description": "Merchants carry resources to other villages and trade them with other players."
+    },
+    "manor": {
+      "name": "Manor",
+      "description": "Mints gold crowns and trains Envoys, who win villages over."
     }
   },
   "errors": {
@@ -194,7 +198,9 @@
     "ratio_out_of_range": "The exchange rate is too uneven.",
     "offer_not_found": "This offer no longer exists.",
     "cannot_accept_own": "You can't accept your own offer.",
-    "offer_too_small": "The offer doesn't have that many lots left."
+    "offer_too_small": "The offer doesn't have that many lots left.",
+    "not_enough_crowns": "Not enough gold crowns for this Envoy.",
+    "manor_required": "You need a Manor first."
   },
   "fields": {
     "required": "Required",
@@ -234,6 +240,10 @@
     "trebuchet": {
       "name": "Trebuchet",
       "description": "Hurls stones at a chosen building after a won attack."
+    },
+    "envoy": {
+      "name": "Envoy",
+      "description": "Wins other villages' allegiance. Needs gold crowns."
     }
   },
   "map": {
@@ -411,6 +421,16 @@
     "trips": "Merchants on the road",
     "tripOut": "Delivering",
     "tripBack": "Coming back",
-    "merchantsCount": "{count} merchants"
+    "merchantsCount": "Merchants: {count}"
+  },
+  "manor": {
+    "crownsFree": "Free gold crowns: {count}",
+    "nextEnvoy": "Crowns for the next Envoy: {count}",
+    "explain": "Each Envoy needs one crown more than the one before: the first 1, the second 2, and so on. Every village beyond your first counts as an Envoy. If an Envoy dies, its crowns come back.",
+    "claims": "Envoys and extra villages: {envoys} · crowns minted: {minted}",
+    "mintTitle": "Mint gold crowns",
+    "perCrown": "One crown",
+    "count": "Crowns",
+    "mint": "Mint"
   }
 }
