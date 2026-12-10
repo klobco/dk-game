@@ -183,7 +183,7 @@
     "cannot_attack_own": "Nemůžeš zaútočit na vlastní vesnici.",
     "target_protected": "Tento hráč má ochranu pro začátečníky.",
     "station_not_found": "Toto vojsko tam už není.",
-    "report_not_found": "Zpráva nebyla nalezena.",
+    "report_not_found": "Oznámení nebylo nalezeno.",
     "player_not_found": "Hráč neexistuje.",
     "not_researched": "Nejdřív tuto jednotku vyzkoumej v kovářské dílně.",
     "smithy_too_low": "Kovářská dílna má příliš nízkou úroveň.",
@@ -204,7 +204,15 @@
     "manor_required": "Nejprve postav Panské sídlo.",
     "envoy_too_far": "Vyslanci nemohou cestovat tak daleko.",
     "unknown_report_part": "Tuto část oznámení nelze skrýt.",
-    "cannot_forward_to_self": "Oznámení nemůžeš přeposlat sám sobě."
+    "cannot_forward_to_self": "Oznámení nemůžeš přeposlat sám sobě.",
+    "subject_required": "Napiš předmět.",
+    "subject_too_long": "Předmět je příliš dlouhý (nejvýše 100 znaků).",
+    "recipients_required": "Přidej alespoň jednoho příjemce.",
+    "too_many_recipients": "Nejvýše 20 příjemců.",
+    "cannot_message_self": "Nemůžeš psát jen sám sobě.",
+    "message_empty": "Zpráva je prázdná.",
+    "message_too_long": "Zpráva je příliš dlouhá (nejvýše 10 000 znaků).",
+    "conversation_not_found": "Konverzace neexistuje."
   },
   "fields": {
     "required": "Povinné",
@@ -317,8 +325,8 @@
     "goods": "Zboží"
   },
   "reports": {
-    "title": "Zprávy",
-    "empty": "Zatím žádné zprávy.",
+    "title": "Oznámení",
+    "empty": "Zatím žádná oznámení.",
     "attacker": "Útočník",
     "defender": "Obránce",
     "unit": "Jednotka",
@@ -485,5 +493,38 @@
     "perCrown": "Jedna koruna",
     "count": "Koruny",
     "mint": "Razit"
+  },
+  "messages": {
+    "title": "Zprávy",
+    "new": "Nová zpráva",
+    "empty": "Zatím žádné zprávy.",
+    "onlyYou": "jen ty",
+    "to": "Komu",
+    "toHint": "Jména hráčů oddělená čárkou",
+    "subject": "Předmět",
+    "send": "Odeslat",
+    "reply": "Odpovědět",
+    "replyHint": "Napiš odpověď…",
+    "delete": "Smazat",
+    "quote": "Citovat",
+    "older": "Starší zprávy",
+    "members": "Účastníci",
+    "wrote": "{name} napsal(a):",
+    "reportLink": "Oznámení",
+    "writeTo": "Napsat zprávu",
+    "preview": "Náhled",
+    "edit": "Upravit",
+    "toolbarLabel": "Tagy zprávy",
+    "tool": {
+      "b": "Tučné",
+      "i": "Kurzíva",
+      "u": "Podtržené",
+      "s": "Přeškrtnuté",
+      "quote": "Citace",
+      "coord": "Vesnice podle souřadnic, např. 512|555",
+      "player": "Hráč podle jména",
+      "tribe": "Kmen podle jména",
+      "report": "Oznámení (kód ze sdíleného odkazu)"
+    }
   }
 }

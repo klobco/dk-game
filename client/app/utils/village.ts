@@ -25,6 +25,7 @@ export interface QueuedBuild {
 export interface VillageView {
   id: number
   worldId: number
+  playerId: number | null
   name: string
   x: number
   y: number
@@ -41,6 +42,7 @@ export interface VillageView {
   stationedHere: StationView[]
   stationedAway: StationView[]
   unreadReports: number
+  unreadMessages: number
   protectedUntil: string | null
   points: number
   allegiance: number

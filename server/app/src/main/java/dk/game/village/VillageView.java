@@ -13,6 +13,7 @@ import java.util.Map;
 public record VillageView(
         long id,
         long worldId,
+        Long playerId,
         String name,
         int x,
         int y,
@@ -29,6 +30,7 @@ public record VillageView(
         List<StationView> stationedHere,
         List<StationView> stationedAway,
         long unreadReports,
+        long unreadMessages,
         Instant protectedUntil,
         long points,
         int allegiance,

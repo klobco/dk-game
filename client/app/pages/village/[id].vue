@@ -50,7 +50,10 @@ function protectionEnd(iso: string) {
       <NuxtLink :to="`${base}/map`" active-class="active">🗺 {{ t('village.map') }}</NuxtLink>
       <NuxtLink :to="`${base}/troops`" active-class="active">⚔ {{ t('village.troops') }}</NuxtLink>
       <NuxtLink :to="`${base}/reports`" active-class="active">
-        ✉ {{ t('reports.title') }}<span v-if="village.unreadReports" class="unread">{{ village.unreadReports }}</span>
+        📜 {{ t('reports.title') }}<span v-if="village.unreadReports" class="unread">{{ village.unreadReports }}</span>
+      </NuxtLink>
+      <NuxtLink :to="`${base}/messages`" active-class="active">
+        ✉ {{ t('messages.title') }}<span v-if="village.unreadMessages" class="unread">{{ village.unreadMessages }}</span>
       </NuxtLink>
       <NuxtLink :to="`${base}/ranking`" active-class="active">🏆 {{ t('ranking.title') }}</NuxtLink>
     </nav>
