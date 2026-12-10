@@ -53,7 +53,7 @@ export interface BuildingDetail {
   maxLevel: number
   effect: 'production_per_hour' | 'storage_capacity' | 'population_cap' | 'build_time_percent' | 'training_time_percent' | 'defense_bonus_percent'
   currentValue: number
-  upcoming: { level: number; value: number; cost: Resources; buildSeconds: number; population: number }[]
+  next: { level: number; value: number; cost: Resources; buildSeconds: number; population: number } | null
 }
 
 // Buildings that train units, and which building trains which unit, follow the server's balance data

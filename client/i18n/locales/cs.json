@@ -78,8 +78,12 @@
     "populationUnits": "Jednotky",
     "populationFree": "Volné",
     "inStore": "Ve skladu: {amount} z {capacity}",
-    "nextLevels": "Další úrovně",
-    "levelShort": "Úroveň"
+    "nextLevels": "Další úroveň",
+    "levelShort": "Úroveň",
+    "nextLevel": "Úroveň {level}",
+    "now": "Nyní",
+    "upgradeInKeep": "Budovy se stavějí a vylepšují pouze v budově {building}.",
+    "inLine": "čeká"
   },
   "resources": {
     "timber": "Dřevo",
@@ -202,9 +206,6 @@
     "west": "Západ",
     "east": "Východ",
     "centre": "Střed ({x}{'|'}{y})",
-    "legendOwn": "Tvoje vesnice",
-    "legendOther": "Jiní hráči",
-    "legendAbandoned": "Opuštěné",
     "abandoned": "Opuštěná vesnice",
     "owner": "Vlastník: {name}",
     "yours": "tvoje vesnice",
@@ -212,7 +213,16 @@
     "distance": "Vzdálenost: {n} políček",
     "openVillage": "Otevřít vesnici",
     "points": "{points} bodů",
-    "protected": "ochrana začátečníka"
+    "protected": "ochrana začátečníka",
+    "legend": {
+      "current": "Tato vesnice",
+      "own": "Tvé vesnice",
+      "other": "Ostatní hráči",
+      "abandoned": "Opuštěné"
+    },
+    "dragHint": "Podrž tlačítko myši (nebo prst) a táhni, mapa se posune. Kliknutím na políčko zobrazíš detail.",
+    "centreMap": "Vycentrovat mapu",
+    "backHome": "Zpět na mou vesnici"
   },
   "army": {
     "movements": "Vojsko na cestě",

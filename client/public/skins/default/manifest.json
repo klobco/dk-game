@@ -20,6 +20,8 @@
     "unit.marauder": "icons/marauder.svg",
     "unit.scout": "icons/scout.svg",
     "unit.outrider": "icons/outrider.svg",
-    "unit.warden": "icons/warden.svg"
+    "unit.warden": "icons/warden.svg",
+    "map.forest": "icons/forest.svg",
+    "map.lake": "icons/lake.svg"
   }
 }

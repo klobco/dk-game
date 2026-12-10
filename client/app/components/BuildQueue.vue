@@ -6,8 +6,19 @@ import type { QueuedBuild } from '~/utils/village'
 const { t, locale } = useI18n()
 const { village, now, offset, busy, act } = useVillageState()
 
+// Orders are built one after another: only the first one is under construction and counts down.
+// The others show how long they will take once their turn comes.
 function remaining(order: QueuedBuild) {
   return secondsUntil(order.finishesAt, now.value, offset.value)
+}
+
+function duration(order: QueuedBuild) {
+  return Math.round((Date.parse(order.finishesAt) - Date.parse(order.startsAt)) / 1000)
+}
+
+function progress(order: QueuedBuild) {
+  const total = duration(order)
+  return total > 0 ? Math.min(100, Math.max(0, 100 * (1 - remaining(order) / total))) : 100
 }
 
 function finishClock(order: QueuedBuild) {
@@ -27,12 +38,19 @@ function cancel(order: QueuedBuild) {
       <li v-for="(order, i) in village.buildQueue" :key="order.id" class="queue-item">
         <GameIcon :name="`building.${order.building}`" :size="24" />
         <span>{{ t(`buildings.${order.building}.name`) }} · {{ t('village.level', { level: order.targetLevel }) }}</span>
-        <strong>{{ formatDuration(remaining(order)) }}</strong>
+        <strong v-if="i === 0">{{ formatDuration(remaining(order)) }}</strong>
+        <span v-else class="muted">{{ formatDuration(duration(order)) }} · {{ t('village.inLine') }}</span>
         <small class="muted">{{ t('village.finishesAt', { time: finishClock(order) }) }}</small>
         <button v-if="i === village.buildQueue.length - 1" type="button" class="secondary" :disabled="busy" @click="cancel(order)">
           {{ t('village.cancel') }}
         </button>
+        <div v-if="i === 0" class="progress"><span :style="{ width: `${progress(order)}%` }" /></div>
       </li>
     </ol>
   </section>
 </template>
+
+<style scoped>
+.progress { flex-basis: 100%; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
+</style>

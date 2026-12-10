@@ -78,8 +78,12 @@
     "populationUnits": "Used by units",
     "populationFree": "Free",
     "inStore": "In store: {amount} of {capacity}",
-    "nextLevels": "Next levels",
-    "levelShort": "Level"
+    "nextLevels": "Next level",
+    "levelShort": "Level",
+    "nextLevel": "Level {level}",
+    "now": "Now",
+    "upgradeInKeep": "Buildings are built and upgraded only in the {building}.",
+    "inLine": "waiting"
   },
   "resources": {
     "timber": "Timber",
@@ -202,9 +206,6 @@
     "west": "West",
     "east": "East",
     "centre": "Centre ({x}{'|'}{y})",
-    "legendOwn": "Your villages",
-    "legendOther": "Other players",
-    "legendAbandoned": "Abandoned",
     "abandoned": "Abandoned village",
     "owner": "Owner: {name}",
     "yours": "your village",
@@ -212,7 +213,16 @@
     "distance": "Distance: {n} tiles",
     "openVillage": "Open village",
     "points": "{points} points",
-    "protected": "beginner protection"
+    "protected": "beginner protection",
+    "legend": {
+      "current": "This village",
+      "own": "Your villages",
+      "other": "Other players",
+      "abandoned": "Abandoned"
+    },
+    "dragHint": "Hold the mouse button (or your finger) and drag to move the map. Click a tile for details.",
+    "centreMap": "Centre map",
+    "backHome": "Back to my village"
   },
   "army": {
     "movements": "Troops on the way",
