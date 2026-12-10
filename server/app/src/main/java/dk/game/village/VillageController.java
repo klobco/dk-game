@@ -3,6 +3,7 @@ package dk.game.village;
 import dk.game.account.AccountPrincipal;
 import dk.game.common.GameException;
 import dk.game.rules.BuildingType;
+import dk.game.rules.UnitType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,13 +21,19 @@ public class VillageController {
 
     private final VillageService villageService;
     private final BuildService buildService;
+    private final RecruitService recruitService;
 
-    public VillageController(VillageService villageService, BuildService buildService) {
+    public VillageController(VillageService villageService, BuildService buildService,
+                             RecruitService recruitService) {
         this.villageService = villageService;
         this.buildService = buildService;
+        this.recruitService = recruitService;
     }
 
     public record BuildRequest(@NotBlank String building) {
+    }
+
+    public record RecruitRequest(@NotBlank String unit, int count) {
     }
 
     @GetMapping("/{villageId}")
@@ -44,6 +51,26 @@ public class VillageController {
     public VillageView cancel(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long villageId,
                               @PathVariable long orderId) {
         return buildService.cancel(principal.accountId(), villageId, orderId);
+    }
+
+    @PostMapping("/{villageId}/recruit")
+    public VillageView recruit(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long villageId,
+                               @Valid @RequestBody RecruitRequest body) {
+        return recruitService.order(principal.accountId(), villageId, parseUnit(body.unit()), body.count());
+    }
+
+    @DeleteMapping("/{villageId}/recruit/{orderId}")
+    public VillageView cancelRecruit(@AuthenticationPrincipal AccountPrincipal principal,
+                                     @PathVariable long villageId, @PathVariable long orderId) {
+        return recruitService.cancel(principal.accountId(), villageId, orderId);
+    }
+
+    private static UnitType parseUnit(String key) {
+        try {
+            return UnitType.fromKey(key);
+        } catch (IllegalArgumentException e) {
+            throw GameException.badRequest("unknown_unit");
+        }
     }
 
     private static BuildingType parseBuilding(String key) {

@@ -46,7 +46,27 @@
     "cancel": "Zrušit",
     "upgradeTo": "Vylepšit na úroveň {level}",
     "build": "Postavit",
-    "finishesAt": "hotovo v {time}"
+    "finishesAt": "hotovo v {time}",
+    "troops": "Vojsko",
+    "noTroops": "Ve vesnici zatím není žádné vojsko.",
+    "recruit": "Verbovat",
+    "recruitQueue": "Výcvik",
+    "recruitEmpty": "Žádné jednotky ve výcviku.",
+    "readyOf": "{done} z {count} hotových",
+    "nextUnit": "další za {time}",
+    "max": "Max",
+    "requiresBuilding": "Vyžaduje {building} úroveň {level}",
+    "buildFirst": "Postav budovu {building}, abys tu mohl verbovat.",
+    "perUnit": "za jednotku",
+    "atHome": "Doma: {count}",
+    "inTraining": "ve výcviku: {count}",
+    "stats": {
+      "attack": "Útok",
+      "defenseInfantry": "Obrana proti pěchotě",
+      "defenseCavalry": "Obrana proti jízdě",
+      "speed": "Minuty na políčko",
+      "carry": "Nosnost"
+    }
   },
   "resources": {
     "timber": "Dřevo",
@@ -114,12 +134,42 @@
     "not_enough_resources": "Nedostatek surovin.",
     "can_only_cancel_last": "Zrušit lze jen poslední stavbu ve frontě.",
     "build_order_not_found": "Tato stavba už neexistuje.",
-    "unknown_building": "Neznámá budova."
+    "unknown_building": "Neznámá budova.",
+    "building_too_low": "Budova má pro tuto jednotku příliš nízkou úroveň.",
+    "invalid_count": "Zadej, kolik jednotek chceš verbovat.",
+    "unknown_unit": "Neznámá jednotka.",
+    "recruit_order_not_found": "Tato objednávka už neexistuje."
   },
   "fields": {
     "required": "Povinné",
     "email": "Zadej platný e-mail",
     "length": "Nesprávná délka",
     "format": "Nepovolené znaky"
+  },
+  "units": {
+    "shieldbearer": {
+      "name": "Štítonoš",
+      "description": "Levný obránce za velkým štítem. Silný proti jízdě."
+    },
+    "pikeman": {
+      "name": "Kopiník",
+      "description": "Dlouhé kopí zastaví jezdce. Nejlepší obrana proti jízdě."
+    },
+    "marauder": {
+      "name": "Nájezdník",
+      "description": "Bojovník se sekerou pro útoky. Slabý v obraně."
+    },
+    "scout": {
+      "name": "Zvěd",
+      "description": "Rychlý jezdec, který špehuje jiné vesnice."
+    },
+    "outrider": {
+      "name": "Jezdec",
+      "description": "Rychlá lehká jízda na plenění. Unese hodně kořisti."
+    },
+    "warden": {
+      "name": "Strážce",
+      "description": "Těžký obrněný jezdec. Silný v obraně, dobrý v útoku."
+    }
   }
 }

@@ -21,6 +21,8 @@ public record VillageView(
         List<Building> buildings,
         List<QueuedBuild> buildQueue,
         int buildQueueSize,
+        List<Unit> units,
+        List<QueuedRecruit> recruitQueue,
         Instant serverTime) {
 
     public record Population(long used, long cap) {
@@ -39,5 +41,23 @@ public record VillageView(
     }
 
     public record QueuedBuild(long id, String building, int targetLevel, Instant startsAt, Instant finishesAt) {
+    }
+
+    /**
+     * One unit type with its stats. {@code home} units can be used now; {@code training} are still in the
+     * recruit queue. {@code recruitMillis} is the time for one unit at the current building level (null when
+     * the building is not built). {@code blockedBy} is {@code building_too_low} when it can't be trained yet.
+     */
+    public record Unit(String key, String building, int requiredLevel, long home, long training, Resources cost,
+                       int population, Long recruitMillis, String unitClass, int attack, int defenseInfantry,
+                       int defenseCavalry, double minutesPerTile, int carry, String blockedBy) {
+    }
+
+    /**
+     * A batch in training. The client shows {@code min(count, floor((now - startsAt) / perUnitMillis))} units
+     * ready (at most {@code count}), counting with the server clock.
+     */
+    public record QueuedRecruit(long id, String building, String unit, int count, int done, long perUnitMillis,
+                                Instant startsAt, Instant finishesAt) {
     }
 }
