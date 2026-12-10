@@ -140,7 +140,15 @@
     "invalid_count": "Zadej, kolik jednotek chceš verbovat.",
     "unknown_unit": "Neznámá jednotka.",
     "recruit_order_not_found": "Tato objednávka už neexistuje.",
-    "invalid_radius": "Tato část mapy je příliš velká."
+    "invalid_radius": "Tato část mapy je příliš velká.",
+    "not_enough_units": "Tolik jednotek doma nemáš.",
+    "no_units": "Vyber alespoň jednu jednotku.",
+    "target_not_found": "Na těchto souřadnicích není žádná vesnice.",
+    "cannot_target_self": "Vojsko nemůžeš poslat do stejné vesnice.",
+    "cannot_attack_own": "Nemůžeš zaútočit na vlastní vesnici.",
+    "target_protected": "Tento hráč má ochranu pro začátečníky.",
+    "station_not_found": "Toto vojsko tam už není.",
+    "report_not_found": "Zpráva nebyla nalezena."
   },
   "fields": {
     "required": "Povinné",
@@ -191,5 +199,54 @@
     "empty": "Prázdná krajina",
     "distance": "Vzdálenost: {n} políček",
     "openVillage": "Otevřít vesnici"
+  },
+  "army": {
+    "movements": "Vojsko na cestě",
+    "noMovements": "Žádné vojsko na cestě.",
+    "sendTroops": "Poslat vojsko",
+    "target": "Cíl",
+    "allUnits": "Celé vojsko",
+    "travelTime": "Doba cesty {time}",
+    "sendAttack": "Zaútočit",
+    "sendSupport": "Poslat podporu",
+    "unknownUnits": "Neznámé vojsko",
+    "loot": "Kořist",
+    "supportHere": "Podpora v této vesnici",
+    "supportAway": "Tvoje podpora jinde",
+    "sendBack": "Poslat zpět",
+    "callBack": "Stáhnout",
+    "returningFrom": "Návrat z {village}",
+    "incomingAttack": "Útok z {village}",
+    "incomingSupport": "Podpora z {village}",
+    "attackOn": "Útok na {village}",
+    "supportFor": "Podpora pro {village}",
+    "kind": {
+      "attack": "Útok",
+      "support": "Podpora",
+      "return": "Návrat"
+    },
+    "player": "Hráč: {name}"
+  },
+  "reports": {
+    "title": "Zprávy",
+    "empty": "Zatím žádné zprávy.",
+    "attacker": "Útočník",
+    "defender": "Obránce",
+    "unit": "Jednotka",
+    "sent": "Posláno",
+    "present": "Přítomno",
+    "lost": "Ztráty",
+    "attackerWon": "Útočník zvítězil.",
+    "defenderWon": "Obránce vesnici ubránil.",
+    "noInformation": "Nikdo z tvého vojska se nevrátil, o obráncích nic nevíš.",
+    "noDefenders": "Vesnici nikdo nebránil.",
+    "rampart": "Val úroveň {level}",
+    "carry": "Nosnost {amount}",
+    "kind": {
+      "attack_won": "{attacker} útočí na {defender} (vítězství)",
+      "attack_lost": "{attacker} útočí na {defender} (prohra)",
+      "defense_won": "{defender} se ubránila proti {attacker}",
+      "defense_lost": "{defender} prohrála proti {attacker}"
+    }
   }
 }

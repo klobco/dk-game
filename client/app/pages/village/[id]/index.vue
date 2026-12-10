@@ -3,6 +3,7 @@ import { RESOURCE_KEYS, canAfford, resourcesAfter, type Resources } from '~/util
 import { formatDuration } from '~/utils/format'
 import { secondsUntil, serverOffsetMs } from '~/utils/time'
 import type { QueuedRecruit } from '~/utils/recruit'
+import type { MovementView, StationView } from '~/utils/army'
 import type { Unit } from '~/components/RecruitPanel.vue'
 
 interface Building {
@@ -37,6 +38,10 @@ interface VillageView {
   buildQueueSize: number
   units: Unit[]
   recruitQueue: QueuedRecruit[]
+  movements: MovementView[]
+  stationedHere: StationView[]
+  stationedAway: StationView[]
+  unreadReports: number
   serverTime: string
 }
 
@@ -46,7 +51,7 @@ const village = ref<VillageView | null>(null)
 const error = ref<unknown>(null)
 const actionError = ref<unknown>(null)
 const busy = ref(false)
-const tab = ref<'buildings' | 'troops'>('buildings')
+const tab = ref<'buildings' | 'troops'>(route.query.tab === 'troops' ? 'troops' : 'buildings')
 // Resources tick from the moment the response arrived, using the local clock; countdowns use the server's clock.
 const loadedAt = ref(0)
 const offset = ref(0)
@@ -97,6 +102,10 @@ function cancelRecruit(order: QueuedRecruit) {
   return act(`/recruit/${order.id}`, { method: 'DELETE' })
 }
 
+function sendHome(station: StationView) {
+  return act(`/stations/${station.id}`, { method: 'DELETE' })
+}
+
 onMounted(() => {
   load()
   timer = setInterval(async () => {
@@ -107,7 +116,9 @@ onMounted(() => {
     const due = (iso: string) => secondsUntil(iso, now.value, offset.value) === 0
     const first = v?.buildQueue[0]
     const batchDone = v?.recruitQueue.some(o => due(o.finishesAt))
-    if (v && !refreshing && ((first && due(first.finishesAt)) || batchDone)) {
+    // Armies arriving are resolved by the server a moment after their time; ask again a second later.
+    const arrived = v?.movements.some(m => due(m.arrivesAt) && Date.now() + offset.value - Date.parse(m.arrivesAt) > 1000)
+    if (v && !refreshing && ((first && due(first.finishesAt)) || batchDone || arrived)) {
       refreshing = true
       await load()
       refreshing = false
@@ -146,9 +157,14 @@ function canUpgrade(b: Building) {
       <div>
         <h1>{{ village.name }} <span class="muted">{{ t('village.coords', { x: village.x, y: village.y }) }}</span></h1>
       </div>
-      <NuxtLink :to="{ path: `/map/${village.worldId}`, query: { x: village.x, y: village.y, fx: village.x, fy: village.y } }" class="button map-link">
-        {{ t('village.map') }}
-      </NuxtLink>
+      <nav class="village-links">
+        <NuxtLink :to="{ path: `/map/${village.worldId}`, query: { x: village.x, y: village.y, fx: village.x, fy: village.y, fv: village.id } }" class="button">
+          {{ t('village.map') }}
+        </NuxtLink>
+        <NuxtLink :to="`/reports/${village.worldId}`" class="button secondary-link">
+          {{ t('reports.title') }}<span v-if="village.unreadReports" class="unread">{{ village.unreadReports }}</span>
+        </NuxtLink>
+      </nav>
     </header>
 
     <div class="resource-bar">
@@ -178,8 +194,20 @@ function canUpgrade(b: Building) {
 
     <FormErrors :error="actionError" />
 
+    <template v-if="tab === 'troops'">
+    <p class="send-row">
+      <NuxtLink :to="`/village/${village.id}/send`" class="button">{{ t('army.sendTroops') }}</NuxtLink>
+    </p>
+    <MovementsPanel
+      :movements="village.movements"
+      :stationed-here="village.stationedHere"
+      :stationed-away="village.stationedAway"
+      :now="now"
+      :offset="offset"
+      :busy="busy"
+      @send-home="sendHome"
+    />
     <RecruitPanel
-      v-if="tab === 'troops'"
       :units="village.units"
       :recruit-queue="village.recruitQueue"
       :building-levels="buildingLevels"
@@ -191,6 +219,7 @@ function canUpgrade(b: Building) {
       @recruit="recruit"
       @cancel="cancelRecruit"
     />
+    </template>
 
     <template v-else>
     <section class="card queue">

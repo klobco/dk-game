@@ -1,5 +1,10 @@
 package dk.game.village;
 
+import dk.game.army.ArmyLoader;
+import dk.game.army.ArmyState;
+import dk.game.army.ArrivalHandler;
+import dk.game.army.Movement;
+import dk.game.army.MovementRepository;
 import dk.game.common.GameException;
 import dk.game.config.BalanceConfigs;
 import dk.game.rules.BuildingDef;
@@ -17,6 +22,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -35,16 +41,23 @@ public class VillageService {
     private final VillageRepository villages;
     private final BuildOrderRepository buildOrders;
     private final RecruitOrderRepository recruitOrders;
+    private final MovementRepository movements;
+    private final ArrivalHandler arrivals;
+    private final ArmyLoader army;
     private final PlayerRepository players;
     private final WorldRepository worlds;
     private final BalanceConfigs balance;
     private final Clock clock;
 
     public VillageService(VillageRepository villages, BuildOrderRepository buildOrders,
-                          RecruitOrderRepository recruitOrders, PlayerRepository players, WorldRepository worlds, BalanceConfigs balance, Clock clock) {
+                          RecruitOrderRepository recruitOrders, MovementRepository movements,
+                          ArrivalHandler arrivals, ArmyLoader army, PlayerRepository players, WorldRepository worlds, BalanceConfigs balance, Clock clock) {
         this.villages = villages;
         this.buildOrders = buildOrders;
         this.recruitOrders = recruitOrders;
+        this.movements = movements;
+        this.arrivals = arrivals;
+        this.army = army;
         this.players = players;
         this.worlds = worlds;
         this.balance = balance;
@@ -53,7 +66,7 @@ public class VillageService {
 
     /** A village locked for this transaction and settled to {@code now}, with its world and balance config. */
     public record Settled(Village village, World world, GameConfig config, List<BuildOrder> queue,
-                          List<RecruitOrder> recruitQueue, Instant now) {
+                          List<RecruitOrder> recruitQueue, ArmyState army, Instant now) {
     }
 
     /** Locks and settles a village the account owns. Other accounts get "not found", never "forbidden". */
@@ -76,26 +89,44 @@ public class VillageService {
         GameConfig config = balance.get(world.getConfigVersion());
 
         List<BuildOrder> queue = new ArrayList<>(buildOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId));
-        while (!queue.isEmpty() && !queue.getFirst().getFinishesAt().isAfter(now)) {
+        List<RecruitOrder> recruitQueue = new ArrayList<>(recruitOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId));
+
+        // Everything happens in time order: an army arriving at 12:00 meets the units and resources the
+        // village had at 12:00, including buildings and units that finished just before.
+        for (Movement arrival : movements.findByToVillageIdAndArrivesAtLessThanEqualOrderByArrivesAtAscIdAsc(villageId, now)) {
+            advance(village, world, config, queue, recruitQueue, arrival.getArrivesAt());
+            arrivals.arrive(village, world, config, arrival);
+        }
+        advance(village, world, config, queue, recruitQueue, now);
+        return new Settled(village, world, config, queue, recruitQueue, army.load(village), now);
+    }
+
+    /** Re-reads troops on the way and in other villages after they changed in this transaction. */
+    public Settled reloadArmy(Settled s) {
+        return new Settled(s.village(), s.world(), s.config(), s.queue(), s.recruitQueue(), army.load(s.village()), s.now());
+    }
+
+    /** Applies finished builds and units and counts production up to {@code until}. */
+    private void advance(Village village, World world, GameConfig config, List<BuildOrder> queue,
+                         List<RecruitOrder> recruitQueue, Instant until) {
+        while (!queue.isEmpty() && !queue.getFirst().getFinishesAt().isAfter(until)) {
             BuildOrder done = queue.removeFirst();
             produceUntil(village, world, config, done.getFinishesAt());
             village.setLevel(done.getBuilding(), done.getTargetLevel());
             buildOrders.delete(done);
         }
-        produceUntil(village, world, config, now);
+        produceUntil(village, world, config, until);
 
         // Units finish one by one; each finished unit moves home at once. Training times were fixed when
-        // ordering, so the order of builds and units does not matter here.
-        List<RecruitOrder> recruitQueue = new ArrayList<>();
-        for (RecruitOrder order : recruitOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId)) {
-            village.addUnits(order.getUnit(), order.collect(now));
+        // ordering, so builds finishing in between do not change them.
+        for (var it = recruitQueue.iterator(); it.hasNext(); ) {
+            RecruitOrder order = it.next();
+            village.addUnits(order.getUnit(), order.collect(until));
             if (order.isComplete()) {
                 recruitOrders.delete(order);
-            } else {
-                recruitQueue.add(order);
+                it.remove();
             }
         }
-        return new Settled(village, world, config, queue, recruitQueue, now);
     }
 
     private static void produceUntil(Village village, World world, GameConfig config, Instant until) {
@@ -126,9 +157,10 @@ public class VillageService {
         return levels;
     }
 
-    /** Population used by units at home and units still in training. */
-    static long unitPopulation(Village village, List<RecruitOrder> recruitQueue, GameConfig config) {
+    /** Population used by units at home, away (on the way or supporting) and still in training. */
+    static long unitPopulation(Village village, List<RecruitOrder> recruitQueue, ArmyState army, GameConfig config) {
         Map<UnitType, Long> counts = village.getUnits();
+        army.away().forEach((type, count) -> counts.merge(type, count, Long::sum));
         for (RecruitOrder order : recruitQueue) {
             counts.merge(order.getUnit(), (long) order.remaining(), Long::sum);
         }
@@ -138,7 +170,7 @@ public class VillageService {
     /** Population used by buildings (after the build queue) and units (including those in training). */
     static long populationUsed(Settled s) {
         return s.config().populationUsed(queuedLevels(s.village(), s.queue()))
-                + unitPopulation(s.village(), s.recruitQueue(), s.config());
+                + unitPopulation(s.village(), s.recruitQueue(), s.army(), s.config());
     }
 
     /** Why the next upgrade of {@code type} can't be ordered, ignoring resources; null when it can. */
@@ -167,7 +199,7 @@ public class VillageService {
         return null;
     }
 
-    static VillageView toView(Settled s) {
+    public static VillageView toView(Settled s) {
         Village village = s.village();
         GameConfig config = s.config();
         World world = s.world();
@@ -229,6 +261,31 @@ public class VillageService {
                         o.getCount(), o.getDone(), o.getPerUnitMillis(), o.getStartsAt(), o.getFinishesAt()))
                 .toList();
 
+        ArmyState army = s.army();
+        List<VillageView.MovementView> movementViews = new ArrayList<>();
+        for (Movement m : army.own()) {
+            boolean back = m.getKind() == Movement.Kind.RETURN;
+            movementViews.add(new VillageView.MovementView(m.getId(), m.getKind().name().toLowerCase(Locale.ROOT),
+                    back ? "returning" : "outgoing", army.refs().get(m.getFromVillageId()),
+                    army.refs().get(m.getToVillageId()), m.getDepartsAt(), m.getArrivesAt(),
+                    ArrivalHandler.byKey(m.getUnits()), back ? m.getLoot().floor() : null));
+        }
+        for (Movement m : army.incoming()) {
+            movementViews.add(new VillageView.MovementView(m.getId(), m.getKind().name().toLowerCase(Locale.ROOT),
+                    "incoming", army.refs().get(m.getFromVillageId()), army.refs().get(m.getToVillageId()),
+                    m.getDepartsAt(), m.getArrivesAt(),
+                    m.getKind() == Movement.Kind.SUPPORT ? ArrivalHandler.byKey(m.getUnits()) : null, null));
+        }
+        movementViews.sort(Comparator.comparing(VillageView.MovementView::arrivesAt));
+        List<VillageView.StationView> here = army.hosted().stream()
+                .map(st -> new VillageView.StationView(st.getId(), army.refs().get(st.getHomeVillageId()),
+                        ArrivalHandler.byKey(st.getUnits())))
+                .toList();
+        List<VillageView.StationView> away = army.awayStations().stream()
+                .map(st -> new VillageView.StationView(st.getId(), army.refs().get(st.getHostVillageId()),
+                        ArrivalHandler.byKey(st.getUnits())))
+                .toList();
+
         return new VillageView(
                 village.getId(),
                 village.getWorldId(),
@@ -244,6 +301,10 @@ public class VillageService {
                 config.buildQueueSize(),
                 units,
                 recruitQueue,
+                movementViews,
+                here,
+                away,
+                army.unreadReports(),
                 s.now());
     }
 }

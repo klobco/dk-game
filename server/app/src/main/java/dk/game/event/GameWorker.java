@@ -69,7 +69,7 @@ public class GameWorker {
 
     private void apply(GameEvent event, Instant now) {
         switch (event.getType()) {
-            case BUILD_FINISHED -> villageService.lockAndSettle(event.getVillageId(), now);
+            case BUILD_FINISHED, MOVEMENT_ARRIVED -> villageService.lockAndSettle(event.getVillageId(), now);
         }
     }
 

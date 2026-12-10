@@ -21,6 +21,9 @@ const from = computed(() => {
   return Number.isFinite(fx) && Number.isFinite(fy) && route.query.fx !== undefined ? { x: fx, y: fy } : null
 })
 
+// The village the player came from, so attacks and support can be sent from it.
+const fromVillage = computed(() => (route.query.fv !== undefined ? Number(route.query.fv) : null))
+
 const view = ref<MapView | null>(null)
 const error = ref<unknown>(null)
 const selected = ref<MapTile | null>(null)
@@ -147,7 +150,13 @@ onMounted(() => {
           <h2>{{ t('map.empty') }} <span class="muted">{{ t('village.coords', { x: selected.x, y: selected.y }) }}</span></h2>
         </template>
         <p v-if="from" class="muted">{{ t('map.distance', { n: distance(from.x, from.y, selected.x, selected.y).toFixed(1) }) }}</p>
-        <NuxtLink v-if="selected.village?.own" :to="`/village/${selected.village.id}`" class="button">{{ t('map.openVillage') }}</NuxtLink>
+        <div class="tile-actions">
+          <NuxtLink v-if="selected.village?.own" :to="`/village/${selected.village.id}`" class="button">{{ t('map.openVillage') }}</NuxtLink>
+          <template v-if="selected.village && fromVillage && selected.village.id !== fromVillage">
+            <NuxtLink v-if="!selected.village.own" :to="{ path: `/village/${fromVillage}/send`, query: { x: selected.x, y: selected.y, kind: 'attack' } }" class="button">{{ t('army.kind.attack') }}</NuxtLink>
+            <NuxtLink :to="{ path: `/village/${fromVillage}/send`, query: { x: selected.x, y: selected.y, kind: 'support' } }" class="button secondary-link">{{ t('army.kind.support') }}</NuxtLink>
+          </template>
+        </div>
       </section>
     </div>
   </section>
@@ -188,4 +197,5 @@ onMounted(() => {
 .swatch.other { background: #c9785a; }
 .swatch.abandoned { background: #b5ad9c; }
 .tile-info h2 { margin-top: 0; }
+.tile-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 </style>

@@ -1,8 +1,10 @@
 package dk.game.village;
 
+import dk.game.army.VillageRef;
 import dk.game.rules.Resources;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /**
  * What the village screen needs. The client keeps counting resources up from {@code resources} using
@@ -23,6 +25,10 @@ public record VillageView(
         int buildQueueSize,
         List<Unit> units,
         List<QueuedRecruit> recruitQueue,
+        List<MovementView> movements,
+        List<StationView> stationedHere,
+        List<StationView> stationedAway,
+        long unreadReports,
         Instant serverTime) {
 
     public record Population(long used, long cap) {
@@ -59,5 +65,18 @@ public record VillageView(
      */
     public record QueuedRecruit(long id, String building, String unit, int count, int done, long perUnitMillis,
                                 Instant startsAt, Instant finishesAt) {
+    }
+
+    /**
+     * Troops on the way. {@code direction} is {@code outgoing} (this village's attack or support),
+     * {@code returning} (coming home) or {@code incoming} (another village's army coming here). The units of
+     * an incoming army are hidden ({@code null}); {@code loot} is set only for returning troops.
+     */
+    public record MovementView(long id, String kind, String direction, VillageRef from, VillageRef to,
+                               Instant departsAt, Instant arrivesAt, Map<String, Long> units, Resources loot) {
+    }
+
+    /** Support troops: in {@code stationedHere} {@code village} is where they come from, otherwise where they stand. */
+    public record StationView(long id, VillageRef village, Map<String, Long> units) {
     }
 }

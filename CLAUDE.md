@@ -18,6 +18,8 @@ Original medieval browser strategy game (villages, buildings, armies, attacks, t
 - Resources are lazy: stored amount + `resources_at`, computed with `ResourceCalculator` on read. Never tick them in a job.
 - Every change to a village goes through `VillageService.lockAndSettle` (row lock, then apply everything finished since the last update in time order, then produce up to now). The event worker (`GameWorker`) only wakes villages at `events.due_at`; it never contains game logic of its own.
 - Recruiting (phase 1) must finish units one at a time: finished = floor((now - starts_at) / per_unit_seconds), usable at once. Martin asked for this explicitly.
+- Armies: `movements` (attack, support, return) and `stations` (support standing in another village). Arrivals are resolved inside `lockAndSettle` of the target village, in time order with builds and recruits (`ArrivalHandler`). Troops away still count toward their home village's population. Reading a village never locks another village (avoids deadlocks); the worker resolves arrivals at `events.due_at`.
+- Battle formulas live in `rules/BattleRules` and `LootRules`, with values under `battle` in the balance JSON.
 - Schema changes are new Flyway migrations; never edit an applied one.
 
 ## Commands
