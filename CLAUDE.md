@@ -22,7 +22,7 @@ Original medieval browser strategy game (villages, buildings, armies, attacks, t
 - Armies: `movements` (attack, support, return) and `stations` (support standing in another village). Arrivals are resolved inside `lockAndSettle` of the target village, in time order with builds and recruits (`ArrivalHandler`). Troops away still count toward their home village's population. Reading a village never locks another village (avoids deadlocks); the worker resolves arrivals at `events.due_at`.
 - Battle formulas live in `rules/BattleRules` and `LootRules`, with values under `battle` in the balance JSON.
 - Buildings are built and upgraded only from the Keep screen; other building screens show the effect now and at the next level only. The build queue runs one order at a time: only the first counts down.
-- Map: `/map` loads villages in 20 x 20 blocks as the player drags; `/minimap` sends compact `[x, y, kind]` dots. Scenery (forest, lake) is decorative, derived from coordinates on the client.
+- Map: `/map` loads villages in 20 x 20 blocks as the player drags; `/minimap` sends compact `[x, y, kind]` dots. Scenery (forest, lake) is decorative, derived from coordinates on the client. The map camera never goes into the URL while panning (the shell keys screens by full path, so a URL change rebuilds the screen). Clicking a village opens a ring of actions on the map; add new village actions to `actions` in `map.vue`. Player profiles: `GET /api/worlds/{id}/players/{playerId}`, screen `player/[playerId]`.
 - Schema changes are new Flyway migrations; never edit an applied one.
 
 ## Commands

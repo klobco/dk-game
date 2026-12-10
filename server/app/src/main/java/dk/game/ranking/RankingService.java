@@ -29,6 +29,27 @@ public class RankingService {
     public record Ranking(int page, int pageSize, long totalPlayers, Entry me, List<Entry> players) {
     }
 
+    /** One player's rank, points and village count in their world. */
+    @Transactional(readOnly = true)
+    public Entry entryOf(long worldId, Player player) {
+        long points = ((Number) em.createQuery(
+                        "select coalesce(sum(v.points), 0) from Village v where v.playerId = :player")
+                .setParameter("player", player.getId()).getSingleResult()).longValue();
+        long villages = em.createQuery("select count(v) from Village v where v.playerId = :player", Long.class)
+                .setParameter("player", player.getId()).getSingleResult();
+        // Players ahead: more points, or the same points and joined earlier (lower id), as in the list order.
+        Number ahead = (Number) em.createNativeQuery("""
+                        select count(*) from (
+                            select p.id, coalesce(sum(v.points), 0) as pts
+                            from players p left join villages v on v.player_id = p.id
+                            where p.world_id = ?1
+                            group by p.id
+                        ) t where t.pts > ?2 or (t.pts = ?2 and t.id < ?3)""")
+                .setParameter(1, worldId).setParameter(2, points).setParameter(3, player.getId())
+                .getSingleResult();
+        return new Entry(ahead.longValue() + 1, player.getId(), player.getName(), points, villages);
+    }
+
     @Transactional(readOnly = true)
     public Ranking players(long accountId, long worldId, int page) {
         if (page < 0) {
@@ -53,22 +74,7 @@ public class RankingService {
 
         long total = em.createQuery("select count(p) from Player p where p.worldId = :world", Long.class)
                 .setParameter("world", worldId).getSingleResult();
-        long myPoints = ((Number) em.createQuery(
-                        "select coalesce(sum(v.points), 0) from Village v where v.playerId = :player")
-                .setParameter("player", me.getId()).getSingleResult()).longValue();
-        long myVillages = em.createQuery("select count(v) from Village v where v.playerId = :player", Long.class)
-                .setParameter("player", me.getId()).getSingleResult();
-        // Players ahead: more points, or the same points and joined earlier (lower id), as in the list order.
-        Number ahead = (Number) em.createNativeQuery("""
-                        select count(*) from (
-                            select p.id, coalesce(sum(v.points), 0) as pts
-                            from players p left join villages v on v.player_id = p.id
-                            where p.world_id = ?1
-                            group by p.id
-                        ) t where t.pts > ?2 or (t.pts = ?2 and t.id < ?3)""")
-                .setParameter(1, worldId).setParameter(2, myPoints).setParameter(3, me.getId())
-                .getSingleResult();
-        Entry mine = new Entry(ahead.longValue() + 1, me.getId(), me.getName(), myPoints, myVillages);
+        Entry mine = entryOf(worldId, me);
         return new Ranking(page, PAGE_SIZE, total, mine, entries);
     }
 }

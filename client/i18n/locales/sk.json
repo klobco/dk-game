@@ -164,7 +164,8 @@
     "cannot_attack_own": "Nemôžeš zaútočiť na vlastnú dedinu.",
     "target_protected": "Tento hráč má ochranu pre začiatočníkov.",
     "station_not_found": "Toto vojsko tam už nie je.",
-    "report_not_found": "Správa sa nenašla."
+    "report_not_found": "Správa sa nenašla.",
+    "player_not_found": "Hráč neexistuje."
   },
   "fields": {
     "required": "Povinné",
@@ -222,7 +223,14 @@
     },
     "dragHint": "Podrž tlačidlo myši (alebo prst) a ťahaj, mapa sa posunie. Kliknutím na políčko zobrazíš detail.",
     "centreMap": "Centrovať mapu",
-    "backHome": "Späť na moju dedinu"
+    "backHome": "Späť na moju dedinu",
+    "ownerLabel": "Vlastník:",
+    "action": {
+      "info": "Informácie o dedine",
+      "player": "Profil hráča",
+      "attack": "Poslať útok",
+      "support": "Poslať podporu"
+    }
   },
   "army": {
     "movements": "Vojsko na ceste",
@@ -294,5 +302,16 @@
     "build_time_percent": "Čas stavby",
     "training_time_percent": "Čas výcviku",
     "defense_bonus_percent": "Bonus k obrane"
+  },
+  "profile": {
+    "you": "(ty)",
+    "points": "Body",
+    "rank": "Poradie",
+    "villages": "Dediny",
+    "tribe": "Kmeň",
+    "noTribe": "zatiaľ žiadny",
+    "villageList": "Dediny ({n})",
+    "village": "Dedina",
+    "coords": "Súradnice"
   }
 }

@@ -11,9 +11,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class RankingController {
 
     private final RankingService rankingService;
+    private final PlayerProfileService profileService;
 
-    public RankingController(RankingService rankingService) {
+    public RankingController(RankingService rankingService, PlayerProfileService profileService) {
         this.rankingService = rankingService;
+        this.profileService = profileService;
+    }
+
+    @GetMapping("/api/worlds/{worldId}/players/{playerId}")
+    public PlayerProfileService.Profile profile(@AuthenticationPrincipal AccountPrincipal principal,
+                                                @PathVariable long worldId, @PathVariable long playerId) {
+        return profileService.profile(principal.accountId(), worldId, playerId);
     }
 
     @GetMapping("/api/worlds/{worldId}/ranking")
