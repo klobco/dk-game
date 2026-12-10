@@ -77,7 +77,7 @@ public class ArmyService {
 
         GameConfig config = s.config();
         double distance = MapRules.distance(origin.getX(), origin.getY(), target.getX(), target.getY());
-        Instant arrives = now.plusSeconds(config.travelSeconds(units.keySet(), distance, s.world().getSpeed()));
+        Instant arrives = now.plusSeconds(config.travelSeconds(units.keySet(), distance, s.world().unitPace()));
         units.forEach((type, count) -> origin.addUnits(type, -count));
         movements.save(new Movement(origin.getWorldId(), kind, origin.getId(), origin.getId(), target.getId(),
                 units, Resources.ZERO, now, arrives));
@@ -104,7 +104,7 @@ public class ArmyService {
         Village home = villages.findById(station.getHomeVillageId()).orElseThrow();
         Map<UnitType, Long> units = station.getUnits();
         double distance = MapRules.distance(host.getX(), host.getY(), home.getX(), home.getY());
-        Instant arrives = s.now().plusSeconds(s.config().travelSeconds(units.keySet(), distance, s.world().getSpeed()));
+        Instant arrives = s.now().plusSeconds(s.config().travelSeconds(units.keySet(), distance, s.world().unitPace()));
         movements.save(new Movement(home.getWorldId(), Movement.Kind.RETURN, home.getId(), host.getId(), home.getId(),
                 units, Resources.ZERO, s.now(), arrives));
         events.save(new GameEvent(home.getWorldId(), GameEvent.Type.MOVEMENT_ARRIVED, home.getId(), arrives, s.now()));

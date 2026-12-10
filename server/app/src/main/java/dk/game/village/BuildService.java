@@ -45,7 +45,7 @@ public class BuildService {
         }
 
         Instant startsAt = queue.isEmpty() ? s.now() : queue.getLast().getFinishesAt();
-        long seconds = config.buildSeconds(type, target, queued.getOrDefault(BuildingType.KEEP, 0), s.world().getSpeed());
+        long seconds = config.buildSeconds(type, target, queued.getOrDefault(BuildingType.KEEP, 0), s.world().buildPace());
         Instant finishesAt = startsAt.plusSeconds(seconds);
 
         village.setResources(village.getResources().minus(cost), s.now());

@@ -23,6 +23,24 @@ public class World {
     @Column(nullable = false)
     private double speed;
 
+    @Column(name = "unit_speed", nullable = false)
+    private double unitSpeed = 1;
+
+    @Column(name = "recruit_speed", nullable = false)
+    private double recruitSpeed = 1;
+
+    @Column(name = "build_speed", nullable = false)
+    private double buildSpeed = 1;
+
+    @Column(name = "production_speed", nullable = false)
+    private double productionSpeed = 1;
+
+    @Column(name = "trader_speed", nullable = false)
+    private double traderSpeed = 1;
+
+    @Column(name = "beginner_protection_hours", nullable = false)
+    private int beginnerProtectionHours = 72;
+
     @Column(name = "map_size", nullable = false)
     private int mapSize;
 
@@ -51,6 +69,62 @@ public class World {
 
     public double getSpeed() {
         return speed;
+    }
+
+    // Effective pace of the world: the overall speed times each setting's own multiplier. Game code uses
+    // these, never the raw columns, so one admin setting changes exactly one thing.
+
+    /** Multiplier for resource production. */
+    public double productionPace() {
+        return speed * productionSpeed;
+    }
+
+    /** Multiplier for building (higher = faster). */
+    public double buildPace() {
+        return speed * buildSpeed;
+    }
+
+    /** Multiplier for recruiting (higher = faster). */
+    public double recruitPace() {
+        return speed * recruitSpeed;
+    }
+
+    /** Multiplier for army movement on the map (higher = faster). */
+    public double unitPace() {
+        return speed * unitSpeed;
+    }
+
+    /** Multiplier for merchants of the market (higher = faster). */
+    public double traderPace() {
+        return speed * traderSpeed;
+    }
+
+    public java.time.Duration beginnerProtection() {
+        return java.time.Duration.ofHours(beginnerProtectionHours);
+    }
+
+    public double getUnitSpeed() {
+        return unitSpeed;
+    }
+
+    public double getRecruitSpeed() {
+        return recruitSpeed;
+    }
+
+    public double getBuildSpeed() {
+        return buildSpeed;
+    }
+
+    public double getProductionSpeed() {
+        return productionSpeed;
+    }
+
+    public double getTraderSpeed() {
+        return traderSpeed;
+    }
+
+    public int getBeginnerProtectionHours() {
+        return beginnerProtectionHours;
     }
 
     public int getMapSize() {

@@ -2,7 +2,6 @@ package dk.game.world;
 
 import dk.game.common.GameException;
 import dk.game.config.BalanceConfigs;
-import dk.game.config.GameProperties;
 import dk.game.rules.AbandonedSettings;
 import dk.game.rules.GameConfig;
 import dk.game.village.Village;
@@ -21,17 +20,15 @@ public class WorldService {
     private final VillageRepository villages;
     private final SpawnLocator spawnLocator;
     private final BalanceConfigs balance;
-    private final GameProperties properties;
     private final Clock clock;
 
     public WorldService(WorldRepository worlds, PlayerRepository players, VillageRepository villages,
-                        SpawnLocator spawnLocator, BalanceConfigs balance, GameProperties properties, Clock clock) {
+                        SpawnLocator spawnLocator, BalanceConfigs balance, Clock clock) {
         this.worlds = worlds;
         this.players = players;
         this.villages = villages;
         this.spawnLocator = spawnLocator;
         this.balance = balance;
-        this.properties = properties;
         this.clock = clock;
     }
 
@@ -78,7 +75,7 @@ public class WorldService {
             throw GameException.conflict("player_name_taken");
         }
         Instant now = clock.instant();
-        Player player = players.save(new Player(accountId, worldId, name, now, now.plus(properties.beginnerProtection())));
+        Player player = players.save(new Player(accountId, worldId, name, now, now.plus(world.beginnerProtection())));
 
         GameConfig config = balance.get(world.getConfigVersion());
         SpawnLocator.Tile tile = spawnLocator.find(world);

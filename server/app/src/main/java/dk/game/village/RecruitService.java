@@ -59,7 +59,7 @@ public class RecruitService {
                 .max(Instant::compareTo)
                 .filter(last -> last.isAfter(s.now()))
                 .orElse(s.now());
-        long perUnit = config.recruitMillisPerUnit(type, buildingLevel, s.world().getSpeed());
+        long perUnit = config.recruitMillisPerUnit(type, buildingLevel, s.world().recruitPace());
 
         village.setResources(village.getResources().minus(total), s.now());
         queue.add(recruitOrders.save(
