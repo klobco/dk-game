@@ -278,6 +278,7 @@ const actions = computed<Action[]>(() => {
       list.push({ key: 'attack', icon: 'action.attack', label: t('map.action.attack'), to: { path: `/village/${fromVillage.value}/send`, query: { x: v.x, y: v.y, kind: 'attack' } } })
     }
     list.push({ key: 'support', icon: 'action.support', label: t('map.action.support'), to: { path: `/village/${fromVillage.value}/send`, query: { x: v.x, y: v.y, kind: 'support' } } })
+    list.push({ key: 'trade', icon: 'action.trade', label: t('map.action.trade'), to: { path: `/village/${fromVillage.value}/building/market`, query: { x: v.x, y: v.y } } })
   }
   return list
 })
@@ -578,6 +579,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 .ring-btn:hover, .ring-btn:focus-visible { z-index: 2; }
 .ring-btn:hover, .ring-btn:focus-visible, .ring-btn.active { border-color: #fff3c4; background: linear-gradient(#6d5032, #4a3520); }
 .ring-btn.attack { background: linear-gradient(#7a2b1c, #4f1a10); }
+.ring-btn.trade { background: linear-gradient(#8a6a2c, #5b4418); }
 .ring-tip {
   position: absolute;
   left: calc(100% + 6px);

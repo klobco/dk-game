@@ -298,17 +298,20 @@ public class VillageService {
         ArmyState army = s.army();
         List<VillageView.MovementView> movementViews = new ArrayList<>();
         for (Movement m : army.own()) {
-            boolean back = m.getKind() == Movement.Kind.RETURN;
+            boolean back = m.getKind() == Movement.Kind.RETURN || m.getKind() == Movement.Kind.TRADE_RETURN;
+            boolean goods = m.getKind() == Movement.Kind.RETURN || m.getKind() == Movement.Kind.TRADE;
             movementViews.add(new VillageView.MovementView(m.getId(), m.getKind().name().toLowerCase(Locale.ROOT),
                     back ? "returning" : "outgoing", army.refs().get(m.getFromVillageId()),
                     army.refs().get(m.getToVillageId()), m.getDepartsAt(), m.getArrivesAt(),
-                    ArrivalHandler.byKey(m.getUnits()), back ? m.getLoot().floor() : null));
+                    m.getKind().isTrade() ? null : ArrivalHandler.byKey(m.getUnits()),
+                    goods ? m.getLoot().floor() : null));
         }
         for (Movement m : army.incoming()) {
             movementViews.add(new VillageView.MovementView(m.getId(), m.getKind().name().toLowerCase(Locale.ROOT),
                     "incoming", army.refs().get(m.getFromVillageId()), army.refs().get(m.getToVillageId()),
                     m.getDepartsAt(), m.getArrivesAt(),
-                    m.getKind() == Movement.Kind.SUPPORT ? ArrivalHandler.byKey(m.getUnits()) : null, null));
+                    m.getKind() == Movement.Kind.SUPPORT ? ArrivalHandler.byKey(m.getUnits()) : null,
+                    m.getKind() == Movement.Kind.TRADE ? m.getLoot().floor() : null));
         }
         movementViews.sort(Comparator.comparing(VillageView.MovementView::arrivesAt));
         List<VillageView.StationView> here = army.hosted().stream()

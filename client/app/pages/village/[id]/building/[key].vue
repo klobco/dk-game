@@ -32,6 +32,7 @@ function effectValue(value: number) {
     case 'build_time_percent':
     case 'training_time_percent': return `${Math.round(value)} %`
     case 'defense_bonus_percent': return `+${Math.round(value)} %`
+    case 'merchants': return Math.round(value).toLocaleString()
   }
 }
 
@@ -65,9 +66,11 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
     <p v-else-if="trains" class="muted">{{ t('village.buildFirst', { building: t(`buildings.${key}.name`) }) }}</p>
 
     <template v-else-if="detail">
-      <p class="effect-now">
+      <p v-if="key !== 'market' || building.level === 0" class="effect-now">
         <strong>{{ t(`effects.${detail.effect}`) }}:</strong> {{ effectValue(detail.currentValue) }}
       </p>
+
+      <MarketPanel v-if="key === 'market' && building.level > 0" />
 
       <table v-if="key === 'storehouse' && current" class="table">
         <thead><tr><th>{{ t('village.resource') }}</th><th>{{ t('village.amount') }}</th><th>{{ t('village.fullIn') }}</th></tr></thead>

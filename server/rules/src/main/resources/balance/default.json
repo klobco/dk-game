@@ -13,6 +13,7 @@
     "resources": { "timber": 300, "stone": 300, "ore": 300 },
     "buildings": { "keep": 2, "sawmill": 3, "quarry": 3, "mine": 2, "storehouse": 2, "granary": 1 }
   },
+  "market": { "carryPerMerchant": 1000, "minutesPerTile": 6, "merchantsBase": 1, "merchantGrowth": 1.06, "maxRatio": 3 },
   "siege": { "ramsPerRampartLevelInBattle": 4, "ramsPerRampartLevelDamage": 8, "trebuchetsPerLevel": 6 },
   "smithy": {
     "maxTechLevel": 3, "bonusPerLevel": 0.1, "costFactor": 1.8, "timeFactor": 1.5,
@@ -165,6 +166,14 @@
       "buildTime": { "base": 6000, "factor": 1.2 },
       "population": { "base": 8, "factor": 1.17 },
       "requires": { "keep": 8, "smithy": 5 }
+    },
+    "market": {
+      "maxLevel": 25,
+      "baseCost": { "timber": 100, "stone": 100, "ore": 100 },
+      "costFactor": 1.26,
+      "buildTime": { "base": 2700, "factor": 1.2 },
+      "population": { "base": 20, "factor": 1.17 },
+      "requires": { "keep": 3, "storehouse": 2 }
     }
   }
 }
