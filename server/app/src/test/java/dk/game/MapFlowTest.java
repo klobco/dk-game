@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -66,6 +67,28 @@ class MapFlowTest {
                         .session(me.session()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("invalid_radius"));
+    }
+
+    @Test
+    void playerProfileShowsRankPointsAndVillages() throws Exception {
+        Joined me = join("Viewer");
+        Joined other = join("Profiled");
+        String body = mvc.perform(get("/api/worlds/1/map").param("x", "" + other.x()).param("y", "" + other.y())
+                        .param("radius", "1").session(me.session()))
+                .andReturn().getResponse().getContentAsString();
+        long playerId = com.jayway.jsonpath.JsonPath.<List<Number>>read(body,
+                "$.villages[?(@.id == " + other.villageId() + ")].playerId").getFirst().longValue();
+        mvc.perform(get("/api/worlds/1/players/" + playerId).session(me.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(other.name()))
+                .andExpect(jsonPath("$.own").value(false))
+                .andExpect(jsonPath("$.rank").value(org.hamcrest.Matchers.greaterThan(0)))
+                .andExpect(jsonPath("$.villageCount").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(other.villageId()))
+                .andExpect(jsonPath("$.villages[0].x").value(other.x()));
+        mvc.perform(get("/api/worlds/1/players/999999999").session(me.session()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("player_not_found"));
     }
 
     @Test

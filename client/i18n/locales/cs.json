@@ -164,7 +164,8 @@
     "cannot_attack_own": "Nemůžeš zaútočit na vlastní vesnici.",
     "target_protected": "Tento hráč má ochranu pro začátečníky.",
     "station_not_found": "Toto vojsko tam už není.",
-    "report_not_found": "Zpráva nebyla nalezena."
+    "report_not_found": "Zpráva nebyla nalezena.",
+    "player_not_found": "Hráč neexistuje."
   },
   "fields": {
     "required": "Povinné",
@@ -222,7 +223,14 @@
     },
     "dragHint": "Podrž tlačítko myši (nebo prst) a táhni, mapa se posune. Kliknutím na políčko zobrazíš detail.",
     "centreMap": "Vycentrovat mapu",
-    "backHome": "Zpět na mou vesnici"
+    "backHome": "Zpět na mou vesnici",
+    "ownerLabel": "Vlastník:",
+    "action": {
+      "info": "Informace o vesnici",
+      "player": "Profil hráče",
+      "attack": "Poslat útok",
+      "support": "Poslat podporu"
+    }
   },
   "army": {
     "movements": "Vojsko na cestě",
@@ -294,5 +302,16 @@
     "build_time_percent": "Doba stavby",
     "training_time_percent": "Doba výcviku",
     "defense_bonus_percent": "Bonus k obraně"
+  },
+  "profile": {
+    "you": "(ty)",
+    "points": "Body",
+    "rank": "Pořadí",
+    "villages": "Vesnice",
+    "tribe": "Kmen",
+    "noTribe": "zatím žádný",
+    "villageList": "Vesnice ({n})",
+    "village": "Vesnice",
+    "coords": "Souřadnice"
   }
 }

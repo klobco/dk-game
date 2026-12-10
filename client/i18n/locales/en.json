@@ -164,7 +164,8 @@
     "cannot_attack_own": "You cannot attack your own village.",
     "target_protected": "This player is under beginner protection.",
     "station_not_found": "These troops are no longer there.",
-    "report_not_found": "Report not found."
+    "report_not_found": "Report not found.",
+    "player_not_found": "Player not found."
   },
   "fields": {
     "required": "Required",
@@ -222,7 +223,14 @@
     },
     "dragHint": "Hold the mouse button (or your finger) and drag to move the map. Click a tile for details.",
     "centreMap": "Centre map",
-    "backHome": "Back to my village"
+    "backHome": "Back to my village",
+    "ownerLabel": "Owner:",
+    "action": {
+      "info": "Village info",
+      "player": "Player profile",
+      "attack": "Send attack",
+      "support": "Send support"
+    }
   },
   "army": {
     "movements": "Troops on the way",
@@ -294,5 +302,16 @@
     "build_time_percent": "Build time",
     "training_time_percent": "Training time",
     "defense_bonus_percent": "Defense bonus"
+  },
+  "profile": {
+    "you": "(you)",
+    "points": "Points",
+    "rank": "Rank",
+    "villages": "Villages",
+    "tribe": "Tribe",
+    "noTribe": "none yet",
+    "villageList": "Villages ({n})",
+    "village": "Village",
+    "coords": "Coordinates"
   }
 }

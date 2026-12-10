@@ -22,6 +22,11 @@
     "unit.outrider": "icons/outrider.svg",
     "unit.warden": "icons/warden.svg",
     "map.forest": "icons/forest.svg",
-    "map.lake": "icons/lake.svg"
+    "map.lake": "icons/lake.svg",
+    "action.info": "icons/action-info.svg",
+    "action.player": "icons/action-player.svg",
+    "action.attack": "icons/action-attack.svg",
+    "action.support": "icons/action-support.svg",
+    "action.open": "icons/action-open.svg"
   }
 }

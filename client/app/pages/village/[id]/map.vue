@@ -13,10 +13,7 @@ interface MapView {
   villages: MapVillage[]
 }
 
-interface Selected { x: number; y: number }
-
 const route = useRoute()
-const router = useRouter()
 const { t } = useI18n()
 const displayName = useVillageName()
 const { village: home } = useVillageState()
@@ -27,16 +24,18 @@ const fromVillage = computed(() => home.value?.id ?? null)
 
 const mapSize = ref(500)
 const error = ref<unknown>(null)
-const selected = ref<Selected | null>(null)
 const jumpX = ref<number | null>(null)
 const jumpY = ref<number | null>(null)
 
-// Camera: the tile at the centre of the map, as a fraction while dragging.
+// Camera: the tile at the centre of the map, fractional while dragging. Kept per village while the game is
+// open, so coming back to the map shows the same place. It never goes into the URL: changing the URL
+// would rebuild the whole screen.
+const saved = useState<{ x: number; y: number } | null>(`map-cam-${route.params.id}`, () => null)
 const cam = reactive({ x: 250, y: 250 })
 const viewport = ref<HTMLElement | null>(null)
 const vw = ref(600)
 const vh = ref(450)
-const tile = ref(48)
+const tile = ref(52)
 
 // ---- Villages, loaded in blocks of BLOCK x BLOCK tiles as they come into view ----
 const villages = shallowRef(new Map<string, MapVillage>())
@@ -79,13 +78,15 @@ const range = computed(() => {
   return { x1, y1, x2, y2 }
 })
 
+// Load what is in view, plus one block around it, so dragging rarely shows villages popping in.
 let loadTimer: ReturnType<typeof setTimeout> | undefined
 watch(rangeKey, () => {
   clearTimeout(loadTimer)
   loadTimer = setTimeout(() => {
     const r = range.value
-    for (const b of blocksFor(r.x1, r.y1, r.x2, r.y2)) loadBlock(b.bx, b.by)
-  }, 120)
+    const pad = BLOCK / 2
+    for (const b of blocksFor(Math.max(0, r.x1 - pad), Math.max(0, r.y1 - pad), r.x2 + pad, r.y2 + pad)) loadBlock(b.bx, b.by)
+  }, 60)
 }, { immediate: true })
 
 interface Item { x: number; y: number; village: MapVillage | null; kind: VillageKind | null; scenery: 'forest' | 'lake' | null }
@@ -106,14 +107,17 @@ const items = computed<Item[]>(() => {
 })
 
 // The world layer is moved under the viewport; tile (x, y) sits at (x * tile, y * tile) inside it.
-const offsetX = computed(() => vw.value / 2 - (cam.x + 0.5) * tile.value)
-const offsetY = computed(() => vh.value / 2 - (cam.y + 0.5) * tile.value)
+// Offsets are whole pixels so the pictures stay sharp.
+const offsetX = computed(() => Math.round(vw.value / 2 - (cam.x + 0.5) * tile.value))
+const offsetY = computed(() => Math.round(vh.value / 2 - (cam.y + 0.5) * tile.value))
 const layerStyle = computed(() => ({
   width: `${mapSize.value * tile.value}px`,
   height: `${mapSize.value * tile.value}px`,
-  transform: `translate(${offsetX.value}px, ${offsetY.value}px)`,
+  transform: `translate3d(${offsetX.value}px, ${offsetY.value}px, 0)`,
   '--tile': `${tile.value}px`,
 }))
+const iconSize = computed(() => Math.round(tile.value * 0.72))
+const sceneryIconSize = computed(() => Math.round(tile.value * 0.9))
 
 const xLabels = computed(() => {
   const out: number[] = []
@@ -127,83 +131,164 @@ const yLabels = computed(() => {
 })
 
 // ---- Moving around ----
-function clampCam() {
-  cam.x = Math.min(mapSize.value - 1, Math.max(0, cam.x))
-  cam.y = Math.min(mapSize.value - 1, Math.max(0, cam.y))
+function setCam(x: number, y: number) {
+  cam.x = Math.min(mapSize.value - 1, Math.max(0, x))
+  cam.y = Math.min(mapSize.value - 1, Math.max(0, y))
+  saved.value = { x: cam.x, y: cam.y }
+}
+
+let anim = 0
+// Glide to a tile instead of jumping, so the player keeps their bearings.
+function glideTo(x: number, y: number, ms = 220) {
+  cancelAnimationFrame(anim)
+  const sx = cam.x
+  const sy = cam.y
+  const tx = clampCoord(x, mapSize.value)
+  const ty = clampCoord(y, mapSize.value)
+  const start = performance.now()
+  const step = (now: number) => {
+    const p = Math.min(1, (now - start) / ms)
+    const e = 1 - (1 - p) ** 3
+    setCam(sx + (tx - sx) * e, sy + (ty - sy) * e)
+    if (p < 1) anim = requestAnimationFrame(step)
+  }
+  anim = requestAnimationFrame(step)
 }
 
 function centreOn(x: number, y: number) {
-  cam.x = clampCoord(x, mapSize.value)
-  cam.y = clampCoord(y, mapSize.value)
-  syncUrl()
-}
-
-function syncUrl() {
-  const x = Math.round(cam.x)
-  const y = Math.round(cam.y)
-  if (Number(route.query.x) === x && Number(route.query.y) === y) return
-  router.replace({ query: { ...route.query, x, y } })
+  cancelAnimationFrame(anim)
+  setCam(clampCoord(x, mapSize.value), clampCoord(y, mapSize.value))
 }
 
 function pan(dx: number, dy: number) {
-  centreOn(cam.x + dx * Math.max(1, Math.floor(tilesWide.value / 2)), cam.y + dy * Math.max(1, Math.floor(tilesHigh.value / 2)))
+  glideTo(cam.x + dx * Math.max(1, Math.floor(tilesWide.value / 2)), cam.y + dy * Math.max(1, Math.floor(tilesHigh.value / 2)))
 }
 
 function jump() {
   if (jumpX.value == null || jumpY.value == null) return
-  centreOn(jumpX.value, jumpY.value)
+  glideTo(jumpX.value, jumpY.value, 300)
 }
 
-// Hold the left mouse button (or a finger) and drag. A press that barely moves is a click on a tile.
+// Hold the left mouse button (or a finger) and drag. The map follows the pointer exactly, frame by frame.
+// A press that barely moves is a click on a tile.
 let drag: { id: number; sx: number; sy: number; cx: number; cy: number; moved: boolean } | null = null
 const dragging = ref(false)
+let moveFrame = 0
+let lastPointer: { x: number; y: number } | null = null
 
 function onDown(e: PointerEvent) {
   if (e.pointerType === 'mouse' && e.button !== 0) return
+  cancelAnimationFrame(anim)
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y, moved: false }
-  viewport.value?.setPointerCapture(e.pointerId)
+}
+
+function applyDrag() {
+  moveFrame = 0
+  if (!drag || !lastPointer) return
+  setCam(drag.cx - (lastPointer.x - drag.sx) / tile.value, drag.cy - (lastPointer.y - drag.sy) / tile.value)
 }
 
 function onMove(e: PointerEvent) {
   if (!drag || e.pointerId !== drag.id) return
-  const dx = e.clientX - drag.sx
-  const dy = e.clientY - drag.sy
-  if (!drag.moved && Math.hypot(dx, dy) < 6) return
-  drag.moved = true
-  dragging.value = true
-  cam.x = drag.cx - dx / tile.value
-  cam.y = drag.cy - dy / tile.value
-  clampCam()
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return
+    // Start from where the pointer is now, so the map does not jump by the dead zone.
+    drag.moved = true
+    drag.sx = e.clientX
+    drag.sy = e.clientY
+    dragging.value = true
+    viewport.value?.setPointerCapture(e.pointerId)
+  }
+  lastPointer = { x: e.clientX, y: e.clientY }
+  if (!moveFrame) moveFrame = requestAnimationFrame(applyDrag)
 }
 
 function onUp(e: PointerEvent) {
   if (!drag || e.pointerId !== drag.id) return
   const wasClick = !drag.moved
-  drag = null
-  dragging.value = false
-  if (wasClick) {
-    const rect = viewport.value!.getBoundingClientRect()
-    const x = Math.floor((e.clientX - rect.left - offsetX.value) / tile.value)
-    const y = Math.floor((e.clientY - rect.top - offsetY.value) / tile.value)
-    if (x >= 0 && y >= 0 && x < mapSize.value && y < mapSize.value) selected.value = { x, y }
-  } else {
-    syncUrl()
+  if (moveFrame) {
+    cancelAnimationFrame(moveFrame)
+    applyDrag()
   }
+  drag = null
+  lastPointer = null
+  dragging.value = false
+  if (wasClick) clickAt(e.clientX, e.clientY)
+}
+
+function onCancel() {
+  drag = null
+  lastPointer = null
+  dragging.value = false
 }
 
 function onKey(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    closeMenu()
+    return
+  }
   const moves: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
   const m = moves[e.key]
   if (!m) return
   e.preventDefault()
-  centreOn(cam.x + m[0], cam.y + m[1])
+  glideTo(Math.round(cam.x) + m[0], Math.round(cam.y) + m[1], 120)
 }
 
-// ---- Selected tile ----
-const selectedVillage = computed(() => (selected.value ? villages.value.get(`${selected.value.x}:${selected.value.y}`) ?? null : null))
+// ---- Clicking a village opens a ring of actions around it ----
+const menu = ref<{ x: number; y: number } | null>(null)
+const infoOpen = ref(false)
+const pickedEmpty = ref<{ x: number; y: number } | null>(null)
+const menuVillage = computed(() => (menu.value ? villages.value.get(`${menu.value.x}:${menu.value.y}`) ?? null : null))
 
-function isSelected(item: Item) {
-  return selected.value?.x === item.x && selected.value?.y === item.y
+function clickAt(clientX: number, clientY: number) {
+  const rect = viewport.value!.getBoundingClientRect()
+  const x = Math.floor((clientX - rect.left - offsetX.value) / tile.value)
+  const y = Math.floor((clientY - rect.top - offsetY.value) / tile.value)
+  if (x < 0 || y < 0 || x >= mapSize.value || y >= mapSize.value) return
+  if (villages.value.has(`${x}:${y}`)) {
+    const same = menu.value?.x === x && menu.value?.y === y
+    menu.value = same ? null : { x, y }
+    infoOpen.value = false
+    pickedEmpty.value = null
+    // Bring a village near the edge into view so its ring fits.
+    const px = clientX - rect.left
+    const py = clientY - rect.top
+    const margin = tile.value * 1.6
+    if (!same && (px < margin || py < margin || px > vw.value - margin || py > vh.value - margin)) glideTo(x, y)
+  } else {
+    closeMenu()
+    pickedEmpty.value = { x, y }
+  }
+}
+
+function closeMenu() {
+  menu.value = null
+  infoOpen.value = false
+}
+
+interface Action { key: string; icon: string; label: string; to?: string | { path: string; query: Record<string, string | number> }; onClick?: () => void }
+const actions = computed<Action[]>(() => {
+  const v = menuVillage.value
+  if (!v) return []
+  const list: Action[] = [{ key: 'info', icon: 'action.info', label: t('map.action.info'), onClick: () => { infoOpen.value = !infoOpen.value } }]
+  if (v.playerId != null) list.push({ key: 'player', icon: 'action.player', label: t('map.action.player'), to: `/village/${route.params.id}/player/${v.playerId}` })
+  if (v.own && v.id !== fromVillage.value) list.push({ key: 'open', icon: 'action.open', label: t('map.openVillage'), to: `/village/${v.id}` })
+  if (fromVillage.value && v.id !== fromVillage.value) {
+    if (!v.own && !v.protectedPlayer) {
+      list.push({ key: 'attack', icon: 'action.attack', label: t('map.action.attack'), to: { path: `/village/${fromVillage.value}/send`, query: { x: v.x, y: v.y, kind: 'attack' } } })
+    }
+    list.push({ key: 'support', icon: 'action.support', label: t('map.action.support'), to: { path: `/village/${fromVillage.value}/send`, query: { x: v.x, y: v.y, kind: 'support' } } })
+  }
+  return list
+})
+
+// Buttons sit on a circle around the village, starting at the top-left like a clock face.
+function actionStyle(i: number, n: number) {
+  const r = tile.value * 0.95
+  const start = n <= 2 ? -Math.PI / 2 - 0.5 : -Math.PI * 0.75
+  const spread = n <= 1 ? 0 : Math.min(Math.PI * 1.5, (Math.PI * 2 * (n - 1)) / n)
+  const a = start + (n <= 1 ? 0 : (spread * i) / (n - 1))
+  return { transform: `translate(${Math.round(Math.cos(a) * r)}px, ${Math.round(Math.sin(a) * r)}px)` }
 }
 
 function itemLabel(item: Item) {
@@ -218,24 +303,21 @@ function measure() {
   if (!el) return
   vw.value = el.clientWidth
   vh.value = el.clientHeight
-  tile.value = el.clientWidth < 500 ? 40 : 52
+  tile.value = el.clientWidth < 500 ? 44 : 52
 }
 
-function fromQuery() {
-  const size = mapSize.value
-  const x = route.query.x ?? home.value?.x
-  const y = route.query.y ?? home.value?.y
-  if (x != null && y != null) {
-    cam.x = clampCoord(Number(x), size)
-    cam.y = clampCoord(Number(y), size)
-  }
+function startAt() {
+  const q = route.query
+  if (q.x != null && q.y != null) return { x: Number(q.x), y: Number(q.y) }
+  if (saved.value) return saved.value
+  if (home.value) return { x: home.value.x, y: home.value.y }
+  return { x: mapSize.value / 2, y: mapSize.value / 2 }
 }
 
-watch(() => [route.query.x, route.query.y], () => {
-  if (Number(route.query.x) !== Math.round(cam.x) || Number(route.query.y) !== Math.round(cam.y)) fromQuery()
-})
+const start = startAt()
+cam.x = clampCoord(start.x, mapSize.value)
+cam.y = clampCoord(start.y, mapSize.value)
 
-fromQuery()
 onMounted(() => {
   measure()
   observer = new ResizeObserver(measure)
@@ -244,6 +326,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   observer?.disconnect()
   clearTimeout(loadTimer)
+  cancelAnimationFrame(anim)
+  cancelAnimationFrame(moveFrame)
 })
 
 const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
@@ -272,31 +356,66 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
             @pointerdown="onDown"
             @pointermove="onMove"
             @pointerup="onUp"
-            @pointercancel="onUp"
+            @pointercancel="onCancel"
             @keydown="onKey"
+            @dragstart.prevent
           >
             <div class="layer" :style="layerStyle">
               <div
                 v-for="item in items"
                 :key="`${item.x}:${item.y}`"
                 class="tile"
-                :class="[item.kind, { selected: isSelected(item), scenery: !item.village }]"
-                :style="{ left: `${item.x * tile}px`, top: `${item.y * tile}px` }"
+                :class="[item.kind, { scenery: !item.village, picked: menu && menu.x === item.x && menu.y === item.y }]"
+                :style="{ transform: `translate(${item.x * tile}px, ${item.y * tile}px)` }"
                 :title="item.village ? itemLabel(item) : undefined"
               >
                 <template v-if="item.village">
-                  <GameIcon name="village.default" :size="Math.round(tile * 0.72)" />
+                  <GameIcon name="village.default" :size="iconSize" />
                   <span class="flag" :style="{ background: MAP_COLOURS[item.kind!] }" />
                 </template>
-                <GameIcon v-else :name="`map.${item.scenery}`" :size="Math.round(tile * 0.9)" />
+                <GameIcon v-else :name="`map.${item.scenery}`" :size="sceneryIconSize" />
               </div>
-              <div v-if="selected && !selectedVillage" class="tile selected" :style="{ left: `${selected.x * tile}px`, top: `${selected.y * tile}px` }" />
+
+              <div v-if="pickedEmpty" class="tile picked-empty" :style="{ transform: `translate(${pickedEmpty.x * tile}px, ${pickedEmpty.y * tile}px)` }">
+                <span class="coords-tag">{{ t('village.coords', { x: pickedEmpty.x, y: pickedEmpty.y }) }}</span>
+              </div>
+
+              <div
+                v-if="menu && menuVillage"
+                class="ring"
+                :style="{ transform: `translate(${(menu.x + 0.5) * tile}px, ${(menu.y + 0.5) * tile}px)` }"
+                @pointerdown.stop
+              >
+                <span class="ring-name">{{ displayName(menuVillage.name) }} {{ t('village.coords', { x: menuVillage.x, y: menuVillage.y }) }}</span>
+                <template v-for="(a, i) in actions" :key="a.key">
+                  <NuxtLink v-if="a.to" :to="a.to" class="ring-btn" :class="a.key" :style="actionStyle(i, actions.length)" :aria-label="a.label">
+                    <GameIcon :name="a.icon" :size="22" />
+                    <span class="ring-tip">{{ a.label }}</span>
+                  </NuxtLink>
+                  <button v-else type="button" class="ring-btn" :class="[a.key, { active: a.key === 'info' && infoOpen }]" :style="actionStyle(i, actions.length)" :aria-label="a.label" @click="a.onClick">
+                    <GameIcon :name="a.icon" :size="22" />
+                    <span class="ring-tip">{{ a.label }}</span>
+                  </button>
+                </template>
+                <div v-if="infoOpen" class="info-card" :class="{ flip: menu.x > cam.x }">
+                  <strong>{{ displayName(menuVillage.name) }}</strong>
+                  <span v-if="menuVillage.abandoned">{{ t('map.abandoned') }}</span>
+                  <span v-else>
+                    {{ t('map.ownerLabel') }}
+                    <NuxtLink :to="`/village/${route.params.id}/player/${menuVillage.playerId}`">{{ menuVillage.playerName }}</NuxtLink>
+                    <template v-if="menuVillage.own"> · {{ t('map.yours') }}</template>
+                  </span>
+                  <span>{{ t('map.points', { points: menuVillage.points }) }}</span>
+                  <span v-if="menuVillage.protectedPlayer">🛡 {{ t('map.protected') }}</span>
+                  <span v-if="from" class="muted">{{ t('map.distance', { n: distance(from.x, from.y, menuVillage.x, menuVillage.y).toFixed(1) }) }}</span>
+                </div>
+              </div>
             </div>
             <div class="axis axis-y" aria-hidden="true">
-              <span v-for="y in yLabels" :key="y" :style="{ top: `${offsetY + y * tile}px`, height: `${tile}px` }">{{ y }}</span>
+              <span v-for="y in yLabels" :key="y" :style="{ transform: `translateY(${offsetY + y * tile}px)`, height: `${tile}px` }">{{ y }}</span>
             </div>
             <div class="axis axis-x" aria-hidden="true">
-              <span v-for="x in xLabels" :key="x" :style="{ left: `${offsetX + x * tile}px`, width: `${tile}px` }">{{ x }}</span>
+              <span v-for="x in xLabels" :key="x" :style="{ transform: `translateX(${offsetX + x * tile}px)`, width: `${tile}px` }">{{ x }}</span>
             </div>
           </div>
           <button type="button" class="pan right" :aria-label="t('map.east')" @click="pan(1, 0)">▶</button>
@@ -307,24 +426,6 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
         <ul class="legend">
           <li v-for="kind in LEGEND" :key="kind"><span class="swatch" :style="{ background: MAP_COLOURS[kind] }" /> {{ t(`map.legend.${kind}`) }}</li>
         </ul>
-
-        <section v-if="selected" class="tile-info">
-          <template v-if="selectedVillage">
-            <h2>{{ displayName(selectedVillage.name) }} <span class="muted">{{ t('village.coords', { x: selected.x, y: selected.y }) }}</span></h2>
-            <p v-if="selectedVillage.abandoned">{{ t('map.abandoned') }}</p>
-            <p v-else>{{ t('map.owner', { name: selectedVillage.playerName }) }}<template v-if="selectedVillage.own"> · {{ t('map.yours') }}</template></p>
-            <p class="muted">{{ t('map.points', { points: selectedVillage.points }) }}<template v-if="selectedVillage.protectedPlayer"> · 🛡 {{ t('map.protected') }}</template></p>
-          </template>
-          <h2 v-else>{{ t('map.empty') }} <span class="muted">{{ t('village.coords', { x: selected.x, y: selected.y }) }}</span></h2>
-          <p v-if="from" class="muted">{{ t('map.distance', { n: distance(from.x, from.y, selected.x, selected.y).toFixed(1) }) }}</p>
-          <div class="tile-actions">
-            <NuxtLink v-if="selectedVillage?.own" :to="`/village/${selectedVillage.id}`" class="button">{{ t('map.openVillage') }}</NuxtLink>
-            <template v-if="selectedVillage && fromVillage && selectedVillage.id !== fromVillage">
-              <NuxtLink v-if="!selectedVillage.own && !selectedVillage.protectedPlayer" :to="{ path: `/village/${fromVillage}/send`, query: { x: selected.x, y: selected.y, kind: 'attack' } }" class="button">{{ t('army.kind.attack') }}</NuxtLink>
-              <NuxtLink :to="{ path: `/village/${fromVillage}/send`, query: { x: selected.x, y: selected.y, kind: 'support' } }" class="button secondary-link">{{ t('army.kind.support') }}</NuxtLink>
-            </template>
-          </div>
-        </section>
       </div>
 
       <aside class="side-col">
@@ -343,7 +444,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
           <label>y: <input v-model.number="jumpY" type="number" inputmode="numeric" min="0" :max="mapSize - 1" /></label>
           <button type="submit">{{ t('map.go') }}</button>
         </form>
-        <button v-if="from" type="button" class="secondary home" @click="centreOn(from.x, from.y)">{{ t('map.backHome') }}</button>
+        <button v-if="from" type="button" class="secondary home" @click="glideTo(from.x, from.y, 300)">{{ t('map.backHome') }}</button>
       </aside>
     </div>
   </section>
@@ -358,7 +459,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 }
 .frame {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem;
+  grid-template-columns: 1.4rem minmax(0, 1fr) 1.4rem;
   grid-template-areas: ". up ." "left map right" ". down .";
   gap: .2rem;
   align-items: center;
@@ -367,7 +468,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
   border-radius: 6px;
   padding: .2rem;
 }
-.pan { padding: 0; min-height: 1.6rem; background: transparent; color: var(--muted); border: none; font-size: .9rem; }
+.pan { padding: 0; min-height: 1.4rem; background: transparent; color: var(--muted); border: none; font-size: .85rem; }
 .pan:hover { color: var(--ink); }
 .up { grid-area: up; }
 .down { grid-area: down; }
@@ -377,7 +478,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
   grid-area: map;
   position: relative;
   overflow: hidden;
-  height: min(62vh, 520px);
+  height: min(62vh, 540px);
   min-height: 300px;
   background: #3b3326;
   border: 3px solid #6b4a2b;
@@ -385,7 +486,10 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
   cursor: grab;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   outline: none;
+  contain: strict;
 }
 .viewport:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
 .viewport.dragging { cursor: grabbing; }
@@ -394,6 +498,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
   left: 0;
   top: 0;
   will-change: transform;
+  backface-visibility: hidden;
   background-color: #5d8a2f;
   background-image:
     linear-gradient(to right, rgba(0, 0, 0, .35) 2px, transparent 2px),
@@ -404,6 +509,8 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 }
 .tile {
   position: absolute;
+  left: 0;
+  top: 0;
   width: var(--tile);
   height: var(--tile);
   display: flex;
@@ -411,9 +518,9 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
   justify-content: center;
   pointer-events: none;
 }
-.tile.scenery { opacity: .9; }
-.tile.selected { outline: 2px solid #fff; outline-offset: -2px; background: rgba(255, 255, 255, .15); }
 .tile.current { background: radial-gradient(circle, rgba(255, 255, 255, .35) 40%, transparent 70%); }
+.tile.picked { background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 2px #fff; }
+.tile.picked-empty { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
 .tile :deep(img) { pointer-events: none; -webkit-user-drag: none; }
 .flag {
   position: absolute;
@@ -424,17 +531,103 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, .7);
 }
+.coords-tag {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  white-space: nowrap;
+  font-size: .75rem;
+  padding: .05rem .35rem;
+  border-radius: 3px;
+  background: rgba(30, 22, 12, .85);
+  color: #f6e7c1;
+}
+
+/* Ring of actions around a clicked village */
+.ring { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; }
+.ring-name {
+  position: absolute;
+  left: 0;
+  top: calc(var(--tile) * 1.55);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: .8rem;
+  font-weight: 600;
+  padding: .1rem .45rem;
+  border-radius: 4px;
+  background: rgba(30, 22, 12, .88);
+  color: #f6e7c1;
+  pointer-events: none;
+}
+.ring-btn {
+  position: absolute;
+  left: -19px;
+  top: -19px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: linear-gradient(#5a4128, #3a2a19);
+  border: 2px solid #c9a35a;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+  cursor: pointer;
+  animation: pop .14s ease-out both;
+}
+.ring-btn:hover, .ring-btn:focus-visible { z-index: 2; }
+.ring-btn:hover, .ring-btn:focus-visible, .ring-btn.active { border-color: #fff3c4; background: linear-gradient(#6d5032, #4a3520); }
+.ring-btn.attack { background: linear-gradient(#7a2b1c, #4f1a10); }
+.ring-tip {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: .8rem;
+  padding: .15rem .45rem;
+  border-radius: 4px;
+  background: #fff3c4;
+  color: #3a2a19;
+  border: 1px solid #c9a35a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .1s;
+}
+.ring-btn:hover .ring-tip, .ring-btn:focus-visible .ring-tip { opacity: 1; }
+@media (hover: none) {
+  .ring-tip { display: none; }
+}
+@keyframes pop {
+  from { opacity: 0; scale: .6; }
+  to { opacity: 1; scale: 1; }
+}
+.info-card {
+  position: absolute;
+  left: calc(var(--tile) * 1.5);
+  top: calc(var(--tile) * -0.9);
+  display: grid;
+  gap: .1rem;
+  min-width: 11rem;
+  max-width: 15rem;
+  padding: .5rem .65rem;
+  font-size: .85rem;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid #c9a35a;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+}
+.info-card.flip { left: auto; right: calc(var(--tile) * 1.5); }
+
 .axis { position: absolute; pointer-events: none; color: #fff; font-size: .75rem; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 .axis-y { left: 0; top: 0; bottom: 0; width: 2rem; }
-.axis-y span { position: absolute; left: 3px; display: flex; align-items: center; }
+.axis-y span { position: absolute; left: 3px; top: 0; display: flex; align-items: center; }
 .axis-x { left: 0; right: 0; bottom: 0; height: 1.2rem; }
-.axis-x span { position: absolute; bottom: 2px; text-align: center; }
+.axis-x span { position: absolute; left: 0; bottom: 2px; text-align: center; }
 .hint { font-size: .85rem; margin: .35rem 0; text-align: center; }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: .5rem .75rem; margin: .5rem 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: .9rem; }
 .swatch { display: inline-block; width: .9rem; height: .9rem; border: 1px solid rgba(0, 0, 0, .5); vertical-align: middle; }
-.tile-info { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .75rem; }
-.tile-info h2 { margin-top: 0; font-size: 1.15rem; }
-.tile-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .side-col { display: grid; gap: .5rem; align-content: start; }
 .bar { margin: .5rem 0 0; padding: .25rem .5rem; background: var(--panel); border-bottom: 2px solid var(--line); font-size: 1rem; }
 .jump { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }

@@ -41,7 +41,7 @@ onMounted(load)
         <tbody>
           <tr v-for="e in ranking.players" :key="e.playerId" :class="{ mine: e.playerId === ranking.me.playerId }">
             <td>{{ e.rank }}</td>
-            <td>{{ e.name }}</td>
+            <td><NuxtLink :to="`/village/${route.params.id}/player/${e.playerId}`">{{ e.name }}</NuxtLink></td>
             <td>{{ e.points.toLocaleString() }}</td>
             <td>{{ e.villages }}</td>
           </tr>

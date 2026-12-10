@@ -27,7 +27,8 @@ export function clampCoord(value: number, mapSize: number): number {
 // 3 abandoned); `current` is the village the player is looking from.
 export type VillageKind = 'current' | 'own' | 'other' | 'abandoned'
 
-export const MAP_COLOURS: Record<VillageKind, string> = {
+export const MAP_COLOURS: Record<VillageKind | 'highlight', string> = {
+  highlight: '#ff3ec8',
   current: '#ffffff',
   own: '#f2c40c',
   other: '#8b3d0b',
