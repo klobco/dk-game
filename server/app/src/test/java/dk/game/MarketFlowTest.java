@@ -84,6 +84,12 @@ class MarketFlowTest {
 
         clock.advance(trip);
         village(b).andExpect(jsonPath("$.resources.timber").value(Matchers.greaterThanOrEqualTo(2500.0)));
+        mvc.perform(get("/api/worlds/1/reports").session(b.session()))
+                .andExpect(jsonPath("$[0].kind").value("trade_received"))
+                .andExpect(jsonPath("$[0].data.goods.timber").value(2500))
+                .andExpect(jsonPath("$[0].data.lost.timber").value(0));
+        mvc.perform(get("/api/worlds/1/reports").session(a.session()))
+                .andExpect(jsonPath("$[0].kind").value("trade_delivered"));
         market(a).andExpect(jsonPath("$.trips[0].kind").value("trade_return"))
                 .andExpect(jsonPath("$.merchantsFree").value(3));
         clock.advance(trip);

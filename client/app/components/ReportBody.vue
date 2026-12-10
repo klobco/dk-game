@@ -1,0 +1,122 @@
+<script setup lang="ts">
+import { RESOURCE_KEYS } from '~/utils/resources'
+import { BATTLE_KINDS, type ReportView } from '~/utils/reports'
+
+// The content of one report, shared by the report screen and (later) the public link page.
+const props = defineProps<{ report: ReportView }>()
+const { t, locale } = useI18n()
+const displayName = useVillageName()
+
+const d = computed(() => props.report.data)
+const battle = computed(() => BATTLE_KINDS.includes(props.report.kind))
+const support = computed(() => props.report.kind.startsWith('support_'))
+const trade = computed(() => props.report.kind.startsWith('trade_'))
+const when = computed(() => new Date(props.report.happenedAt).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'medium' }))
+const lootTotal = computed(() => d.value.loot ? RESOURCE_KEYS.reduce((s, r) => s + (d.value.loot[r] ?? 0), 0) : 0)
+const winner = computed(() => {
+  const side = d.value.attackerWon ? d.value.attacker : d.value.defender
+  return side.playerName ?? displayName(side.name)
+})
+</script>
+
+<template>
+  <article class="report-body">
+    <!-- Battle -->
+    <template v-if="battle">
+      <h1 class="headline">
+        <i18n-t keypath="reports.headline.attack" tag="span">
+          <template #attacker><PlayerLink :name="d.attacker.playerName" :id="d.attacker.playerId" /></template>
+          <template #origin><VillageLink :name="d.attacker.name" :x="d.attacker.x" :y="d.attacker.y" /></template>
+          <template #target><VillageLink :name="d.defender.name" :x="d.defender.x" :y="d.defender.y" /></template>
+        </i18n-t>
+      </h1>
+      <p class="when">{{ when }}</p>
+      <p class="outcome" :class="d.attackerWon ? 'won' : 'lost'">{{ t('reports.wins', { name: winner }) }}</p>
+
+      <section class="side">
+        <div class="side-head"><strong>{{ t('reports.attacker') }}:</strong> <PlayerLink :name="d.attacker.playerName" :id="d.attacker.playerId" /></div>
+        <p class="place">{{ t('reports.origin') }}: <VillageLink :name="d.attacker.name" :x="d.attacker.x" :y="d.attacker.y" /></p>
+        <UnitGrid :counts="d.attackerSent" :lost="d.attackerLost" :count-label="t('reports.count')" />
+      </section>
+
+      <section class="side">
+        <div class="side-head"><strong>{{ t('reports.defender') }}:</strong> <PlayerLink :name="d.defender.playerName" :id="d.defender.playerId" /></div>
+        <p class="place">{{ t('reports.target') }}: <VillageLink :name="d.defender.name" :x="d.defender.x" :y="d.defender.y" /></p>
+        <p v-if="!d.defenderUnits" class="muted">{{ t('reports.noInformation') }}</p>
+        <UnitGrid v-else :counts="d.defenderUnits" :lost="d.defenderLost" :count-label="t('reports.count')" />
+        <p v-if="d.defenderUnits && d.rampartLevel" class="muted">{{ t('reports.rampart', { level: d.rampartLevel }) }}</p>
+        <template v-if="d.conquest">
+          <p v-if="d.conquest.conquered" class="alert">{{ t('reports.conquered', { village: displayName(d.defender.name) }) }}</p>
+          <p v-else class="alert">{{ t('reports.allegianceDropped', { before: d.conquest.allegianceBefore, after: d.conquest.allegianceAfter }) }}</p>
+        </template>
+        <template v-if="d.siege">
+          <p v-if="d.siege.rampartInBattle !== d.rampartLevel" class="muted">{{ t('reports.siegeRampart', { level: d.siege.rampartInBattle }) }}</p>
+          <p v-if="d.siege.rampartAfter < d.rampartLevel" class="alert">{{ t('reports.rampartDamaged', { before: d.rampartLevel, after: d.siege.rampartAfter }) }}</p>
+          <template v-if="d.siege.target && d.attackerWon">
+            <p v-if="d.siege.targetAfter < d.siege.targetBefore" class="alert">{{ t('reports.buildingDamaged', { building: t(`buildings.${d.siege.target}.name`), before: d.siege.targetBefore, after: d.siege.targetAfter }) }}</p>
+            <p v-else class="muted">{{ t('reports.buildingHeld', { building: t(`buildings.${d.siege.target}.name`), level: d.siege.targetBefore }) }}</p>
+          </template>
+        </template>
+      </section>
+
+      <section v-if="d.attackerWon && d.loot" class="side loot">
+        <strong>{{ t('army.loot') }}:</strong>
+        <span v-for="key in RESOURCE_KEYS" :key="key"><GameIcon :name="`resource.${key}`" :size="18" :label="t(`resources.${key}`)" /> {{ d.loot[key] }}</span>
+        <span class="total">{{ lootTotal }}/{{ d.carryCapacity }}</span>
+      </section>
+    </template>
+
+    <!-- Support arrived -->
+    <template v-else-if="support">
+      <h1 class="headline">
+        <i18n-t keypath="reports.headline.support" tag="span">
+          <template #from><VillageLink :name="d.from.name" :x="d.from.x" :y="d.from.y" /></template>
+          <template #to><VillageLink :name="d.to.name" :x="d.to.x" :y="d.to.y" /></template>
+        </i18n-t>
+      </h1>
+      <p class="when">{{ when }}</p>
+      <section class="side">
+        <div class="side-head"><strong>{{ t('reports.sender') }}:</strong> <PlayerLink :name="d.from.playerName" :id="d.from.playerId" /></div>
+        <p class="place">{{ t('reports.receiver') }}: <PlayerLink :name="d.to.playerName" :id="d.to.playerId" /></p>
+        <UnitGrid :counts="d.units" :count-label="t('reports.count')" />
+      </section>
+    </template>
+
+    <!-- Merchants delivered -->
+    <template v-else-if="trade">
+      <h1 class="headline">
+        <i18n-t keypath="reports.headline.trade" tag="span">
+          <template #from><VillageLink :name="d.from.name" :x="d.from.x" :y="d.from.y" /></template>
+          <template #to><VillageLink :name="d.to.name" :x="d.to.x" :y="d.to.y" /></template>
+        </i18n-t>
+      </h1>
+      <p class="when">{{ when }}</p>
+      <section class="side">
+        <div class="side-head"><strong>{{ t('reports.sender') }}:</strong> <PlayerLink :name="d.from.playerName" :id="d.from.playerId" /></div>
+        <p class="place">{{ t('reports.receiver') }}: <PlayerLink :name="d.to.playerName" :id="d.to.playerId" /></p>
+        <p class="loot">
+          <strong>{{ t('army.goods') }}:</strong>
+          <span v-for="key in RESOURCE_KEYS" :key="key"><GameIcon :name="`resource.${key}`" :size="18" :label="t(`resources.${key}`)" /> {{ d.goods[key] }}</span>
+        </p>
+        <p v-if="RESOURCE_KEYS.some(k => d.lost[k] > 0)" class="alert">
+          {{ t('reports.tradeLost') }}
+          <span v-for="key in RESOURCE_KEYS" v-show="d.lost[key] > 0" :key="key"><GameIcon :name="`resource.${key}`" :size="16" /> {{ d.lost[key] }}</span>
+        </p>
+      </section>
+    </template>
+  </article>
+</template>
+
+<style scoped>
+.headline { font-size: 1.25rem; line-height: 1.35; margin: 0 0 .3rem; }
+.when { font-style: italic; font-weight: 600; margin: 0 0 .5rem; }
+.outcome { font-weight: 700; font-size: 1.1rem; margin: 0 0 .75rem; }
+.outcome.won { color: #3f6a3a; }
+.outcome.lost { color: var(--danger); }
+.side { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .6rem; margin-bottom: .6rem; background: var(--panel); }
+.side-head { background: linear-gradient(#e2c894, #d3b273); margin: -.5rem -.6rem .4rem; padding: .35rem .6rem; border-radius: 6px 6px 0 0; }
+.place { margin: .2rem 0 .4rem; }
+.alert { font-weight: 600; color: var(--danger); }
+.loot { display: flex; gap: .4rem 1rem; flex-wrap: wrap; align-items: center; }
+.loot .total { margin-left: auto; }
+</style>

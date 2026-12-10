@@ -78,7 +78,7 @@ public class ArmyLoader {
         for (Village v : found) {
             Player owner = v.getPlayerId() == null ? null : owners.get(v.getPlayerId());
             refs.put(v.getId(), new VillageRef(v.getId(), v.getName(), v.getX(), v.getY(),
-                    owner == null ? null : owner.getName()));
+                    owner == null ? null : owner.getName(), owner == null ? null : owner.getId()));
         }
         return refs;
     }
