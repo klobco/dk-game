@@ -19,6 +19,20 @@
     "allegianceDropMin": 20, "allegianceDropMax": 35, "allegianceRegenPerHour": 1,
     "allegianceAfterConquest": 25, "maxDistance": 70
   },
+  "npc": {
+    "buildings": { "keep": 1, "sawmill": 2, "quarry": 2, "mine": 1, "storehouse": 2, "granary": 1 },
+    "resources": { "timber": 400, "stone": 400, "ore": 300 },
+    "growthWeights": { "keep": 2, "sawmill": 4, "quarry": 4, "mine": 4, "storehouse": 3, "granary": 2, "rampart": 1 },
+    "bonuses": {
+      "timber": { "timber": 1.0 },
+      "stone": { "stone": 1.0 },
+      "ore": { "ore": 1.0 },
+      "resources": { "timber": 0.3, "stone": 0.3, "ore": 0.3 },
+      "storage": { "storage": 0.5 },
+      "population": { "population": 0.1 },
+      "recruit": { "recruit": 0.33 }
+    }
+  },
   "siege": { "ramsPerRampartLevelInBattle": 4, "ramsPerRampartLevelDamage": 8, "trebuchetsPerLevel": 6 },
   "smithy": {
     "maxTechLevel": 3, "bonusPerLevel": 0.1, "costFactor": 1.8, "timeFactor": 1.5,

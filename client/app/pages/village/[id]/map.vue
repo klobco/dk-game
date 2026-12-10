@@ -18,6 +18,7 @@ const { t } = useI18n()
 const displayName = useVillageName()
 const { village: home } = useVillageState()
 const worldId = computed(() => home.value?.worldId ?? 1)
+const { bonusText } = useBonuses(() => home.value?.worldId)
 // Distances are measured from, and attacks sent from, the village the player is in.
 const from = computed(() => (home.value ? { x: home.value.x, y: home.value.y } : null))
 const fromVillage = computed(() => home.value?.id ?? null)
@@ -294,7 +295,7 @@ function actionStyle(i: number, n: number) {
 
 function itemLabel(item: Item) {
   const coords = t('village.coords', { x: item.x, y: item.y })
-  return item.village ? `${displayName(item.village.name)} ${coords}` : coords
+  return item.village ? `${displayName(item.village.name, item.village.bonus)} ${coords}` : coords
 }
 
 // ---- Size ----
@@ -373,6 +374,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
                 <template v-if="item.village">
                   <GameIcon name="village.default" :size="iconSize" />
                   <span class="flag" :style="{ background: MAP_COLOURS[item.kind!] }" />
+                  <span v-if="item.village.bonus" class="bonus-star" aria-hidden="true">★</span>
                 </template>
                 <GameIcon v-else :name="`map.${item.scenery}`" :size="sceneryIconSize" />
               </div>
@@ -387,7 +389,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
                 :style="{ transform: `translate(${(menu.x + 0.5) * tile}px, ${(menu.y + 0.5) * tile}px)` }"
                 @pointerdown.stop
               >
-                <span class="ring-name">{{ displayName(menuVillage.name) }} {{ t('village.coords', { x: menuVillage.x, y: menuVillage.y }) }}</span>
+                <span class="ring-name">{{ displayName(menuVillage.name, menuVillage.bonus) }} {{ t('village.coords', { x: menuVillage.x, y: menuVillage.y }) }}</span>
                 <template v-for="(a, i) in actions" :key="a.key">
                   <NuxtLink v-if="a.to" :to="a.to" class="ring-btn" :class="a.key" :style="actionStyle(i, actions.length)" :aria-label="a.label">
                     <GameIcon :name="a.icon" :size="22" />
@@ -399,14 +401,15 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
                   </button>
                 </template>
                 <div v-if="infoOpen" class="info-card" :class="{ flip: menu.x > cam.x }">
-                  <strong>{{ displayName(menuVillage.name) }}</strong>
-                  <span v-if="menuVillage.abandoned">{{ t('map.abandoned') }}</span>
+                  <strong>{{ displayName(menuVillage.name, menuVillage.bonus) }}</strong>
+                  <span v-if="menuVillage.abandoned">{{ menuVillage.bonus ? t('map.bonusVillage') : t('map.abandoned') }}</span>
                   <span v-else>
                     {{ t('map.ownerLabel') }}
                     <NuxtLink :to="`/village/${route.params.id}/player/${menuVillage.playerId}`">{{ menuVillage.playerName }}</NuxtLink>
                     <template v-if="menuVillage.own"> · {{ t('map.yours') }}</template>
                   </span>
                   <span>{{ t('map.points', { points: menuVillage.points }) }}</span>
+                  <span v-if="menuVillage.bonus" class="bonus-line">★ {{ bonusText(menuVillage.bonus) }}</span>
                   <span v-if="menuVillage.protectedPlayer">🛡 {{ t('map.protected') }}</span>
                   <span v-if="from" class="muted">{{ t('map.distance', { n: distance(from.x, from.y, menuVillage.x, menuVillage.y).toFixed(1) }) }}</span>
                 </div>
@@ -426,6 +429,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 
         <ul class="legend">
           <li v-for="kind in LEGEND" :key="kind"><span class="swatch" :style="{ background: MAP_COLOURS[kind] }" /> {{ t(`map.legend.${kind}`) }}</li>
+          <li><span class="legend-star">★</span> {{ t('map.legend.bonus') }}</li>
         </ul>
       </div>
 
@@ -523,6 +527,8 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 .tile.picked { background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 2px #fff; }
 .tile.picked-empty { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
 .tile :deep(img) { pointer-events: none; -webkit-user-drag: none; }
+.bonus-star { position: absolute; top: -2px; right: 0; color: #ffd75a; font-size: 1.05rem; line-height: 1; text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none; }
+.bonus-line { color: #7a5200; font-weight: 700; }
 .flag {
   position: absolute;
   top: 4px;
@@ -628,6 +634,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 .axis-x { left: 0; right: 0; bottom: 0; height: 1.2rem; }
 .axis-x span { position: absolute; left: 0; bottom: 2px; text-align: center; }
 .hint { font-size: .85rem; margin: .35rem 0; text-align: center; }
+.legend-star { color: #ffd75a; text-shadow: 0 0 2px #000; }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: .5rem .75rem; margin: .5rem 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: .9rem; }
 .swatch { display: inline-block; width: .9rem; height: .9rem; border: 1px solid rgba(0, 0, 0, .5); vertical-align: middle; }
 .side-col { display: grid; gap: .5rem; align-content: start; }

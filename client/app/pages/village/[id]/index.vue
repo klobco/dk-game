@@ -25,6 +25,8 @@ const SPOTS: Record<string, { x: number; y: number }> = {
   granary: { x: 69, y: 18 },
 }
 
+const { bonusText } = useBonuses(() => village.value?.worldId)
+
 const base = computed(() => `/village/${village.value?.id}`)
 
 const troops = computed(() => (village.value?.units ?? [])
@@ -67,6 +69,7 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
           <GameIcon :name="`resource.${key}`" :size="24" /> {{ t(`resources.${key}`) }}
           <strong>{{ t('village.perHour', { amount: Math.round(village.productionPerHour[key]) }) }}</strong>
         </p>
+        <p v-if="village.bonus" class="bonus-line">★ {{ t('village.bonus') }}: {{ bonusText(village.bonus) }}</p>
       </section>
 
       <section class="panel">
@@ -99,6 +102,7 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
 </template>
 
 <style scoped>
+.bonus-line { margin: .4rem 0 0; color: #7a5200; font-weight: 700; }
 .overview { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 15rem; align-items: start; }
 @media (max-width: 760px) { .overview { grid-template-columns: 1fr; } }
 .scene {

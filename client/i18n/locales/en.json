@@ -86,7 +86,8 @@
     "inLine": "waiting",
     "researchInSmithy": "Research it in the {building}.",
     "techLevel": "Level {level}",
-    "allegiance": "Allegiance"
+    "allegiance": "Allegiance",
+    "bonus": "Village bonus"
   },
   "resources": {
     "timber": "Wood",
@@ -279,7 +280,7 @@
     "west": "West",
     "east": "East",
     "centre": "Centre ({x}{'|'}{y})",
-    "abandoned": "Abandoned village",
+    "abandoned": "Barbarian village",
     "owner": "Owner: {name}",
     "yours": "your village",
     "empty": "Empty land",
@@ -291,7 +292,8 @@
       "current": "This village",
       "own": "Your villages",
       "other": "Other players",
-      "abandoned": "Abandoned"
+      "abandoned": "Barbarians",
+      "bonus": "Bonus village"
     },
     "dragHint": "Hold the mouse button (or your finger) and drag to move the map. Click a tile for details.",
     "centreMap": "Centre map",
@@ -303,7 +305,8 @@
       "attack": "Send attack",
       "support": "Send support",
       "trade": "Send resources"
-    }
+    },
+    "bonusVillage": "Bonus village"
   },
   "army": {
     "movements": "Troops on the way",
@@ -617,7 +620,20 @@
       "status": "Status",
       "open": "Open",
       "closed": "Closed",
-      "playerList": "Players in this world"
+      "playerList": "Players in this world",
+      "npc": "Barbarian and bonus villages",
+      "npcHint": "Created when the world is made and filled in on demand. Density is the percent of map tiles. Barbarian and bonus villages slowly grow one building level at a time, even when raided empty.",
+      "barbarianDensity": "Barbarian villages (% of tiles)",
+      "bonusDensity": "Bonus villages (% of tiles)",
+      "densityHint": "About {n} villages on this map",
+      "npcGrowthHours": "Growth every (hours)",
+      "npcGrowthHint": "One building level per interval, divided by the world speed",
+      "npcMaxPoints": "Stop growing at points",
+      "npcMaxPointsHint": "0 = never grow",
+      "bonusVillages": "Bonus villages",
+      "fillNpc": "Fill barbarian and bonus villages",
+      "fillNpcHint": "Adds villages up to the densities above (useful after raising them or growing the map).",
+      "filled": "Added {barbarian} barbarian and {bonus} bonus villages."
     },
     "player": {
       "name": "Player",
@@ -665,7 +681,19 @@
       "account_unbanned": "Ban lifted",
       "account_role": "Role changed",
       "account_password": "Password changed",
-      "player_renamed": "Player renamed"
+      "player_renamed": "Player renamed",
+      "npc_villages_filled": "Filled NPC villages"
     }
+  },
+  "bonus": {
+    "effect": {
+      "timber": "+{pct} % wood",
+      "stone": "+{pct} % clay",
+      "ore": "+{pct} % iron",
+      "storage": "+{pct} % storage",
+      "population": "+{pct} % population",
+      "recruit": "+{pct} % recruiting speed"
+    },
+    "unknown": "special bonus"
   }
 }

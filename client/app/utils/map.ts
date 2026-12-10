@@ -11,6 +11,7 @@ export interface MapVillage {
   abandoned: boolean
   points: number
   protectedPlayer: boolean
+  bonus: string | null
 }
 
 // Same formula as dk.game.rules.MapRules.distance on the server.

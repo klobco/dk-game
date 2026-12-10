@@ -46,6 +46,7 @@ export interface VillageView {
   protectedUntil: string | null
   points: number
   allegiance: number
+  bonus: string | null
   serverTime: string
 }
 

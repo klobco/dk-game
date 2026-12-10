@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MULTIPLIERS, fromLocalInput, toLocalInput, type WorldSettings } from '~/utils/admin'
+import { MULTIPLIERS, fromLocalInput, npcCount, toLocalInput, type WorldSettings } from '~/utils/admin'
 
 // Every world setting in one form. Map size and balance version can't change once the world has villages.
 const props = defineProps<{ versions: string[]; populated?: boolean; saving?: boolean }>()
@@ -52,6 +52,29 @@ const ends = computed({
         <label v-for="key in MULTIPLIERS" :key="key">{{ t(`admin.world.m.${key}`) }}
           <input v-model.number="model[key]" type="number" min="0.05" max="100" step="0.05" required>
           <small class="muted">{{ t(`admin.world.mHint.${key}`) }}</small>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="bar-head">{{ t('admin.world.npc') }}</legend>
+      <p class="muted hint">{{ t('admin.world.npcHint') }}</p>
+      <div class="grid-3">
+        <label>{{ t('admin.world.barbarianDensity') }}
+          <input v-model.number="model.barbarianDensity" type="number" min="0" max="5" step="0.01" required>
+          <small class="muted">{{ t('admin.world.densityHint', { n: npcCount(model.barbarianDensity, model.mapSize).toLocaleString() }) }}</small>
+        </label>
+        <label>{{ t('admin.world.bonusDensity') }}
+          <input v-model.number="model.bonusDensity" type="number" min="0" max="5" step="0.01" required>
+          <small class="muted">{{ t('admin.world.densityHint', { n: npcCount(model.bonusDensity, model.mapSize).toLocaleString() }) }}</small>
+        </label>
+        <label>{{ t('admin.world.npcGrowthHours') }}
+          <input v-model.number="model.npcGrowthHours" type="number" min="0.1" max="720" step="0.1" required>
+          <small class="muted">{{ t('admin.world.npcGrowthHint') }}</small>
+        </label>
+        <label>{{ t('admin.world.npcMaxPoints') }}
+          <input v-model.number="model.npcMaxPoints" type="number" min="0" max="100000" required>
+          <small class="muted">{{ t('admin.world.npcMaxPointsHint') }}</small>
         </label>
       </div>
     </fieldset>

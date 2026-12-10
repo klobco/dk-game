@@ -15,6 +15,22 @@ const players = ref<PlayerRow[]>([])
 const q = ref('')
 const renaming = reactive<Record<number, string>>({})
 const playerError = ref<unknown>(null)
+const filling = ref(false)
+const filled = ref<{ barbarian: number; bonus: number } | null>(null)
+
+async function fill() {
+  filling.value = true
+  error.value = null
+  filled.value = null
+  try {
+    filled.value = await api<{ barbarian: number; bonus: number }>(`/api/admin/worlds/${id}/npc-villages`, { method: 'POST' })
+    world.value = await api<AdminWorld>(`/api/admin/worlds/${id}`)
+  } catch (e) {
+    error.value = e
+  } finally {
+    filling.value = false
+  }
+}
 
 async function load() {
   try {
@@ -76,8 +92,14 @@ const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value)
       <p class="muted">
         {{ t('admin.world.players') }}: {{ world.stats.players }} ·
         {{ t('admin.world.villages') }}: {{ world.stats.villages }} ·
-        {{ t('admin.world.abandoned') }}: {{ world.stats.abandoned }}
+        {{ t('admin.world.abandoned') }}: {{ world.stats.abandoned }} ·
+        {{ t('admin.world.bonusVillages') }}: {{ world.stats.bonus }}
       </p>
+      <div class="fill">
+        <button type="button" class="secondary" :disabled="filling" @click="fill">{{ t('admin.world.fillNpc') }}</button>
+        <small class="muted">{{ t('admin.world.fillNpcHint') }}</small>
+        <p v-if="filled" class="ok">✓ {{ t('admin.world.filled', { barbarian: filled.barbarian, bonus: filled.bonus }) }}</p>
+      </div>
       <AdminWorldForm v-model="form" :versions="versions" :populated="world.stats.villages > 0" :saving="saving" @submit="save">
         <p v-if="saved" class="ok">✓ {{ t('admin.saved') }}</p>
       </AdminWorldForm>
@@ -121,5 +143,6 @@ const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value)
 .inline { display: flex; gap: .3rem; flex-wrap: wrap; }
 .inline input { width: 10rem; }
 .scroll { overflow-x: auto; }
+.fill { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
 .ok { color: var(--good); font-weight: 700; margin: 0; }
 </style>

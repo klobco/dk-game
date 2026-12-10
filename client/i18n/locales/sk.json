@@ -86,7 +86,8 @@
     "inLine": "čaká",
     "researchInSmithy": "Vyskúmaj ju v budove {building}.",
     "techLevel": "Úroveň {level}",
-    "allegiance": "Oddanosť"
+    "allegiance": "Oddanosť",
+    "bonus": "Bonus dediny"
   },
   "resources": {
     "timber": "Drevo",
@@ -279,7 +280,7 @@
     "west": "Západ",
     "east": "Východ",
     "centre": "Stred ({x}{'|'}{y})",
-    "abandoned": "Opustená dedina",
+    "abandoned": "Barbarská dedina",
     "owner": "Vlastník: {name}",
     "yours": "tvoja dedina",
     "empty": "Prázdna krajina",
@@ -291,7 +292,8 @@
       "current": "Táto dedina",
       "own": "Tvoje dediny",
       "other": "Iní hráči",
-      "abandoned": "Opustené"
+      "abandoned": "Barbari",
+      "bonus": "Bonusová dedina"
     },
     "dragHint": "Podrž tlačidlo myši (alebo prst) a ťahaj, mapa sa posunie. Kliknutím na políčko zobrazíš detail.",
     "centreMap": "Centrovať mapu",
@@ -303,7 +305,8 @@
       "attack": "Poslať útok",
       "support": "Poslať podporu",
       "trade": "Poslať suroviny"
-    }
+    },
+    "bonusVillage": "Bonusová dedina"
   },
   "army": {
     "movements": "Vojsko na ceste",
@@ -617,7 +620,20 @@
       "status": "Stav",
       "open": "Otvorený",
       "closed": "Zatvorený",
-      "playerList": "Hráči v tomto svete"
+      "playerList": "Hráči v tomto svete",
+      "npc": "Barbarské a bonusové dediny",
+      "npcHint": "Vytvoria sa pri vzniku sveta a dajú sa doplniť. Hustota je percento políčok mapy. Barbarské a bonusové dediny pomaly rastú o jeden stupeň budovy, aj keď sú vyrabované.",
+      "barbarianDensity": "Barbarské dediny (% políčok)",
+      "bonusDensity": "Bonusové dediny (% políčok)",
+      "densityHint": "Asi {n} dedín na tejto mape",
+      "npcGrowthHours": "Rast každých (hodín)",
+      "npcGrowthHint": "Jeden stupeň budovy za interval, delené rýchlosťou sveta",
+      "npcMaxPoints": "Prestať rásť pri bodoch",
+      "npcMaxPointsHint": "0 = nerastú",
+      "bonusVillages": "Bonusové dediny",
+      "fillNpc": "Doplniť barbarské a bonusové dediny",
+      "fillNpcHint": "Pridá dediny až po hustotu vyššie (po jej zvýšení alebo zväčšení mapy).",
+      "filled": "Pridaných {barbarian} barbarských a {bonus} bonusových dedín."
     },
     "player": {
       "name": "Hráč",
@@ -665,7 +681,19 @@
       "account_unbanned": "Blokovanie zrušené",
       "account_role": "Rola zmenená",
       "account_password": "Heslo zmenené",
-      "player_renamed": "Hráč premenovaný"
+      "player_renamed": "Hráč premenovaný",
+      "npc_villages_filled": "Doplnené NPC dediny"
     }
+  },
+  "bonus": {
+    "effect": {
+      "timber": "+{pct} % dreva",
+      "stone": "+{pct} % hliny",
+      "ore": "+{pct} % železa",
+      "storage": "+{pct} % skladu",
+      "population": "+{pct} % obyvateľov",
+      "recruit": "+{pct} % rýchlosti verbovania"
+    },
+    "unknown": "zvláštny bonus"
   }
 }

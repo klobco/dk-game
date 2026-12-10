@@ -34,9 +34,13 @@ public class MapService {
         this.clock = clock;
     }
 
-    /** {@code name} is empty for abandoned villages; the client shows a translated label instead. */
+    /**
+     * {@code name} is empty for abandoned villages; the client shows a translated label instead. {@code bonus} is
+     * the bonus key of a bonus village (owned or not), null otherwise.
+     */
     public record MapVillage(long id, int x, int y, String name, Long playerId, String playerName,
-                             boolean own, boolean abandoned, long points, boolean protectedPlayer) {
+                             boolean own, boolean abandoned, long points, boolean protectedPlayer,
+                             String bonus) {
     }
 
     public record MapView(long worldId, int mapSize, int x, int y, int radius, List<MapVillage> villages) {
@@ -84,7 +88,7 @@ public class MapService {
         int cy = Math.clamp(y, 0, size - 1);
 
         List<Object[]> rows = em.createQuery("""
-                        select v.id, v.x, v.y, v.name, p.id, p.name, v.points, p.protectedUntil
+                        select v.id, v.x, v.y, v.name, p.id, p.name, v.points, p.protectedUntil, v.bonus
                         from Village v left join Player p on p.id = v.playerId
                         where v.worldId = :world and v.x between :x1 and :x2 and v.y between :y1 and :y2
                         order by v.y, v.x""", Object[].class)
@@ -97,7 +101,7 @@ public class MapService {
             Instant protectedUntil = (Instant) r[7];
             return new MapVillage((Long) r[0], (Integer) r[1], (Integer) r[2], (String) r[3], playerId,
                     (String) r[5], me.getId().equals(playerId), playerId == null, (Long) r[6],
-                    protectedUntil != null && protectedUntil.isAfter(now));
+                    protectedUntil != null && protectedUntil.isAfter(now), (String) r[8]);
         }).toList();
         return new MapView(worldId, size, cx, cy, radius, villages);
     }

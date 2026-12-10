@@ -15,6 +15,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     long countByWorldId(long worldId);
 
+    long countByWorldIdAndPlayerIdIsNotNull(long worldId);
+
     List<Village> findByPlayerIdOrderByIdAsc(long playerId);
 
     /** Locks the village row until the transaction ends, so two changes to one village never interleave. */

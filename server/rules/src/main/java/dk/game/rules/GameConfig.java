@@ -28,7 +28,8 @@ public record GameConfig(
         SmithySettings smithy,
         SiegeSettings siege,
         MarketSettings market,
-        ConquestSettings conquest) {
+        ConquestSettings conquest,
+        NpcSettings npc) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -40,9 +41,9 @@ public record GameConfig(
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
         if (battle == null || points == null || abandoned == null || smithy == null || siege == null
-                || market == null || conquest == null) {
+                || market == null || conquest == null || npc == null) {
             throw new IllegalArgumentException("Balance config " + version
-                    + " needs battle, points, abandoned, smithy, siege, market and conquest");
+                    + " needs battle, points, abandoned, smithy, siege, market, conquest and npc");
         }
         for (UnitType type : UnitType.values()) {
             if (!units.containsKey(type)) {
@@ -106,14 +107,31 @@ public record GameConfig(
                 .times(worldSpeed);
     }
 
+    /** Production with a bonus village's extra on each resource. */
+    public Resources productionPerHour(Map<BuildingType, Integer> levels, double worldSpeed, BonusDef bonus) {
+        Resources base = productionPerHour(levels, worldSpeed);
+        return Resources.of(base.timber() * (1 + bonus.timber()), base.stone() * (1 + bonus.stone()),
+                base.ore() * (1 + bonus.ore()));
+    }
+
     /** Maximum amount of each resource the village can store. */
     public double storageCapacity(Map<BuildingType, Integer> levels) {
-        return Math.floor(building(BuildingType.STOREHOUSE).capacity().at(levelOf(levels, BuildingType.STOREHOUSE)));
+        return storageCapacity(levels, BonusDef.NONE);
+    }
+
+    public double storageCapacity(Map<BuildingType, Integer> levels, BonusDef bonus) {
+        return Math.floor(building(BuildingType.STOREHOUSE).capacity().at(levelOf(levels, BuildingType.STOREHOUSE))
+                * (1 + bonus.storage()));
     }
 
     /** Population the village can support. */
     public long populationCap(Map<BuildingType, Integer> levels) {
-        return (long) Math.floor(building(BuildingType.GRANARY).capacity().at(levelOf(levels, BuildingType.GRANARY)));
+        return populationCap(levels, BonusDef.NONE);
+    }
+
+    public long populationCap(Map<BuildingType, Integer> levels, BonusDef bonus) {
+        return (long) Math.floor(building(BuildingType.GRANARY).capacity().at(levelOf(levels, BuildingType.GRANARY))
+                * (1 + bonus.population()));
     }
 
     /** Population used by all building levels. Units add to this once recruiting exists. */
@@ -138,6 +156,12 @@ public record GameConfig(
 
     /** Milliseconds to train one unit; each level of its building above 1 makes training faster. */
     public long recruitMillisPerUnit(UnitType type, int buildingLevel, double worldSpeed) {
+        return recruitMillisPerUnit(type, buildingLevel, worldSpeed, BonusDef.NONE);
+    }
+
+    /** With a recruiting bonus the same time trains {@code 1 + recruit} times as many units. */
+    public long recruitMillisPerUnit(UnitType type, int buildingLevel, double worldSpeed, BonusDef bonus) {
+        worldSpeed = worldSpeed * (1 + bonus.recruit());
         UnitDef def = unit(type);
         double seconds = def.recruitSeconds()
                 * Math.pow(1 - recruitSpeedupPerLevel, Math.max(0, buildingLevel - 1))

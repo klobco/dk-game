@@ -66,6 +66,18 @@ public class World {
     @Column(name = "ends_at")
     private Instant endsAt;
 
+    @Column(name = "barbarian_density", nullable = false)
+    private double barbarianDensity = 0.4;
+
+    @Column(name = "bonus_density", nullable = false)
+    private double bonusDensity = 0.08;
+
+    @Column(name = "npc_growth_hours", nullable = false)
+    private double npcGrowthHours = 8;
+
+    @Column(name = "npc_max_points", nullable = false)
+    private int npcMaxPoints = 2500;
+
     protected World() {
     }
 
@@ -91,12 +103,33 @@ public class World {
         this.openForJoin = s.openForJoin();
         this.startsAt = s.startsAt();
         this.endsAt = s.endsAt();
+        this.barbarianDensity = s.barbarianDensity();
+        this.bonusDensity = s.bonusDensity();
+        this.npcGrowthHours = s.npcGrowthHours();
+        this.npcMaxPoints = s.npcMaxPoints();
     }
 
     public WorldSettings settings() {
         return new WorldSettings(name, speed, unitSpeed, recruitSpeed, buildSpeed, productionSpeed, traderSpeed,
                 researchSpeed, allegianceSpeed, crownCost, beginnerProtectionHours, mapSize, configVersion,
-                openForJoin, startsAt, endsAt);
+                openForJoin, startsAt, endsAt, barbarianDensity, bonusDensity, npcGrowthHours, npcMaxPoints);
+    }
+
+    /** Time between two growth steps of a village without an owner. */
+    public java.time.Duration npcGrowthInterval() {
+        return java.time.Duration.ofMillis(Math.max(60_000L, Math.round(npcGrowthHours * 3_600_000 / speed)));
+    }
+
+    public double getBarbarianDensity() {
+        return barbarianDensity;
+    }
+
+    public double getBonusDensity() {
+        return bonusDensity;
+    }
+
+    public int getNpcMaxPoints() {
+        return npcMaxPoints;
     }
 
     public Long getId() {

@@ -2,6 +2,7 @@ package dk.game.admin;
 
 import dk.game.common.GameException;
 import dk.game.config.BalanceConfigs;
+import dk.game.world.NpcVillageGenerator;
 import dk.game.world.World;
 import dk.game.world.WorldRepository;
 import dk.game.world.WorldSettings;
@@ -22,15 +23,18 @@ public class AdminWorldService {
     private final BalanceConfigs balance;
     private final JdbcTemplate jdbc;
     private final AdminLog log;
+    private final NpcVillageGenerator generator;
 
-    public AdminWorldService(WorldRepository worlds, BalanceConfigs balance, JdbcTemplate jdbc, AdminLog log) {
+    public AdminWorldService(WorldRepository worlds, BalanceConfigs balance, JdbcTemplate jdbc, AdminLog log,
+                             NpcVillageGenerator generator) {
         this.worlds = worlds;
         this.balance = balance;
         this.jdbc = jdbc;
         this.log = log;
+        this.generator = generator;
     }
 
-    public record WorldStats(long players, long villages, long abandoned) {
+    public record WorldStats(long players, long villages, long abandoned, long bonus) {
     }
 
     public record AdminWorld(long id, WorldSettings settings, WorldStats stats) {
@@ -59,7 +63,8 @@ public class AdminWorldService {
             throw GameException.conflict("world_name_taken");
         }
         World world = worlds.save(new World(s));
-        log.write(adminId, "world_created", "world", world.getId(), s);
+        NpcVillageGenerator.Filled filled = generator.fill(world);
+        log.write(adminId, "world_created", "world", world.getId(), Map.of("settings", s, "npcVillages", filled));
         return get(world.getId());
     }
 
@@ -83,6 +88,15 @@ public class AdminWorldService {
         return get(worldId);
     }
 
+    /** Adds barbarian and bonus villages until the world has as many as its densities ask for. */
+    @Transactional
+    public NpcVillageGenerator.Filled fillNpcVillages(long adminId, long worldId) {
+        World world = find(worldId);
+        NpcVillageGenerator.Filled filled = generator.fill(world);
+        log.write(adminId, "npc_villages_filled", "world", worldId, filled);
+        return filled;
+    }
+
     private WorldSettings validate(WorldSettings s) {
         String name = s.name() == null ? "" : s.name().strip();
         if (name.length() < 3 || name.length() > 60) {
@@ -104,9 +118,15 @@ public class AdminWorldService {
         if (s.startsAt() == null || (s.endsAt() != null && !s.endsAt().isAfter(s.startsAt()))) {
             throw GameException.badRequest("world_dates_invalid");
         }
+        if (!(s.barbarianDensity() >= 0 && s.barbarianDensity() <= 5 && s.bonusDensity() >= 0 && s.bonusDensity() <= 5
+                && s.npcGrowthHours() >= 0.1 && s.npcGrowthHours() <= 24 * 30
+                && s.npcMaxPoints() >= 0 && s.npcMaxPoints() <= 100_000)) {
+            throw GameException.badRequest("world_setting_out_of_range");
+        }
         return new WorldSettings(name, s.speed(), s.unitSpeed(), s.recruitSpeed(), s.buildSpeed(), s.productionSpeed(),
                 s.traderSpeed(), s.researchSpeed(), s.allegianceSpeed(), s.crownCost(), s.beginnerProtectionHours(),
-                s.mapSize(), s.configVersion(), s.openForJoin(), s.startsAt(), s.endsAt());
+                s.mapSize(), s.configVersion(), s.openForJoin(), s.startsAt(), s.endsAt(), s.barbarianDensity(),
+                s.bonusDensity(), s.npcGrowthHours(), s.npcMaxPoints());
     }
 
     private World find(long worldId) {
@@ -117,7 +137,9 @@ public class AdminWorldService {
         return jdbc.queryForObject("""
                 select (select count(*) from players where world_id = ?),
                        (select count(*) from villages where world_id = ?),
-                       (select count(*) from villages where world_id = ? and player_id is null)
-                """, (rs, i) -> new WorldStats(rs.getLong(1), rs.getLong(2), rs.getLong(3)), worldId, worldId, worldId);
+                       (select count(*) from villages where world_id = ? and player_id is null and bonus is null),
+                       (select count(*) from villages where world_id = ? and bonus is not null)
+                """, (rs, i) -> new WorldStats(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getLong(4)),
+                worldId, worldId, worldId, worldId);
     }
 }
