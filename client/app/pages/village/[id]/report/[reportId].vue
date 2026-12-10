@@ -69,6 +69,10 @@ const defenderRows = computed(() => report.value ? unitRows(report.value.data.de
         </tbody>
       </table>
       <p v-if="report.data.defenderUnits && report.data.rampartLevel" class="muted">{{ t('reports.rampart', { level: report.data.rampartLevel }) }}</p>
+      <template v-if="report.data.conquest">
+        <p v-if="report.data.conquest.conquered" class="siege">{{ t('reports.conquered', { village: displayName(report.data.defender.name) }) }}</p>
+        <p v-else class="siege">{{ t('reports.allegianceDropped', { before: report.data.conquest.allegianceBefore, after: report.data.conquest.allegianceAfter }) }}</p>
+      </template>
       <template v-if="report.data.siege">
         <p v-if="report.data.siege.rampartInBattle !== report.data.rampartLevel" class="muted">{{ t('reports.siegeRampart', { level: report.data.siege.rampartInBattle }) }}</p>
         <p v-if="report.data.siege.rampartAfter < report.data.rampartLevel" class="siege">{{ t('reports.rampartDamaged', { before: report.data.rampartLevel, after: report.data.siege.rampartAfter }) }}</p>

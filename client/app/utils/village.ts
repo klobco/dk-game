@@ -43,6 +43,7 @@ export interface VillageView {
   unreadReports: number
   protectedUntil: string | null
   points: number
+  allegiance: number
   serverTime: string
 }
 

@@ -65,6 +65,7 @@ function protectionEnd(iso: string) {
       <NuxtLink :to="base" class="village-name">
         <strong>{{ village.name }}</strong> {{ t('village.coords', { x: village.x, y: village.y }) }}
         <small class="muted">{{ t('map.points', { points: village.points }) }}</small>
+        <small v-if="village.allegiance < 100" class="allegiance" :title="t('village.allegiance')">⚑ {{ village.allegiance }}</small>
       </NuxtLink>
       <div class="resource-strip">
         <span v-for="key in RESOURCE_KEYS" :key="key" class="res" :class="{ full: current[key] >= village.storageCapacity }"
@@ -123,4 +124,5 @@ function protectionEnd(iso: string) {
 .notice.danger { border-color: var(--danger); color: var(--danger); font-weight: 600; }
 .screen { min-height: 12rem; }
 .server-time { text-align: right; font-size: .8rem; margin: 0; }
+.allegiance { color: var(--danger); font-weight: 600; margin-left: .3rem; }
 </style>

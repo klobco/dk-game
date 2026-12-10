@@ -85,7 +85,8 @@
     "upgradeInKeep": "Budovy se stavějí a vylepšují pouze v budově {building}.",
     "inLine": "čeká",
     "researchInSmithy": "Vyzkoumej ji v budově {building}.",
-    "techLevel": "Úroveň {level}"
+    "techLevel": "Úroveň {level}",
+    "allegiance": "Oddanost"
   },
   "resources": {
     "timber": "Dřevo",
@@ -200,7 +201,8 @@
     "cannot_accept_own": "Vlastní nabídku nemůžeš přijmout.",
     "offer_too_small": "Nabídka už nemá tolik dávek.",
     "not_enough_crowns": "Na tohoto vyslance nemáš dost zlatých korun.",
-    "manor_required": "Nejprve postav Panské sídlo."
+    "manor_required": "Nejprve postav Panské sídlo.",
+    "envoy_too_far": "Vyslanci nemohou cestovat tak daleko."
   },
   "fields": {
     "required": "Povinné",
@@ -336,7 +338,9 @@
     "siegeRampart": "Val během boje: úroveň {level}",
     "rampartDamaged": "Val zbořen z úrovně {before} na {after}",
     "buildingDamaged": "{building} poškozena z úrovně {before} na {after}",
-    "buildingHeld": "{building} odolala trebuchetům (úroveň {level})"
+    "buildingHeld": "{building} odolala trebuchetům (úroveň {level})",
+    "conquered": "Vesnice {village} byla získána a nyní patří útočníkovi.",
+    "allegianceDropped": "Vyslanci snížili oddanost z {before} na {after}."
   },
   "ranking": {
     "title": "Žebříček",

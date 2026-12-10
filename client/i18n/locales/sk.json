@@ -85,7 +85,8 @@
     "upgradeInKeep": "Budovy sa stavajú a vylepšujú iba v budove {building}.",
     "inLine": "čaká",
     "researchInSmithy": "Vyskúmaj ju v budove {building}.",
-    "techLevel": "Úroveň {level}"
+    "techLevel": "Úroveň {level}",
+    "allegiance": "Oddanosť"
   },
   "resources": {
     "timber": "Drevo",
@@ -200,7 +201,8 @@
     "cannot_accept_own": "Vlastnú ponuku nemôžeš prijať.",
     "offer_too_small": "Ponuka už nemá toľko dávok.",
     "not_enough_crowns": "Na tohto vyslanca nemáš dosť zlatých korún.",
-    "manor_required": "Najprv postav Panské sídlo."
+    "manor_required": "Najprv postav Panské sídlo.",
+    "envoy_too_far": "Vyslanci nemôžu cestovať tak ďaleko."
   },
   "fields": {
     "required": "Povinné",
@@ -336,7 +338,9 @@
     "siegeRampart": "Val počas boja: úroveň {level}",
     "rampartDamaged": "Val zbúraný z úrovne {before} na {after}",
     "buildingDamaged": "{building} poškodená z úrovne {before} na {after}",
-    "buildingHeld": "{building} odolala trebuchetom (úroveň {level})"
+    "buildingHeld": "{building} odolala trebuchetom (úroveň {level})",
+    "conquered": "Dedina {village} bola získaná a teraz patrí útočníkovi.",
+    "allegianceDropped": "Vyslanci znížili oddanosť zo {before} na {after}."
   },
   "ranking": {
     "title": "Rebríček",

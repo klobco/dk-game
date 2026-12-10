@@ -67,7 +67,12 @@ public class WorldController {
     @GetMapping("/{worldId}/me")
     public PlayerView me(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long worldId) {
         Player player = worldService.playerIn(principal.accountId(), worldId);
-        return view(player, worldService.villagesOf(player));
+        List<Village> own = worldService.villagesOf(player);
+        if (own.isEmpty()) {
+            // Every village was taken: start over with a new village somewhere on the map.
+            own = List.of(worldService.restart(player.getId()));
+        }
+        return view(player, own);
     }
 
     private static PlayerView view(Player player, List<Village> villages) {

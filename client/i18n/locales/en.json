@@ -85,7 +85,8 @@
     "upgradeInKeep": "Buildings are built and upgraded only in the {building}.",
     "inLine": "waiting",
     "researchInSmithy": "Research it in the {building}.",
-    "techLevel": "Level {level}"
+    "techLevel": "Level {level}",
+    "allegiance": "Allegiance"
   },
   "resources": {
     "timber": "Timber",
@@ -200,7 +201,8 @@
     "cannot_accept_own": "You can't accept your own offer.",
     "offer_too_small": "The offer doesn't have that many lots left.",
     "not_enough_crowns": "Not enough gold crowns for this Envoy.",
-    "manor_required": "You need a Manor first."
+    "manor_required": "You need a Manor first.",
+    "envoy_too_far": "Envoys can't travel that far."
   },
   "fields": {
     "required": "Required",
@@ -336,7 +338,9 @@
     "siegeRampart": "Rampart during the fight: level {level}",
     "rampartDamaged": "Rampart torn down from level {before} to {after}",
     "buildingDamaged": "{building} damaged from level {before} to {after}",
-    "buildingHeld": "{building} withstood the trebuchets (level {level})"
+    "buildingHeld": "{building} withstood the trebuchets (level {level})",
+    "conquered": "{village} was won over and now belongs to the attacker.",
+    "allegianceDropped": "Envoys lowered the allegiance from {before} to {after}."
   },
   "ranking": {
     "title": "Ranking",
