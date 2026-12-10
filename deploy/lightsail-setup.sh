@@ -114,7 +114,7 @@ set -eu
 cd /opt/dk-game
 docker compose pull -q
 docker compose up -d
-docker image prune -f
+docker image prune -f > /dev/null
 UPDATE
 
 # backup.sh dumps the database every night and keeps 14 days.
@@ -145,6 +145,31 @@ ExecStart=/opt/dk-game/start.sh
 WantedBy=multi-user.target
 UNIT
 
+# Auto update: every 2 minutes install whatever main has published (same as deploy/enable-auto-update.sh).
+cat > /etc/systemd/system/dk-game-update.service <<'UNIT'
+[Unit]
+Description=DK game: install new images from GitHub
+Requires=docker.service
+After=docker.service dk-game.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dk-game/update.sh
+UNIT
+
+cat > /etc/systemd/system/dk-game-update.timer <<'UNIT'
+[Unit]
+Description=DK game: check for new images every 2 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target
+UNIT
+
 systemctl daemon-reload
 systemctl enable dk-game.service
 systemctl start dk-game.service
+systemctl enable --now dk-game-update.timer

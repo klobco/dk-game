@@ -20,7 +20,8 @@ After 3 to 5 minutes the game runs at `https://<ip-with-dashes>.sslip.io`, for e
 
 ## Later
 
-- **Update to the newest version:** SSH in, `sudo /opt/dk-game/update.sh`.
+- **Updates are automatic:** every merge to `main` publishes new images, and the server installs them within about 2 minutes (a systemd timer runs `/opt/dk-game/update.sh`). Check with `journalctl -u dk-game-update -n 20`. To update right now: `sudo /opt/dk-game/update.sh`.
+- **Server created before auto update existed:** turn it on once by pasting the contents of `deploy/enable-auto-update.sh` into `sudo sh` on the server. Turn it off with `sudo systemctl disable --now dk-game-update.timer`.
 - **Own domain:** point an A record to the static IP, add `DOMAIN_OVERRIDE=play.example.com` to `/opt/dk-game/.env`, then `sudo /opt/dk-game/start.sh`.
 - **Backups:** a database dump is written every night to `/opt/dk-game/backups` (14 days kept). Copying them to S3 comes next.
 - **Logs:** `cd /opt/dk-game && sudo docker compose logs -f app`.
