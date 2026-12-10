@@ -2,9 +2,12 @@ package dk.game.army;
 
 import dk.game.event.GameEvent;
 import dk.game.event.GameEventRepository;
+import dk.game.market.MarketOffer;
+import dk.game.market.MarketOfferRepository;
 import dk.game.report.ReportService;
 import dk.game.rules.BattleRules;
 import dk.game.rules.BuildingType;
+import dk.game.rules.ConquestRules;
 import dk.game.rules.GameConfig;
 import dk.game.rules.LootRules;
 import dk.game.rules.MapRules;
@@ -19,6 +22,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.stereotype.Component;
 
 /**
@@ -34,9 +38,12 @@ public class ArrivalHandler {
     private final GameEventRepository events;
     private final ReportService reports;
     private final ArmyLoader loader;
+    private final MarketOfferRepository offers;
 
     public ArrivalHandler(MovementRepository movements, StationRepository stations, VillageRepository villages,
-                          GameEventRepository events, ReportService reports, ArmyLoader loader) {
+                          GameEventRepository events, ReportService reports, ArmyLoader loader,
+                          MarketOfferRepository offers) {
+        this.offers = offers;
         this.movements = movements;
         this.stations = stations;
         this.villages = villages;
@@ -57,9 +64,11 @@ public class ArrivalHandler {
         return out;
     }
 
-    public void arrive(Village village, World world, GameConfig config, Movement movement) {
+    /** Resolves one arrival. Returns true when the village changed hands (its training queues must go). */
+    public boolean arrive(Village village, World world, GameConfig config, Movement movement) {
+        boolean conquered = false;
         switch (movement.getKind()) {
-            case ATTACK -> battle(village, world, config, movement);
+            case ATTACK -> conquered = battle(village, world, config, movement);
             case SUPPORT -> support(village, movement);
             case RETURN -> returnHome(village, config, movement);
             case TRADE -> deliver(village, world, config, movement);
@@ -68,6 +77,7 @@ public class ArrivalHandler {
             }
         }
         movements.delete(movement);
+        return conquered;
     }
 
     private void support(Village host, Movement movement) {
@@ -111,7 +121,12 @@ public class ArrivalHandler {
     public record BattleReport(VillageRef attacker, VillageRef defender, boolean attackerWon,
                                Map<String, Long> attackerSent, Map<String, Long> attackerLost,
                                Map<String, Long> defenderUnits, Map<String, Long> defenderLost,
-                               Resources loot, long carryCapacity, int rampartLevel, Siege siege) {
+                               Resources loot, long carryCapacity, int rampartLevel, Siege siege,
+                               Conquest conquest) {
+    }
+
+    /** Envoys' work, null when no Envoy survived a won attack. Allegiance as whole numbers. */
+    public record Conquest(int allegianceBefore, int allegianceAfter, boolean conquered) {
     }
 
     /**
@@ -121,9 +136,10 @@ public class ArrivalHandler {
     public record Siege(int rampartInBattle, int rampartAfter, String target, int targetBefore, int targetAfter) {
     }
 
-    private void battle(Village target, World world, GameConfig config, Movement attack) {
+    private boolean battle(Village target, World world, GameConfig config, Movement attack) {
         Instant at = attack.getArrivesAt();
         Map<UnitType, Long> attackers = attack.getUnits();
+        Long previousOwner = null;
 
         Map<UnitType, Long> home = target.getUnits();
         List<Station> hosted = stations.findByHostVillageIdOrderByIdAsc(target.getId());
@@ -183,6 +199,31 @@ public class ArrivalHandler {
             siege = new Siege(rampartInBattle, rampartAfter, trebuchets > 0 ? aim.key() : null, before, after);
         }
 
+        // Surviving Envoys lower the allegiance; at 0 the village changes hands and one Envoy stays there.
+        Conquest conquest = null;
+        Village homeOfAttack = villages.findById(attack.getHomeVillageId()).orElse(null);
+        Long attackerPlayerId = homeOfAttack == null ? null : homeOfAttack.getPlayerId();
+        long envoys = survivors.getOrDefault(UnitType.ENVOY, 0L);
+        if (result.attackerWon() && envoys > 0 && attackerPlayerId != null
+                && !attackerPlayerId.equals(target.getPlayerId())) {
+            double before = target.allegiance(config, at, world.allegiancePace());
+            double after = before - ConquestRules.drop(config, envoys, () -> ThreadLocalRandom.current().nextDouble());
+            boolean conquered = after <= 0;
+            if (conquered) {
+                previousOwner = target.getPlayerId();
+                target.setPlayerId(attackerPlayerId);
+                target.setAllegiance(config.conquest().allegianceAfterConquest(), at);
+                survivors.merge(UnitType.ENVOY, -1L, Long::sum);
+                survivors.values().removeIf(c -> c <= 0);
+                closeOffers(target);
+            } else {
+                target.setAllegiance(after, at);
+            }
+            conquest = new Conquest((int) Math.floor(before),
+                    conquered ? (int) config.conquest().allegianceAfterConquest() : (int) Math.max(0, Math.floor(after)),
+                    conquered);
+        }
+
         Resources loot = Resources.ZERO;
         long carry = config.carryCapacity(survivors);
         if (!survivors.isEmpty()) {
@@ -200,10 +241,11 @@ public class ArrivalHandler {
         VillageRef defenderRef = loader.ref(target.getId());
         BattleReport full = new BattleReport(attackerRef, defenderRef, result.attackerWon(),
                 byKey(attackers), byKey(result.attackerLosses()), byKey(defenders), byKey(defenderLost),
-                loot, carry, rampart, siege);
-        BattleReport attackerView = survivors.isEmpty()
+                loot, carry, rampart, siege, conquest);
+        boolean anyBack = !survivors.isEmpty() || (conquest != null && conquest.conquered());
+        BattleReport attackerView = !anyBack
                 ? new BattleReport(attackerRef, defenderRef, false, full.attackerSent(), full.attackerLost(),
-                        null, null, loot, carry, rampart, null)
+                        null, null, loot, carry, rampart, null, null)
                 : full;
 
         Long attackerPlayer = villages.findById(attack.getHomeVillageId()).map(Village::getPlayerId).orElse(null);
@@ -211,9 +253,19 @@ public class ArrivalHandler {
             reports.create(world.getId(), attackerPlayer, result.attackerWon() ? "attack_won" : "attack_lost", at,
                     attackerView);
         }
-        if (target.getPlayerId() != null) {
-            reports.create(world.getId(), target.getPlayerId(), result.attackerWon() ? "defense_lost" : "defense_won",
+        Long defenderPlayer = conquest != null && conquest.conquered() ? previousOwner : target.getPlayerId();
+        if (defenderPlayer != null) {
+            reports.create(world.getId(), defenderPlayer, result.attackerWon() ? "defense_lost" : "defense_won",
                     at, full);
+        }
+        return conquest != null && conquest.conquered();
+    }
+
+    /** A conquered village's open offers close; their goods stay in the village for the new owner. */
+    private void closeOffers(Village village) {
+        for (MarketOffer offer : offers.findByVillageIdOrderByIdAsc(village.getId())) {
+            village.setResources(village.getResources().plus(offer.sold(offer.getLots())), village.getResourcesAt());
+            offers.delete(offer);
         }
     }
 }

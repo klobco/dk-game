@@ -100,7 +100,13 @@ public class VillageService {
         // village had at 12:00, including buildings and units that finished just before.
         for (Movement arrival : movements.findByToVillageIdAndArrivesAtLessThanEqualOrderByArrivesAtAscIdAsc(villageId, now)) {
             advance(village, world, config, queue, recruitQueue, researchQueue, arrival.getArrivesAt());
-            arrivals.arrive(village, world, config, arrival);
+            if (arrivals.arrive(village, world, config, arrival)) {
+                // The village changed hands: training and research of the old owner are dropped.
+                recruitOrders.deleteAll(recruitQueue);
+                recruitQueue.clear();
+                researchOrders.deleteAll(researchQueue);
+                researchQueue.clear();
+            }
         }
         advance(village, world, config, queue, recruitQueue, researchQueue, now);
         return new Settled(village, world, config, queue, recruitQueue, researchQueue, army.load(village), now);
@@ -345,6 +351,7 @@ public class VillageService {
                 army.unreadReports(),
                 army.protectedUntil() != null && army.protectedUntil().isAfter(s.now()) ? army.protectedUntil() : null,
                 village.getPoints(),
+                (int) Math.floor(village.allegiance(config, s.now(), world.allegiancePace())),
                 s.now());
     }
 }

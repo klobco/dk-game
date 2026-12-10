@@ -1,6 +1,8 @@
 package dk.game.village;
 
 import dk.game.rules.BuildingType;
+import dk.game.rules.ConquestRules;
+import dk.game.rules.GameConfig;
 import dk.game.rules.Resources;
 import dk.game.rules.UnitType;
 import jakarta.persistence.CollectionTable;
@@ -16,6 +18,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.Collections;
@@ -64,6 +67,13 @@ public class Village {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    /** Allegiance as of {@code allegianceAt} (null: unchanged since founding, so 100). */
+    @Column(nullable = false)
+    private double allegiance = 100;
+
+    @Column(name = "allegiance_at")
+    private Instant allegianceAt;
 
     /** Ranking points, kept in step with building levels. */
     @Column(nullable = false)
@@ -196,6 +206,24 @@ public class Village {
 
     public void setPoints(long points) {
         this.points = points;
+    }
+
+    /** Allegiance at {@code at}, regained since it last changed. */
+    public double allegiance(GameConfig config, Instant at, double worldPace) {
+        if (allegianceAt == null) {
+            return allegiance;
+        }
+        return ConquestRules.allegianceAfter(config, allegiance, Duration.between(allegianceAt, at), worldPace);
+    }
+
+    public void setAllegiance(double value, Instant at) {
+        this.allegiance = value;
+        this.allegianceAt = at;
+    }
+
+    /** Hands the village to another player (or none). */
+    public void setPlayerId(Long playerId) {
+        this.playerId = playerId;
     }
 
     public boolean isAbandoned() {

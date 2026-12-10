@@ -13,6 +13,7 @@ export interface BattleReport {
   carryCapacity: number
   rampartLevel: number
   siege: { rampartInBattle: number; rampartAfter: number; target: string | null; targetBefore: number; targetAfter: number } | null
+  conquest?: { allegianceBefore: number; allegianceAfter: number; conquered: boolean } | null
 }
 
 export interface ReportView {

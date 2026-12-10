@@ -1,3 +1,4 @@
+import { ApiError } from '~/composables/useApi'
 import type { InjectionKey } from 'vue'
 import { resourcesAfter } from '~/utils/resources'
 import { secondsUntil, serverOffsetMs } from '~/utils/time'
@@ -29,6 +30,8 @@ export function createVillageState(villageId: () => string | number) {
       error.value = null
     } catch (e) {
       error.value = e
+      // The village is gone (taken by another player): back to the world list, which opens another one.
+      if (e instanceof ApiError && e.code === 'village_not_found') await navigateTo('/worlds')
     }
   }
 

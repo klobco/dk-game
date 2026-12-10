@@ -41,6 +41,9 @@ public class World {
     @Column(name = "research_speed", nullable = false)
     private double researchSpeed = 1;
 
+    @Column(name = "allegiance_speed", nullable = false)
+    private double allegianceSpeed = 1;
+
     /** Multiplier on the resources a gold crown costs (not tied to the world speed). */
     @Column(name = "crown_cost", nullable = false)
     private double crownCost = 1;
@@ -111,6 +114,11 @@ public class World {
     }
 
     /** Multiplier for merchants of the market (higher = faster). */
+    /** How fast villages regain allegiance. */
+    public double allegiancePace() {
+        return speed * allegianceSpeed;
+    }
+
     public double crownCostFactor() {
         return crownCost;
     }

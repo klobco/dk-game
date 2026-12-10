@@ -78,6 +78,9 @@ public class ArmyService {
 
         GameConfig config = s.config();
         double distance = MapRules.distance(origin.getX(), origin.getY(), target.getX(), target.getY());
+        if (units.containsKey(UnitType.ENVOY) && distance > config.conquest().maxDistance()) {
+            throw GameException.conflict("envoy_too_far");
+        }
         Instant arrives = now.plusSeconds(config.travelSeconds(units.keySet(), distance, s.world().unitPace()));
         units.forEach((type, count) -> origin.addUnits(type, -count));
         Movement movement = new Movement(origin.getWorldId(), kind, origin.getId(), origin.getId(), target.getId(),

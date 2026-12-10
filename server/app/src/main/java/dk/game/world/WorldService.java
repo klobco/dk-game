@@ -87,6 +87,26 @@ public class WorldService {
         return new Joined(player, village);
     }
 
+    /** A player who lost every village founds a new one, like a newcomer (without new protection). */
+    @Transactional
+    public Village restart(long playerId) {
+        Player player = players.findByIdForUpdate(playerId).orElseThrow();
+        List<Village> own = villages.findByPlayerIdOrderByIdAsc(playerId);
+        if (!own.isEmpty()) {
+            return own.getFirst();
+        }
+        World world = getWorld(player.getWorldId());
+        GameConfig config = balance.get(world.getConfigVersion());
+        Instant now = clock.instant();
+        SpawnLocator.Tile tile = spawnLocator.find(world);
+        Village village = new Village(world.getId(), playerId, player.getName(), tile.x(), tile.y(),
+                config.startResources(), config.startBuildings(), now);
+        village.setPoints(config.villagePoints(village.getBuildings()));
+        villages.save(village);
+        placeAbandoned(world, config, tile, now);
+        return village;
+    }
+
     /** Abandoned villages near a new player, so there is something to raid from the first day. */
     private void placeAbandoned(World world, GameConfig config, SpawnLocator.Tile around, Instant now) {
         AbandonedSettings settings = config.abandoned();
