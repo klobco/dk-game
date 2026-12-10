@@ -212,7 +212,20 @@
     "cannot_message_self": "Nemůžeš psát jen sám sobě.",
     "message_empty": "Zpráva je prázdná.",
     "message_too_long": "Zpráva je příliš dlouhá (nejvýše 10 000 znaků).",
-    "conversation_not_found": "Konverzace neexistuje."
+    "conversation_not_found": "Konverzace neexistuje.",
+    "world_name_taken": "Svět s tímto názvem už existuje.",
+    "world_name_invalid": "Název musí mít 3 až 60 znaků.",
+    "world_setting_out_of_range": "Některé nastavení je mimo rozsah (násobiče 0,05 až 100, mapa 100 až 2000, ochrana nejvýše 720 h).",
+    "unknown_balance_version": "Neznámá verze vyvážení.",
+    "world_dates_invalid": "Konec musí být po začátku.",
+    "map_size_cannot_shrink": "Mapu světa s vesnicemi lze jen zvětšit.",
+    "balance_version_locked": "Verzi vyvážení nelze změnit, když jsou ve světě vesnice.",
+    "ban_reason_required": "Napiš důvod blokování.",
+    "ban_days_invalid": "Počet dní musí být od 1 do 3650.",
+    "unknown_role": "Neznámá role.",
+    "password_invalid": "Heslo musí mít 8 až 128 znaků.",
+    "player_name_invalid": "3 až 24 písmen, číslic, mezer, _ nebo -.",
+    "cannot_change_own_account": "Nemůžeš zablokovat sám sebe ani si odebrat admina."
   },
   "fields": {
     "required": "Povinné",
@@ -527,6 +540,132 @@
       "player": "Hráč podle jména",
       "tribe": "Kmen podle jména",
       "report": "Oznámení (kód ze sdíleného odkazu)"
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "save": "Uložit",
+    "saved": "Uloženo.",
+    "cancel": "Zrušit",
+    "search": "Hledat",
+    "prev": "Předchozí",
+    "next": "Další",
+    "searchPlayers": "Jméno hráče…",
+    "searchAccounts": "E-mail nebo jméno hráče…",
+    "logEmpty": "Zatím žádné změny.",
+    "logWhen": "Kdy",
+    "logWho": "Admin",
+    "logWhat": "Akce",
+    "logTarget": "Cíl",
+    "logDetails": "Podrobnosti",
+    "nav": {
+      "overview": "Přehled",
+      "worlds": "Světy",
+      "accounts": "Účty",
+      "log": "Záznam změn",
+      "game": "Zpět do hry"
+    },
+    "overview": {
+      "title": "Přehled",
+      "accounts": "Účty",
+      "accountsLastDay": "Nové za posledních 24 h",
+      "players": "Hráči ve všech světech",
+      "worlds": "Světy",
+      "bannedAccounts": "Právě zablokovaní",
+      "admins": "Admini"
+    },
+    "world": {
+      "create": "Nový svět",
+      "basics": "Základ",
+      "name": "Název",
+      "openForJoin": "Otevřený pro nové hráče",
+      "startsAt": "Začátek",
+      "endsAt": "Konec (nepovinné)",
+      "mapSize": "Velikost mapy (polí na stranu)",
+      "mapSizeHint": "100 až 2000. Když jsou ve světě hráči, lze ji už jen zvětšit.",
+      "mapSizeLocked": "Ve světě jsou hráči: mapu lze už jen zvětšit.",
+      "configVersion": "Verze vyvážení",
+      "protection": "Ochrana začátečníka (hodiny)",
+      "multipliers": "Rychlosti a násobiče",
+      "multipliersHint": "Násobiče základních hodnot: 1 = normálně, 2 = dvakrát rychleji, 0,5 = poloviční. Rychlost světa násobí všechny ostatní.",
+      "m": {
+        "speed": "Rychlost světa",
+        "unitSpeed": "Rychlost vojska",
+        "recruitSpeed": "Rychlost verbování",
+        "buildSpeed": "Rychlost stavění",
+        "productionSpeed": "Těžba",
+        "traderSpeed": "Rychlost obchodníků",
+        "researchSpeed": "Rychlost výzkumu",
+        "allegianceSpeed": "Obnova oddanosti",
+        "crownCost": "Cena zlaté koruny"
+      },
+      "mHint": {
+        "speed": "Vše: těžba, stavění, verbování, vojsko.",
+        "unitSpeed": "Jak rychle se vojsko pohybuje po mapě.",
+        "recruitSpeed": "Doba výcviku jednotek.",
+        "buildSpeed": "Doba stavby budov.",
+        "productionSpeed": "Suroviny za hodinu.",
+        "traderSpeed": "Jak rychle cestují obchodníci.",
+        "researchSpeed": "Doba výzkumu v kovárně.",
+        "allegianceSpeed": "Jak rychle vesnice obnovují oddanost.",
+        "crownCost": "Suroviny na jednu zlatou korunu."
+      },
+      "players": "Hráči",
+      "villages": "Vesnice",
+      "abandoned": "Barbarské vesnice",
+      "abandonedShort": "barbarských",
+      "status": "Stav",
+      "open": "Otevřený",
+      "closed": "Zavřený",
+      "playerList": "Hráči v tomto světě"
+    },
+    "player": {
+      "name": "Hráč",
+      "joined": "Připojil se",
+      "rename": "Přejmenovat",
+      "world": "Svět"
+    },
+    "account": {
+      "email": "E-mail",
+      "players": "Hráči",
+      "role": "Role",
+      "created": "Registrován",
+      "status": "Stav",
+      "banned": "Zablokován",
+      "active": "Aktivní",
+      "language": "Jazyk",
+      "until": "do {date}",
+      "forever": "natrvalo",
+      "actions": "Akce",
+      "selfHint": "Toto je tvůj vlastní účet: můžeš tu změnit jen heslo.",
+      "ban": "Zablokovat",
+      "unban": "Zrušit blokování",
+      "reason": "Důvod",
+      "days": "Dny (prázdné = natrvalo)",
+      "makeAdmin": "Udělat adminem",
+      "removeAdmin": "Odebrat admina",
+      "password": "Heslo",
+      "newPassword": "Nové heslo (aspoň 8 znaků)",
+      "setPassword": "Nastavit heslo"
+    },
+    "role": {
+      "PLAYER": "Hráč",
+      "ADMIN": "Admin"
+    },
+    "done": {
+      "banned": "Účet je zablokován a odhlášen.",
+      "unbanned": "Blokování je zrušeno.",
+      "role": "Role změněna.",
+      "password": "Heslo změněno."
+    },
+    "action": {
+      "world_created": "Svět vytvořen",
+      "world_updated": "Nastavení světa změněno",
+      "account_banned": "Účet zablokován",
+      "account_unbanned": "Blokování zrušeno",
+      "account_role": "Role změněna",
+      "account_password": "Heslo změněno",
+      "player_renamed": "Hráč přejmenován"
     }
   }
 }

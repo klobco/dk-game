@@ -9,6 +9,7 @@ const domainLocale = useDomainLocale()
   <footer class="game-footer">
     <span class="brand-small">{{ t('app.title') }}</span>
     <NuxtLink v-if="me" to="/worlds">{{ t('nav.worlds') }}</NuxtLink>
+    <NuxtLink v-if="me?.admin" to="/admin">{{ t('admin.title') }}</NuxtLink>
     <button v-if="me" class="link" type="button" @click="logout">{{ t('nav.logout') }}</button>
     <LanguageSwitcher v-if="!domainLocale" />
   </footer>

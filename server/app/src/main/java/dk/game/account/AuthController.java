@@ -55,9 +55,10 @@ public class AuthController {
     public record LocaleRequest(@NotBlank @Pattern(regexp = SupportedLocales.PATTERN) String locale) {
     }
 
-    public record MeResponse(long id, String email, String locale, String skin) {
+    public record MeResponse(long id, String email, String locale, String skin, boolean admin) {
         static MeResponse of(Account account) {
-            return new MeResponse(account.getId(), account.getEmail(), account.getLocale(), account.getSkin());
+            return new MeResponse(account.getId(), account.getEmail(), account.getLocale(), account.getSkin(),
+                    account.isAdmin());
         }
     }
 

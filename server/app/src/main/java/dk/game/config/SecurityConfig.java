@@ -1,6 +1,10 @@
 package dk.game.config;
 
+import dk.game.account.AccountRepository;
+import dk.game.account.AccountStatusFilter;
 import dk.game.common.ApiError;
+import java.time.Clock;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -27,8 +31,10 @@ import org.springframework.http.ResponseEntity;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository,
+                                           AccountRepository accounts, Clock clock) throws Exception {
         http
+                .addFilterBefore(new AccountStatusFilter(accounts, clock), AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/csrf").permitAll()
                         .requestMatchers("/actuator/health").permitAll()

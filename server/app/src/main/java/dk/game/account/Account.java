@@ -35,6 +35,18 @@ public class Account {
     @Column(name = "banned_at")
     private Instant bannedAt;
 
+    @Column(name = "banned_until")
+    private Instant bannedUntil;
+
+    @Column(name = "ban_reason")
+    private String banReason;
+
+    @Column(nullable = false)
+    private String role = ROLE_PLAYER;
+
+    public static final String ROLE_PLAYER = "PLAYER";
+    public static final String ROLE_ADMIN = "ADMIN";
+
     protected Account() {
     }
 
@@ -72,5 +84,50 @@ public class Account {
 
     public Instant getBannedAt() {
         return bannedAt;
+    }
+
+    public Instant getBannedUntil() {
+        return bannedUntil;
+    }
+
+    public String getBanReason() {
+        return banReason;
+    }
+
+    /** Banned now: a ban without an end lasts until lifted. */
+    public boolean isBanned(Instant now) {
+        return bannedAt != null && (bannedUntil == null || bannedUntil.isAfter(now));
+    }
+
+    public void ban(Instant now, Instant until, String reason) {
+        this.bannedAt = now;
+        this.bannedUntil = until;
+        this.banReason = reason;
+    }
+
+    public void unban() {
+        this.bannedAt = null;
+        this.bannedUntil = null;
+        this.banReason = null;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public boolean isAdmin() {
+        return ROLE_ADMIN.equals(role);
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 }

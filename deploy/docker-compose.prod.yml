@@ -26,6 +26,7 @@ services:
       DB_USER: dk
       DB_PASSWORD: ${DB_PASSWORD}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
 
   web:
     image: ghcr.io/klobco/dk-game-web:${IMAGE_TAG:-latest}

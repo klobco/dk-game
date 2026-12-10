@@ -212,7 +212,20 @@
     "cannot_message_self": "You cannot write only to yourself.",
     "message_empty": "The message is empty.",
     "message_too_long": "The message is too long (10,000 characters at most).",
-    "conversation_not_found": "Conversation not found."
+    "conversation_not_found": "Conversation not found.",
+    "world_name_taken": "A world with this name already exists.",
+    "world_name_invalid": "The name must have 3 to 60 characters.",
+    "world_setting_out_of_range": "A setting is out of range (multipliers 0.05 to 100, map 100 to 2000, protection up to 720 h).",
+    "unknown_balance_version": "Unknown balance version.",
+    "world_dates_invalid": "The end must come after the start.",
+    "map_size_cannot_shrink": "The map of a world with villages can only grow.",
+    "balance_version_locked": "The balance version can't change once the world has villages.",
+    "ban_reason_required": "Write a reason for the ban.",
+    "ban_days_invalid": "Days must be between 1 and 3650.",
+    "unknown_role": "Unknown role.",
+    "password_invalid": "The password must have 8 to 128 characters.",
+    "player_name_invalid": "3 to 24 letters, digits, spaces, _ or -.",
+    "cannot_change_own_account": "You can't ban yourself or take your own admin role."
   },
   "fields": {
     "required": "Required",
@@ -527,6 +540,132 @@
       "player": "Player by name",
       "tribe": "Tribe by name",
       "report": "Report (code from a shared link)"
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "save": "Save",
+    "saved": "Saved.",
+    "cancel": "Cancel",
+    "search": "Search",
+    "prev": "Previous",
+    "next": "Next",
+    "searchPlayers": "Player name…",
+    "searchAccounts": "Email or player name…",
+    "logEmpty": "No changes yet.",
+    "logWhen": "When",
+    "logWho": "Admin",
+    "logWhat": "Action",
+    "logTarget": "Target",
+    "logDetails": "Details",
+    "nav": {
+      "overview": "Overview",
+      "worlds": "Worlds",
+      "accounts": "Accounts",
+      "log": "Change log",
+      "game": "Back to the game"
+    },
+    "overview": {
+      "title": "Overview",
+      "accounts": "Accounts",
+      "accountsLastDay": "New in the last 24 h",
+      "players": "Players in all worlds",
+      "worlds": "Worlds",
+      "bannedAccounts": "Banned now",
+      "admins": "Admins"
+    },
+    "world": {
+      "create": "New world",
+      "basics": "Basics",
+      "name": "Name",
+      "openForJoin": "Open for new players",
+      "startsAt": "Starts",
+      "endsAt": "Ends (optional)",
+      "mapSize": "Map size (tiles per side)",
+      "mapSizeHint": "100 to 2000. Can only grow once players are in.",
+      "mapSizeLocked": "Players are in: the map can only grow.",
+      "configVersion": "Balance version",
+      "protection": "Beginner protection (hours)",
+      "multipliers": "Speeds and multipliers",
+      "multipliersHint": "Multipliers on the base balance values: 1 = normal, 2 = twice as fast, 0.5 = half. The world speed multiplies all the others.",
+      "m": {
+        "speed": "World speed",
+        "unitSpeed": "Army speed",
+        "recruitSpeed": "Recruiting speed",
+        "buildSpeed": "Building speed",
+        "productionSpeed": "Production",
+        "traderSpeed": "Merchant speed",
+        "researchSpeed": "Research speed",
+        "allegianceSpeed": "Allegiance regain",
+        "crownCost": "Gold crown cost"
+      },
+      "mHint": {
+        "speed": "Everything: production, building, recruiting, armies.",
+        "unitSpeed": "How fast armies move on the map.",
+        "recruitSpeed": "Training time of units.",
+        "buildSpeed": "Construction time of buildings.",
+        "productionSpeed": "Resources per hour.",
+        "traderSpeed": "How fast merchants travel.",
+        "researchSpeed": "Smithy research time.",
+        "allegianceSpeed": "How fast villages regain allegiance.",
+        "crownCost": "Resources needed for one gold crown."
+      },
+      "players": "Players",
+      "villages": "Villages",
+      "abandoned": "Barbarian villages",
+      "abandonedShort": "barbarian",
+      "status": "Status",
+      "open": "Open",
+      "closed": "Closed",
+      "playerList": "Players in this world"
+    },
+    "player": {
+      "name": "Player",
+      "joined": "Joined",
+      "rename": "Rename",
+      "world": "World"
+    },
+    "account": {
+      "email": "Email",
+      "players": "Players",
+      "role": "Role",
+      "created": "Registered",
+      "status": "Status",
+      "banned": "Banned",
+      "active": "Active",
+      "language": "Language",
+      "until": "until {date}",
+      "forever": "permanently",
+      "actions": "Actions",
+      "selfHint": "This is your own account: you can only change its password here.",
+      "ban": "Ban",
+      "unban": "Lift the ban",
+      "reason": "Reason",
+      "days": "Days (empty = permanently)",
+      "makeAdmin": "Make admin",
+      "removeAdmin": "Remove admin role",
+      "password": "Password",
+      "newPassword": "New password (at least 8 characters)",
+      "setPassword": "Set password"
+    },
+    "role": {
+      "PLAYER": "Player",
+      "ADMIN": "Admin"
+    },
+    "done": {
+      "banned": "The account is banned and logged out.",
+      "unbanned": "The ban is lifted.",
+      "role": "Role changed.",
+      "password": "Password changed."
+    },
+    "action": {
+      "world_created": "World created",
+      "world_updated": "World settings changed",
+      "account_banned": "Account banned",
+      "account_unbanned": "Ban lifted",
+      "account_role": "Role changed",
+      "account_password": "Password changed",
+      "player_renamed": "Player renamed"
     }
   }
 }

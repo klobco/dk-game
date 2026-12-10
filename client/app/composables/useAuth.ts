@@ -3,6 +3,7 @@ export interface Me {
   email: string
   locale: string
   skin: string
+  admin: boolean
 }
 
 export function useAuth() {

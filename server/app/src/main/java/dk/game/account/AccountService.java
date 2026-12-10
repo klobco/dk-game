@@ -1,5 +1,6 @@
 package dk.game.account;
 
+import dk.game.admin.AdminBootstrap;
 import dk.game.common.GameException;
 import java.time.Clock;
 import java.util.Locale;
@@ -13,11 +14,14 @@ public class AccountService {
     private final AccountRepository accounts;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
+    private final AdminBootstrap admins;
 
-    public AccountService(AccountRepository accounts, PasswordEncoder passwordEncoder, Clock clock) {
+    public AccountService(AccountRepository accounts, PasswordEncoder passwordEncoder, Clock clock,
+                          AdminBootstrap admins) {
         this.accounts = accounts;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
+        this.admins = admins;
     }
 
     @Transactional
@@ -27,6 +31,9 @@ public class AccountService {
             throw GameException.conflict("email_taken");
         }
         Account account = new Account(normalized, passwordEncoder.encode(password), locale, clock.instant());
+        if (admins.isListed(normalized)) {
+            account.setRole(Account.ROLE_ADMIN);
+        }
         return accounts.save(account);
     }
 

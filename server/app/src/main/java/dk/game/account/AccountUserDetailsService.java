@@ -10,15 +10,17 @@ import org.springframework.stereotype.Service;
 public class AccountUserDetailsService implements UserDetailsService {
 
     private final AccountRepository accounts;
+    private final java.time.Clock clock;
 
-    public AccountUserDetailsService(AccountRepository accounts) {
+    public AccountUserDetailsService(AccountRepository accounts, java.time.Clock clock) {
         this.accounts = accounts;
+        this.clock = clock;
     }
 
     @Override
     public UserDetails loadUserByUsername(String email) {
         return accounts.findByEmail(email.trim().toLowerCase(Locale.ROOT))
-                .map(AccountPrincipal::from)
+                .map(a -> AccountPrincipal.from(a, clock.instant()))
                 .orElseThrow(() -> new UsernameNotFoundException("No account"));
     }
 }
