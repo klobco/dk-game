@@ -78,8 +78,12 @@
     "populationUnits": "Jednotky",
     "populationFree": "Voľné",
     "inStore": "V sklade: {amount} z {capacity}",
-    "nextLevels": "Ďalšie úrovne",
-    "levelShort": "Úroveň"
+    "nextLevels": "Ďalšia úroveň",
+    "levelShort": "Úroveň",
+    "nextLevel": "Úroveň {level}",
+    "now": "Teraz",
+    "upgradeInKeep": "Budovy sa stavajú a vylepšujú iba v budove {building}.",
+    "inLine": "čaká"
   },
   "resources": {
     "timber": "Drevo",
@@ -202,9 +206,6 @@
     "west": "Západ",
     "east": "Východ",
     "centre": "Stred ({x}{'|'}{y})",
-    "legendOwn": "Tvoje dediny",
-    "legendOther": "Iní hráči",
-    "legendAbandoned": "Opustené",
     "abandoned": "Opustená dedina",
     "owner": "Vlastník: {name}",
     "yours": "tvoja dedina",
@@ -212,7 +213,16 @@
     "distance": "Vzdialenosť: {n} políčok",
     "openVillage": "Otvoriť dedinu",
     "points": "{points} bodov",
-    "protected": "ochrana začiatočníka"
+    "protected": "ochrana začiatočníka",
+    "legend": {
+      "current": "Táto dedina",
+      "own": "Tvoje dediny",
+      "other": "Iní hráči",
+      "abandoned": "Opustené"
+    },
+    "dragHint": "Podrž tlačidlo myši (alebo prst) a ťahaj, mapa sa posunie. Kliknutím na políčko zobrazíš detail.",
+    "centreMap": "Centrovať mapu",
+    "backHome": "Späť na moju dedinu"
   },
   "army": {
     "movements": "Vojsko na ceste",

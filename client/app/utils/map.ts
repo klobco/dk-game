@@ -1,4 +1,4 @@
-// Helpers for the map view. The server sends villages in a square around (x, y); the client lays out the grid.
+// Helpers for the map view. The server sends villages in a square around (x, y); the client places them.
 
 export interface MapVillage {
   id: number
@@ -13,28 +13,6 @@ export interface MapVillage {
   protectedPlayer: boolean
 }
 
-export interface MapTile {
-  x: number
-  y: number
-  inside: boolean
-  village: MapVillage | null
-}
-
-// Rows of tiles from top (smallest y) to bottom, each row left to right.
-export function buildGrid(cx: number, cy: number, radius: number, mapSize: number, villages: MapVillage[]): MapTile[][] {
-  const byPos = new Map(villages.map(v => [`${v.x}:${v.y}`, v]))
-  const rows: MapTile[][] = []
-  for (let y = cy - radius; y <= cy + radius; y++) {
-    const row: MapTile[] = []
-    for (let x = cx - radius; x <= cx + radius; x++) {
-      const inside = x >= 0 && y >= 0 && x < mapSize && y < mapSize
-      row.push({ x, y, inside, village: byPos.get(`${x}:${y}`) ?? null })
-    }
-    rows.push(row)
-  }
-  return rows
-}
-
 // Same formula as dk.game.rules.MapRules.distance on the server.
 export function distance(x1: number, y1: number, x2: number, y2: number): number {
   return Math.hypot(x2 - x1, y2 - y1)
@@ -43,4 +21,53 @@ export function distance(x1: number, y1: number, x2: number, y2: number): number
 export function clampCoord(value: number, mapSize: number): number {
   if (!Number.isFinite(value)) return Math.floor(mapSize / 2)
   return Math.min(mapSize - 1, Math.max(0, Math.round(value)))
+}
+
+// Colours of villages on the map and the minimap. Kinds match the server's minimap codes (1 own, 2 other,
+// 3 abandoned); `current` is the village the player is looking from.
+export type VillageKind = 'current' | 'own' | 'other' | 'abandoned'
+
+export const MAP_COLOURS: Record<VillageKind, string> = {
+  current: '#ffffff',
+  own: '#f2c40c',
+  other: '#8b3d0b',
+  abandoned: '#9a9a9a',
+}
+
+export const MINIMAP_KINDS: Record<number, VillageKind> = { 1: 'own', 2: 'other', 3: 'abandoned' }
+
+export function villageKind(v: Pick<MapVillage, 'id' | 'own' | 'abandoned'>, currentId: number | null): VillageKind {
+  if (currentId != null && v.id === currentId) return 'current'
+  if (v.own) return 'own'
+  return v.abandoned ? 'abandoned' : 'other'
+}
+
+// Purely decorative scenery for empty tiles. Derived from the coordinates only, so every player sees the
+// same landscape; it has no effect on the game.
+export type Scenery = 'forest' | 'lake' | null
+
+export function scenery(x: number, y: number): Scenery {
+  let h = (x * 374761393 + y * 668265263) | 0
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  h = (h ^ (h >>> 16)) >>> 0
+  const r = h % 1000
+  if (r < 110) return 'forest'
+  if (r < 125) return 'lake'
+  return null
+}
+
+// The main map loads villages in square blocks so panning only fetches what comes into view.
+export const BLOCK = 20
+
+export function blockKey(bx: number, by: number) {
+  return `${bx}:${by}`
+}
+
+// Blocks that cover the tiles from (x1, y1) to (x2, y2), inclusive.
+export function blocksFor(x1: number, y1: number, x2: number, y2: number): { bx: number; by: number }[] {
+  const out: { bx: number; by: number }[] = []
+  for (let by = Math.floor(y1 / BLOCK); by <= Math.floor(y2 / BLOCK); by++) {
+    for (let bx = Math.floor(x1 / BLOCK); bx <= Math.floor(x2 / BLOCK); bx++) out.push({ bx, by })
+  }
+  return out
 }

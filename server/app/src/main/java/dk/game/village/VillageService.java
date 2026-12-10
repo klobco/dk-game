@@ -148,7 +148,7 @@ public class VillageService {
         return toView(lockOwn(accountId, villageId));
     }
 
-    /** One building's screen: what it does now and over the next levels. */
+    /** One building's screen: what it does now and at the next level it would get (after the queue). */
     @Transactional
     public BuildingDetail buildingDetail(long accountId, long villageId, BuildingType type) {
         Settled s = lockOwn(accountId, villageId);
@@ -159,13 +159,12 @@ public class VillageService {
         int queuedLevel = queued.getOrDefault(type, 0);
         int keepAfterQueue = queued.getOrDefault(BuildingType.KEEP, 0);
         int max = config.building(type).maxLevel();
-        List<BuildingDetail.Row> rows = new ArrayList<>();
-        for (int l = queuedLevel + 1; l <= Math.min(max, queuedLevel + 5); l++) {
-            rows.add(new BuildingDetail.Row(l, config.effectAt(type, l, speed), config.upgradeCost(type, l),
-                    config.buildSeconds(type, l, keepAfterQueue, speed), config.populationForLevel(type, l)));
-        }
+        int l = queuedLevel + 1;
+        BuildingDetail.Row next = l > max ? null : new BuildingDetail.Row(l, config.effectAt(type, l, speed),
+                config.upgradeCost(type, l), config.buildSeconds(type, l, keepAfterQueue, speed),
+                config.populationForLevel(type, l));
         return new BuildingDetail(type.key(), level, queuedLevel, max, GameConfig.effectKey(type),
-                config.effectAt(type, level, speed), rows);
+                config.effectAt(type, level, speed), next);
     }
 
     /** Building levels after every queued order finishes. */

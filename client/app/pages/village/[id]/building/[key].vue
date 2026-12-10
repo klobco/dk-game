@@ -20,7 +20,7 @@ async function loadDetail() {
   }
 }
 onMounted(loadDetail)
-// The queued level changes the upcoming rows; reload them when the village changes it.
+// The queued level changes the next level shown; reload them when the village changes it.
 watch(() => building.value?.queuedLevel, loadDetail)
 
 function effectValue(value: number) {
@@ -41,7 +41,7 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
 
 <template>
   <div v-if="village && building">
-    <BuildingHeader :building="building" />
+    <BuildingHeader :building="building" :upgradable="key === 'keep'" />
 
     <template v-if="key === 'keep'">
       <BuildQueue />
@@ -91,24 +91,29 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
         {{ t('village.inStore', { amount: Math.floor(current[produces]), capacity: village.storageCapacity }) }}
       </p>
 
-      <h2 v-if="detail.upcoming.length" class="spaced">{{ t('village.nextLevels') }}</h2>
-      <table v-if="detail.upcoming.length" class="table">
-        <thead>
-          <tr><th>{{ t('village.levelShort') }}</th><th>{{ t(`effects.${detail.effect}`) }}</th><th>{{ t('village.nextCost') }}</th><th>⏱</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in detail.upcoming" :key="row.level">
-            <td>{{ row.level }}</td>
-            <td><strong>{{ effectValue(row.value) }}</strong></td>
-            <td>
-              <div class="costs">
-                <span v-for="r in RESOURCE_KEYS" :key="r"><GameIcon :name="`resource.${r}`" :size="14" /> {{ row.cost[r] }}</span>
-              </div>
-            </td>
-            <td>{{ formatDuration(row.buildSeconds) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <template v-if="detail.next">
+        <h2 class="spaced">{{ t('village.nextLevels') }}</h2>
+        <table class="table next">
+          <tbody>
+            <tr>
+              <th>{{ t(`effects.${detail.effect}`) }}</th>
+              <td>
+                {{ t('village.now') }}: {{ effectValue(detail.currentValue) }}
+                → <strong>{{ t('village.nextLevel', { level: detail.next.level }) }}: {{ effectValue(detail.next.value) }}</strong>
+              </td>
+            </tr>
+            <tr>
+              <th>{{ t('village.nextCost') }}</th>
+              <td>
+                <div class="costs">
+                  <span v-for="r in RESOURCE_KEYS" :key="r"><GameIcon :name="`resource.${r}`" :size="14" /> {{ detail.next.cost[r] }}</span>
+                  <span>⏱ {{ formatDuration(detail.next.buildSeconds) }}</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
     </template>
   </div>
   <p v-else-if="village" class="muted">{{ t('errors.unknown_building') }}</p>
@@ -125,5 +130,6 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
 .effect-now { font-size: 1.1rem; }
 .table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
 .table th, .table td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table.next th { width: 40%; }
 .costs { display: flex; flex-wrap: wrap; gap: .2rem .6rem; }
 </style>

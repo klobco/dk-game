@@ -1,22 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { buildGrid, clampCoord, distance, type MapVillage } from '../app/utils/map'
+import { blocksFor, clampCoord, distance, scenery, villageKind, type MapVillage } from '../app/utils/map'
 
 const v: MapVillage = { id: 7, x: 10, y: 11, name: 'A', playerId: 1, playerName: 'P', own: true, abandoned: false, points: 60, protectedPlayer: false }
 
-describe('map grid', () => {
-  it('lays out a square around the centre with villages in place', () => {
-    const rows = buildGrid(10, 10, 1, 500, [v])
-    expect(rows).toHaveLength(3)
-    expect(rows[0]!.map(t => t.x)).toEqual([9, 10, 11])
-    expect(rows[0]![0]!.y).toBe(9)
-    expect(rows[2]![1]!.village?.id).toBe(7)
-    expect(rows[1]![1]!.village).toBeNull()
+describe('map helpers', () => {
+  it('colours villages by who owns them', () => {
+    expect(villageKind(v, 7)).toBe('current')
+    expect(villageKind(v, 8)).toBe('own')
+    expect(villageKind({ ...v, own: false }, null)).toBe('other')
+    expect(villageKind({ ...v, own: false, abandoned: true }, null)).toBe('abandoned')
   })
 
-  it('marks tiles outside the world', () => {
-    const rows = buildGrid(0, 0, 1, 500, [])
-    expect(rows[0]![0]!.inside).toBe(false)
-    expect(rows[1]![1]!.inside).toBe(true)
+  it('finds the blocks that cover an area', () => {
+    expect(blocksFor(0, 0, 19, 19)).toEqual([{ bx: 0, by: 0 }])
+    expect(blocksFor(15, 38, 25, 41)).toEqual([{ bx: 0, by: 1 }, { bx: 1, by: 1 }, { bx: 0, by: 2 }, { bx: 1, by: 2 }])
+  })
+
+  it('places the same scenery for everyone, on a minority of tiles', () => {
+    expect(scenery(12, 34)).toBe(scenery(12, 34))
+    let decorated = 0
+    for (let x = 0; x < 100; x++) for (let y = 0; y < 100; y++) if (scenery(x, y)) decorated++
+    expect(decorated).toBeGreaterThan(500)
+    expect(decorated).toBeLessThan(2500)
   })
 
   it('measures and clamps', () => {

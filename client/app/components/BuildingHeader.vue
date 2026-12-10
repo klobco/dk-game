@@ -3,10 +3,11 @@ import { RESOURCE_KEYS, canAfford } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
 import type { Building } from '~/utils/village'
 
-// Top of every building screen: picture, name, level, what it does and the upgrade button.
-const props = defineProps<{ building: Building }>()
+// Top of every building screen: picture, name, level and what it does. Buildings are built and upgraded
+// only from the Keep, so only the Keep screen passes `upgradable` and shows cost and button.
+const props = defineProps<{ building: Building; upgradable?: boolean }>()
 const { t } = useI18n()
-const { current, busy, act } = useVillageState()
+const { village, current, busy, act } = useVillageState()
 const b = computed(() => props.building)
 
 const canUpgrade = computed(() =>
@@ -32,6 +33,13 @@ function upgrade() {
         </span>
       </p>
       <p v-else-if="!b.nextCost" class="muted">{{ t('village.maxed') }}</p>
+      <p v-else-if="!upgradable" class="muted">
+        <i18n-t keypath="village.upgradeInKeep" tag="span">
+          <template #building>
+            <NuxtLink v-if="village" :to="`/village/${village.id}/building/keep`">{{ t('buildings.keep.name') }}</NuxtLink>
+          </template>
+        </i18n-t>
+      </p>
       <div v-else-if="current" class="cost">
         <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < b.nextCost[key] }">
           <GameIcon :name="`resource.${key}`" :size="16" :label="t(`resources.${key}`)" /> {{ b.nextCost[key] }}

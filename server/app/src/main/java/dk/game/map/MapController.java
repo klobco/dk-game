@@ -22,4 +22,11 @@ public class MapController {
                                    @RequestParam(defaultValue = "7") int radius) {
         return mapService.area(principal.accountId(), worldId, x, y, radius);
     }
+
+    @GetMapping("/api/worlds/{worldId}/minimap")
+    public MapService.MiniMap minimap(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long worldId,
+                                      @RequestParam int x, @RequestParam int y,
+                                      @RequestParam(defaultValue = "50") int radius) {
+        return mapService.minimap(principal.accountId(), worldId, x, y, radius);
+    }
 }

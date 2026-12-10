@@ -51,6 +51,24 @@ class MapFlowTest {
     }
 
     @Test
+    void minimapShowsVillagesAsColouredDots() throws Exception {
+        Joined me = join("Minimapper");
+        Joined other = join("MiniNeighbour");
+        String mine = "[" + me.x() + "," + me.y() + ",1]";
+        String theirs = "[" + other.x() + "," + other.y() + ",2]";
+        String body = mvc.perform(get("/api/worlds/1/minimap").param("x", "" + me.x()).param("y", "" + me.y())
+                        .param("radius", "50").session(me.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.radius").value(50))
+                .andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(body.replace(" ", "")).contains(mine).contains(theirs);
+        mvc.perform(get("/api/worlds/1/minimap").param("x", "250").param("y", "250").param("radius", "61")
+                        .session(me.session()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_radius"));
+    }
+
+    @Test
     void radiusIsLimitedAndOnlyPlayersOfTheWorldCanLook() throws Exception {
         Joined me = join("Limiter");
         mvc.perform(get("/api/worlds/1/map").param("x", "250").param("y", "250").param("radius", "16")

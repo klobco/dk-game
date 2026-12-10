@@ -186,8 +186,8 @@ class BuildFlowTest {
                 .andExpect(jsonPath("$.level").value(1))
                 .andExpect(jsonPath("$.queuedLevel").value(2))
                 .andExpect(jsonPath("$.currentValue").value(30.0))
-                .andExpect(jsonPath("$.upcoming[0].level").value(3))
-                .andExpect(jsonPath("$.upcoming.length()").value(5));
+                .andExpect(jsonPath("$.next.level").value(3))
+                .andExpect(jsonPath("$.next.value").value(org.hamcrest.Matchers.greaterThan(30.0)));
         mvc.perform(get("/api/villages/" + villageId + "/buildings/granary").session(session))
                 .andExpect(jsonPath("$.effect").value("population_cap"))
                 .andExpect(jsonPath("$.currentValue").value(240.0));
