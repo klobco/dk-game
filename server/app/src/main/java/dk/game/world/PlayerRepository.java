@@ -18,6 +18,9 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
     @Query("select p from Player p where p.id = ?1")
     Optional<Player> findByIdForUpdate(long id);
 
+    @Query("select p from Player p where p.worldId = ?1 and lower(p.name) = lower(?2)")
+    Optional<Player> findByName(long worldId, String name);
+
     @Query("select count(p) > 0 from Player p where p.worldId = ?1 and lower(p.name) = lower(?2)")
     boolean nameTaken(long worldId, String name);
 }

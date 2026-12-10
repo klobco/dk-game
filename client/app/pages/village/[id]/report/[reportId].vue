@@ -23,5 +23,6 @@ onMounted(async () => {
   <section v-if="report" class="report">
     <p><NuxtLink :to="`/village/${route.params.id}/reports`">← {{ t('reports.title') }}</NuxtLink></p>
     <ReportBody :report="report" />
+    <ReportSharePanel :report="report" />
   </section>
 </template>

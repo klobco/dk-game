@@ -38,6 +38,16 @@ export interface ReportView {
   happenedAt: string
   read: boolean
   data: any
+  forwardedBy?: string | null
+  hidden?: string[]
+}
+
+// Parts a player can hide before sharing or forwarding a report, by report type.
+export function hideableParts(kind: string): string[] {
+  if (BATTLE_KINDS.includes(kind)) return ['attackerUnits', 'attackerLosses', 'defenderUnits', 'defenderLosses', 'loot']
+  if (kind.startsWith('support_')) return ['units']
+  if (kind.startsWith('trade_')) return ['goods']
+  return []
 }
 
 export const BATTLE_KINDS: string[] = ['attack_won', 'attack_lost', 'defense_won', 'defense_lost']

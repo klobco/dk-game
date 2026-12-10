@@ -202,7 +202,9 @@
     "offer_too_small": "Ponuka už nemá toľko dávok.",
     "not_enough_crowns": "Na tohto vyslanca nemáš dosť zlatých korún.",
     "manor_required": "Najprv postav Panské sídlo.",
-    "envoy_too_far": "Vyslanci nemôžu cestovať tak ďaleko."
+    "envoy_too_far": "Vyslanci nemôžu cestovať tak ďaleko.",
+    "unknown_report_part": "Túto časť správy nemožno skryť.",
+    "cannot_forward_to_self": "Správu nemôžeš preposlať sám sebe."
   },
   "fields": {
     "required": "Povinné",
@@ -363,7 +365,31 @@
     "count": "Počet",
     "sender": "Odosielateľ",
     "receiver": "Príjemca",
-    "tradeLost": "Nezmestilo sa do skladu:"
+    "tradeLost": "Nezmestilo sa do skladu:",
+    "hiddenPart": "Skryté",
+    "forwardedBy": "Preposlal {name}",
+    "share": {
+      "title": "Zdieľať",
+      "hide": "Pred zdieľaním skryť",
+      "createLink": "Vytvoriť odkaz",
+      "link": "Odkaz",
+      "copy": "Kopírovať",
+      "copied": "Skopírované",
+      "playerName": "Meno hráča",
+      "forward": "Preposlať",
+      "forwarded": "Odoslané hráčovi {name}.",
+      "publicTitle": "Zdieľaná správa",
+      "playToo": "Hraj aj ty",
+      "part": {
+        "attackerUnits": "Vojsko útočníka",
+        "attackerLosses": "Straty útočníka",
+        "defenderUnits": "Vojsko obrancu",
+        "defenderLosses": "Straty obrancu",
+        "loot": "Korisť",
+        "units": "Vojsko",
+        "goods": "Tovar"
+      }
+    }
   },
   "ranking": {
     "title": "Rebríček",

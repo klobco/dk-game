@@ -43,9 +43,9 @@ function when(iso: string) {
     <p v-if="reports && !shown.length" class="muted">{{ t('reports.empty') }}</p>
     <ul v-else-if="reports" class="report-list">
       <li v-for="r in shown" :key="r.id">
-        <NuxtLink :to="`/village/${route.params.id}/report/${r.id}`" class="report-row" :class="{ unread: !r.read }">
+        <NuxtLink :to="`/village/${route.params.id}/report/${r.id}`" class="report-row" :class="{ 'is-unread': !r.read }">
           <span class="dot" :class="reportTone(r.kind)" />
-          <span class="title">{{ title(r) }}</span>
+          <span class="title">{{ title(r) }}<small v-if="r.forwardedBy" class="muted"> · {{ t('reports.forwardedBy', { name: r.forwardedBy }) }}</small></span>
           <small class="muted">{{ when(r.happenedAt) }}</small>
         </NuxtLink>
       </li>
@@ -59,7 +59,7 @@ function when(iso: string) {
 .tabs button.active { background: var(--panel); border-color: var(--line); font-weight: 600; }
 .report-list { list-style: none; padding: 0; display: grid; gap: .5rem; }
 .report-row { display: flex; gap: .6rem; align-items: center; text-decoration: none; color: inherit; flex-wrap: wrap; }
-.report-row.unread .title { font-weight: 700; }
+.report-row.is-unread .title { font-weight: 700; }
 .title { flex: 1; min-width: 12rem; }
 .dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
 .dot.good { background: #3f6a3a; }

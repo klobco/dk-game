@@ -202,7 +202,9 @@
     "offer_too_small": "The offer doesn't have that many lots left.",
     "not_enough_crowns": "Not enough gold crowns for this Envoy.",
     "manor_required": "You need a Manor first.",
-    "envoy_too_far": "Envoys can't travel that far."
+    "envoy_too_far": "Envoys can't travel that far.",
+    "unknown_report_part": "That part of a report can't be hidden.",
+    "cannot_forward_to_self": "You can't forward a report to yourself."
   },
   "fields": {
     "required": "Required",
@@ -363,7 +365,31 @@
     "count": "Count",
     "sender": "Sender",
     "receiver": "Receiver",
-    "tradeLost": "Did not fit into the storehouse:"
+    "tradeLost": "Did not fit into the storehouse:",
+    "hiddenPart": "Hidden",
+    "forwardedBy": "Forwarded by {name}",
+    "share": {
+      "title": "Share",
+      "hide": "Hide before sharing",
+      "createLink": "Create link",
+      "link": "Link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "playerName": "Player name",
+      "forward": "Forward",
+      "forwarded": "Sent to {name}.",
+      "publicTitle": "Shared report",
+      "playToo": "Play the game too",
+      "part": {
+        "attackerUnits": "Attacker's army",
+        "attackerLosses": "Attacker's losses",
+        "defenderUnits": "Defender's army",
+        "defenderLosses": "Defender's losses",
+        "loot": "Loot",
+        "units": "Troops",
+        "goods": "Goods"
+      }
+    }
   },
   "ranking": {
     "title": "Ranking",
