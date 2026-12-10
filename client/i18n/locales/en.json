@@ -89,9 +89,9 @@
     "allegiance": "Allegiance"
   },
   "resources": {
-    "timber": "Timber",
-    "stone": "Stone",
-    "ore": "Ore"
+    "timber": "Wood",
+    "stone": "Clay",
+    "ore": "Iron"
   },
   "buildings": {
     "keep": {
@@ -100,15 +100,15 @@
     },
     "sawmill": {
       "name": "Sawmill",
-      "description": "Produces timber."
+      "description": "Produces wood."
     },
     "quarry": {
-      "name": "Quarry",
-      "description": "Produces stone."
+      "name": "Clay Pit",
+      "description": "Digs clay."
     },
     "mine": {
-      "name": "Mine",
-      "description": "Produces ore."
+      "name": "Iron Mine",
+      "description": "Mines iron."
     },
     "storehouse": {
       "name": "Storehouse",
@@ -411,7 +411,9 @@
     "incomingAttacks": "{n} incoming attack(s), the first arrives in {time}.",
     "show": "Show",
     "serverTime": "Server time {time}",
-    "movementsUnderWay": "{n} on the way"
+    "movementsUnderWay": "{n} on the way",
+    "menu": "Game menu",
+    "profile": "Profile"
   },
   "effects": {
     "production_per_hour": "Production",

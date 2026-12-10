@@ -113,10 +113,10 @@ function when(iso: string) {
 .members { margin: 0; }
 .reply { display: grid; gap: .4rem; }
 .reply-actions { display: flex; gap: .5rem; justify-content: space-between; }
-.msg { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
+.msg { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
 .msg-head { display: flex; align-items: center; gap: .5rem; padding: .3rem .5rem; background: var(--panel); border-bottom: 1px solid var(--line); }
 .msg.mine .msg-head { background: #efe3c8; }
 .msg-head small { margin-left: auto; color: var(--muted, #6b5a45); }
 .msg :deep(.msg-body) { padding: .5rem; }
-.link-button { background: none; border: none; color: var(--accent); padding: 0 .2rem; font-size: .85rem; }
+.link-button, .link-button:hover:not(:disabled) { background: none; border: none; box-shadow: none; text-shadow: none; font-weight: 600; color: var(--accent); padding: 0 .2rem; font-size: .85rem; }
 </style>

@@ -631,7 +631,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: .5rem .75rem; margin: .5rem 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: .9rem; }
 .swatch { display: inline-block; width: .9rem; height: .9rem; border: 1px solid rgba(0, 0, 0, .5); vertical-align: middle; }
 .side-col { display: grid; gap: .5rem; align-content: start; }
-.bar { margin: .5rem 0 0; padding: .25rem .5rem; background: var(--panel); border-bottom: 2px solid var(--line); font-size: 1rem; }
+.bar { margin: .5rem 0 0; padding: .25rem .5rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 2px solid var(--line); font-size: 1rem; }
 .jump { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .jump input { width: 4.5rem; }
 .home { justify-self: start; }

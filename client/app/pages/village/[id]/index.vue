@@ -64,7 +64,7 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
       <section class="panel">
         <h3>{{ t('village.production') }}</h3>
         <p v-for="key in RESOURCE_KEYS" :key="key" class="row">
-          <GameIcon :name="`resource.${key}`" :size="18" /> {{ t(`resources.${key}`) }}
+          <GameIcon :name="`resource.${key}`" :size="24" /> {{ t(`resources.${key}`) }}
           <strong>{{ t('village.perHour', { amount: Math.round(village.productionPerHour[key]) }) }}</strong>
         </p>
       </section>
@@ -73,7 +73,7 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
         <h3>{{ t('village.troops') }}</h3>
         <p v-if="!troops.length" class="muted">{{ t('village.noTroops') }}</p>
         <p v-for="u in troops" :key="u.key" class="row">
-          <GameIcon :name="`unit.${u.key}`" :size="18" /> {{ t(`units.${u.key}.name`) }} <strong>{{ u.count }}</strong>
+          <GameIcon :name="`unit.${u.key}`" :size="24" /> {{ t(`units.${u.key}.name`) }} <strong>{{ u.count }}</strong>
         </p>
         <NuxtLink :to="`${base}/troops`">» {{ t('army.sendTroops') }}</NuxtLink>
       </section>
@@ -82,7 +82,7 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
         <h3>{{ t('village.queue') }}</h3>
         <p v-if="!nextBuild" class="muted">{{ t('village.queueEmpty') }}</p>
         <p v-else class="row">
-          <GameIcon :name="`building.${nextBuild.building}`" :size="18" />
+          <GameIcon :name="`building.${nextBuild.building}`" :size="24" />
           {{ t(`buildings.${nextBuild.building}.name`) }} {{ nextBuild.targetLevel }}
           <strong>{{ formatDuration(secondsUntil(nextBuild.finishesAt, now, offset)) }}</strong>
         </p>
@@ -136,8 +136,8 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
   .label { display: none; }
 }
 .panels { display: grid; gap: .6rem; }
-.panel { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .7rem; background: #fffdf7; }
-.panel h3 { font-size: 1rem; margin: 0 0 .3rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+.panel { border: 1px solid var(--frame); border-radius: 4px; padding: 0 .7rem .5rem; background: var(--panel); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); overflow: hidden; }
+.panel h3 { font-size: 1rem; margin: 0 -.7rem .35rem; padding: .25rem .7rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 1px solid var(--frame); }
 .panel p { margin: .2rem 0; }
 .row { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .row strong { margin-left: auto; }

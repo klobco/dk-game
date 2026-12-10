@@ -13,7 +13,11 @@ export function useAuth() {
   const locale = i18n.locale
   const setLocale = (code: 'en' | 'sk' | 'cs') => i18n.setLocale(code)
 
+  const domainLocale = useDomainLocale()
+
+  // On a language domain (hra.cz) the domain decides; elsewhere the account's saved language does.
   async function applyAccountLocale(account: Me) {
+    if (domainLocale.value) return
     if (account.locale !== locale.value) await setLocale(account.locale as 'en' | 'sk' | 'cs')
   }
 

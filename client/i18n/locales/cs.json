@@ -90,8 +90,8 @@
   },
   "resources": {
     "timber": "Dřevo",
-    "stone": "Kámen",
-    "ore": "Ruda"
+    "stone": "Hlína",
+    "ore": "Železo"
   },
   "buildings": {
     "keep": {
@@ -103,12 +103,12 @@
       "description": "Vyrábí dřevo."
     },
     "quarry": {
-      "name": "Lom",
-      "description": "Těží kámen."
+      "name": "Hliniště",
+      "description": "Těží hlínu."
     },
     "mine": {
-      "name": "Důl",
-      "description": "Těží rudu."
+      "name": "Železný důl",
+      "description": "Těží železo."
     },
     "storehouse": {
       "name": "Sklad",
@@ -411,7 +411,9 @@
     "incomingAttacks": "Příchozí útoky: {n}, první dorazí za {time}.",
     "show": "Zobrazit",
     "serverTime": "Serverový čas {time}",
-    "movementsUnderWay": "Na cestě: {n}"
+    "movementsUnderWay": "Na cestě: {n}",
+    "menu": "Herní menu",
+    "profile": "Profil"
   },
   "effects": {
     "production_per_hour": "Produkce",

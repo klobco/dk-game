@@ -126,7 +126,7 @@ onMounted(load)
             <span v-if="!u.nextLevel" class="muted">{{ t('smithy.maxed') }}</span>
             <div v-else class="costs">
               <span v-for="r in RESOURCE_KEYS" :key="r" :class="{ short: current && u.nextCost && current[r] < u.nextCost[r] }">
-                <GameIcon :name="`resource.${r}`" :size="14" /> {{ u.nextCost![r] }}
+                <GameIcon :name="`resource.${r}`" :size="20" /> {{ u.nextCost![r] }}
               </span>
               <span>⏱ {{ formatDuration(u.nextSeconds ?? 0) }}</span>
             </div>

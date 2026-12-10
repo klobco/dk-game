@@ -15,7 +15,7 @@ const keys = computed(() => [...UNIT_ORDER, ...Object.keys(props.counts).filter(
       <thead>
         <tr>
           <th />
-          <th v-for="k in keys" :key="k"><GameIcon :name="`unit.${k}`" :size="22" :label="t(`units.${k}.name`)" :class="{ off: !counts[k] }" /></th>
+          <th v-for="k in keys" :key="k"><GameIcon :name="`unit.${k}`" :size="28" :label="t(`units.${k}.name`)" :class="{ off: !counts[k] }" /></th>
         </tr>
       </thead>
       <tbody>

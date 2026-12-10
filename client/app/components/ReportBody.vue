@@ -68,7 +68,7 @@ const winner = computed(() => {
       </section>
       <section v-else-if="d.attackerWon && d.loot" class="side loot">
         <strong>{{ t('army.loot') }}:</strong>
-        <span v-for="key in RESOURCE_KEYS" :key="key"><GameIcon :name="`resource.${key}`" :size="18" :label="t(`resources.${key}`)" /> {{ d.loot[key] }}</span>
+        <span v-for="key in RESOURCE_KEYS" :key="key"><GameIcon :name="`resource.${key}`" :size="24" :label="t(`resources.${key}`)" /> {{ d.loot[key] }}</span>
         <span class="total">{{ lootTotal }}/{{ d.carryCapacity }}</span>
       </section>
     </template>
@@ -105,11 +105,11 @@ const winner = computed(() => {
         <p v-if="!d.goods" class="loot"><strong>{{ t('army.goods') }}:</strong> <span class="muted hidden-part">{{ t('reports.hiddenPart') }}</span></p>
         <p v-else class="loot">
           <strong>{{ t('army.goods') }}:</strong>
-          <span v-for="key in RESOURCE_KEYS" :key="key"><GameIcon :name="`resource.${key}`" :size="18" :label="t(`resources.${key}`)" /> {{ d.goods[key] }}</span>
+          <span v-for="key in RESOURCE_KEYS" :key="key"><GameIcon :name="`resource.${key}`" :size="24" :label="t(`resources.${key}`)" /> {{ d.goods[key] }}</span>
         </p>
         <p v-if="d.lost && RESOURCE_KEYS.some(k => d.lost[k] > 0)" class="alert">
           {{ t('reports.tradeLost') }}
-          <span v-for="key in RESOURCE_KEYS" v-show="d.lost[key] > 0" :key="key"><GameIcon :name="`resource.${key}`" :size="16" /> {{ d.lost[key] }}</span>
+          <span v-for="key in RESOURCE_KEYS" v-show="d.lost[key] > 0" :key="key"><GameIcon :name="`resource.${key}`" :size="22" /> {{ d.lost[key] }}</span>
         </p>
       </section>
     </template>

@@ -79,7 +79,7 @@ onMounted(load)
       <div class="costs">
         <span>{{ t('manor.perCrown') }}:</span>
         <span v-for="r in RESOURCE_KEYS" :key="r" :class="{ short: current && current[r] < view.crownCost[r] }">
-          <GameIcon :name="`resource.${r}`" :size="14" /> {{ view.crownCost[r].toLocaleString() }}
+          <GameIcon :name="`resource.${r}`" :size="20" /> {{ view.crownCost[r].toLocaleString() }}
         </span>
       </div>
       <div class="row">

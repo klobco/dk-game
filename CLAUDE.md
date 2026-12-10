@@ -15,6 +15,9 @@ Original medieval browser strategy game (villages, buildings, armies, attacks, t
 
 - The server decides everything: costs, timers, battles, resources. The client only displays and sends intents.
 - Every API error is `{ "code": "snake_case_key", "fields": [] }`; the client translates `errors.<code>`. Add the key to all three locale files (a test checks they match).
+- Language comes from the domain (`utils/domainLocale.ts`: .cz Czech, .sk Slovak, .com English, plus `NUXT_PUBLIC_DOMAIN_LOCALES` at build time). There the domain wins over the account's saved language; elsewhere (localhost, test server) the footer shows a language switcher.
+- Resource keys stay `timber`, `stone`, `ore` in code and database, but players see Wood, Clay and Iron (Clay Pit = `quarry`, Iron Mine = `mine`). Don't rename the keys.
+- Look: the village shell uses layout `game` (full-width red top bar, content in `.game-frame`, small footer `GameFooter`). Colours are CSS variables in `assets/main.css` (`--sheet` for screens, `--panel` for boxes inside them, `.bar-head` gradient for section bars).
 - Any user-visible text goes through i18n in EN, SK and CS. Note: `|` in vue-i18n messages is a plural separator; write `{'|'}` for a literal pipe.
 - Resources are lazy: stored amount + `resources_at`, computed with `ResourceCalculator` on read. Never tick them in a job.
 - Every change to a village goes through `VillageService.lockAndSettle` (row lock, then apply everything finished since the last update in time order, then produce up to now). The event worker (`GameWorker`) only wakes villages at `events.due_at`; it never contains game logic of its own.

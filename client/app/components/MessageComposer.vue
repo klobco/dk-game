@@ -59,14 +59,16 @@ defineExpose({ append })
 <style scoped>
 .composer { display: grid; gap: 0; }
 .toolbar { display: flex; flex-wrap: wrap; gap: .2rem; padding: .25rem; background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; }
-.tool { min-width: 2.1rem; height: 2.1rem; padding: 0 .45rem; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font-size: .95rem; line-height: 1; }
+.tool { min-width: 2.1rem; height: 2.1rem; padding: 0 .45rem; background: #fffaf0; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font-size: .95rem; line-height: 1; }
+.tool { text-shadow: none; box-shadow: none; font-weight: 600; }
+.tool:hover:not(:disabled) { background: #f3e4c1; }
 .tool-b { font-weight: 800; }
 .tool-i { font-style: italic; }
 .tool-u { text-decoration: underline; }
 .tool-s { text-decoration: line-through; }
 .tool.preview { margin-left: auto; font-size: .85rem; }
 .tool.active { background: var(--line); }
-textarea, .preview-box { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0 0 6px 6px; padding: .5rem; font: inherit; background: #fff; }
+textarea, .preview-box { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0 0 6px 6px; padding: .5rem; font: inherit; background: #fffaf0; }
 .preview-box { min-height: 6rem; }
 textarea { resize: vertical; }
 </style>
