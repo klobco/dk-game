@@ -84,7 +84,7 @@ class AttackFlowTest {
                 .andExpect(jsonPath("$.movements[0].units").doesNotExist());
 
         clock.advance(travel);
-        // 100 marauders (4500) beat 10 shieldbearers (200); (200/4500)^1.5 = 0.9% -> 1 lost.
+        // 100 marauders (4000) beat 10 shieldbearers (500); (500/4000)^1.5 = 4.4% -> 4 lost.
         village(b)
                 .andExpect(jsonPath("$.units[?(@.key == 'shieldbearer')].home").value(0))
                 .andExpect(jsonPath("$.movements.length()").value(0))
@@ -92,23 +92,23 @@ class AttackFlowTest {
 
         MvcResult attacker = village(a)
                 .andExpect(jsonPath("$.movements[0].direction").value("returning"))
-                .andExpect(jsonPath("$.movements[0].units.marauder").value(99))
-                // 99 marauders carry 1485, but only what B had is taken (plus a little production)
-                .andExpect(jsonPath("$.movements[0].loot.timber").value(org.hamcrest.Matchers.greaterThanOrEqualTo(400.0)))
+                .andExpect(jsonPath("$.movements[0].units.marauder").value(96))
+                // 96 marauders carry 960, shared evenly: 320 of each resource
+                .andExpect(jsonPath("$.movements[0].loot.timber").value(org.hamcrest.Matchers.greaterThanOrEqualTo(300.0)))
                 .andReturn();
         double timberBefore = ((Number) JsonPath.read(attacker.getResponse().getContentAsString(), "$.resources.timber")).doubleValue();
         Duration back = travel(attacker, 0);
 
         clock.advance(back);
         village(a)
-                .andExpect(jsonPath("$.units[?(@.key == 'marauder')].home").value(99))
+                .andExpect(jsonPath("$.units[?(@.key == 'marauder')].home").value(96))
                 .andExpect(jsonPath("$.movements.length()").value(0))
-                .andExpect(jsonPath("$.resources.timber").value(org.hamcrest.Matchers.greaterThanOrEqualTo(timberBefore + 400)));
+                .andExpect(jsonPath("$.resources.timber").value(org.hamcrest.Matchers.greaterThanOrEqualTo(timberBefore + 300)));
 
         mvc.perform(get("/api/worlds/1/reports").session(a.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].kind").value("attack_won"))
-                .andExpect(jsonPath("$[0].data.attackerLost.marauder").value(1))
+                .andExpect(jsonPath("$[0].data.attackerLost.marauder").value(4))
                 .andExpect(jsonPath("$[0].data.defenderUnits.shieldbearer").value(10));
         MvcResult list = mvc.perform(get("/api/worlds/1/reports").session(b.session()))
                 .andExpect(jsonPath("$[0].kind").value("defense_lost"))
@@ -134,8 +134,8 @@ class AttackFlowTest {
         clock.advance(travel);
 
         // The battle happens when the target village is brought up to date (by the worker or a visit).
-        // 40 attack vs 750 defense: (40/750)^1.5 = 1.2% of 50 -> 1 pikeman lost
-        village(b).andExpect(jsonPath("$.units[?(@.key == 'pikeman')].home").value(49));
+        // 125 attack vs 750 defense: (125/750)^1.5 = 6.8% of 50 -> 3 pikemen lost
+        village(b).andExpect(jsonPath("$.units[?(@.key == 'pikeman')].home").value(47));
         village(a)
                 .andExpect(jsonPath("$.movements.length()").value(0))
                 .andExpect(jsonPath("$.units[?(@.key == 'shieldbearer')].home").value(0));
@@ -164,22 +164,22 @@ class AttackFlowTest {
         mvc.perform(get("/api/worlds/1/reports").session(a.session()))
                 .andExpect(jsonPath("$[0].kind").value("support_arrived"));
 
-        // 10 outriders (1200 cavalry attack) meet 20 support + 20 own pikemen (40 * 55 = 2200 vs cavalry).
-        // Defenders win and lose (1200 / 2200)^1.5 = 40%: 8 of the 20 support pikemen.
+        // 10 outriders (1300 cavalry attack) meet 20 support + 20 own pikemen (40 * 45 = 1800 vs cavalry).
+        // Defenders win and lose (1300 / 1800)^1.5 = 61%: 12 of the 20 support pikemen.
         give(b, Map.of(UnitType.PIKEMAN, 20L));
         clock.advance(travel(send(c, "attack", b, Map.of("outrider", 10L)).andReturn(), 0));
         village(b);
         mvc.perform(get("/api/worlds/1/reports").session(b.session()))
                 .andExpect(jsonPath("$[0].kind").value("defense_won"))
                 .andExpect(jsonPath("$[0].data.defenderUnits.pikeman").value(40))
-                .andExpect(jsonPath("$[0].data.defenderLost.pikeman").value(16));
+                .andExpect(jsonPath("$[0].data.defenderLost.pikeman").value(24));
 
         MvcResult helper = village(a)
                 .andExpect(jsonPath("$.stationedAway[0].village.id").value(b.villageId()))
                 .andReturn();
         long stationId = ((Number) JsonPath.read(helper.getResponse().getContentAsString(), "$.stationedAway[0].id")).longValue();
         long left = ((Number) JsonPath.read(helper.getResponse().getContentAsString(), "$.stationedAway[0].units.pikeman")).longValue();
-        assertThat(left).isEqualTo(12);
+        assertThat(left).isEqualTo(8);
 
         MvcResult recalled = mvc.perform(delete("/api/villages/" + a.villageId() + "/stations/" + stationId)
                         .session(a.session()).with(csrf()))

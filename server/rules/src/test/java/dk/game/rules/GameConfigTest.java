@@ -19,10 +19,30 @@ class GameConfigTest {
     }
 
     @Test
-    void upgradeCostGrowsByFactorAndRoundsDown() {
+    void upgradeCostGrowsByFactorPerResourceAndRounds() {
         assertThat(config.upgradeCost(BuildingType.SAWMILL, 1)).isEqualTo(Resources.of(50, 60, 40));
-        // 50 * 1.25 = 62.5 -> 62
-        assertThat(config.upgradeCost(BuildingType.SAWMILL, 2)).isEqualTo(Resources.of(62, 75, 50));
+        // 50 * 1.25 = 62.5 -> 63, 60 * 1.275 = 76.5 -> 77, 40 * 1.245 = 49.8 -> 50
+        assertThat(config.upgradeCost(BuildingType.SAWMILL, 2)).isEqualTo(Resources.of(63, 77, 50));
+    }
+
+    @Test
+    void storehouseHoldsFourHundredThousandAtTheTop() {
+        int max = config.building(BuildingType.STOREHOUSE).maxLevel();
+        assertThat(config.storageCapacity(Map.of(BuildingType.STOREHOUSE, max))).isEqualTo(400_000);
+        assertThat(config.populationCap(Map.of(BuildingType.GRANARY, 30))).isEqualTo(24_000);
+    }
+
+    @Test
+    void worldMultipliersScaleCostsAndStorage() {
+        GameConfig scaled = config.scaled(1.5, 2, 1.1);
+        assertThat(config.scaled(1, 1, 1)).isSameAs(config);
+        assertThat(scaled.upgradeCost(BuildingType.SAWMILL, 1)).isEqualTo(Resources.of(75, 90, 60));
+        assertThat(scaled.unit(UnitType.PIKEMAN).cost())
+                .isEqualTo(config.unit(UnitType.PIKEMAN).cost().times(2));
+        assertThat(scaled.storageCapacity(Map.of(BuildingType.STOREHOUSE, 30))).isEqualTo(440_000);
+        // Untouched: the Granary and unit speeds.
+        assertThat(scaled.populationCap(Map.of(BuildingType.GRANARY, 30))).isEqualTo(24_000);
+        assertThat(scaled.unit(UnitType.SCOUT).minutesPerTile()).isEqualTo(config.unit(UnitType.SCOUT).minutesPerTile());
     }
 
     @Test

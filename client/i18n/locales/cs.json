@@ -655,7 +655,7 @@
       "configVersion": "Verze vyvážení",
       "protection": "Ochrana začátečníka (hodiny)",
       "multipliers": "Rychlosti a násobiče",
-      "multipliersHint": "Násobiče základních hodnot: 1 = normálně, 2 = dvakrát rychleji, 0,5 = poloviční. Rychlost světa násobí všechny ostatní.",
+      "multipliersHint": "Násobiče základních hodnot: 1 = normálně, 2 = dvakrát rychleji (nebo dvakrát víc), 0,5 = poloviční. Rychlost světa násobí všechny rychlosti; ceny a skladiště na ní nezávisí.",
       "m": {
         "speed": "Rychlost světa",
         "unitSpeed": "Rychlost vojska",
@@ -665,7 +665,10 @@
         "traderSpeed": "Rychlost obchodníků",
         "researchSpeed": "Rychlost výzkumu",
         "allegianceSpeed": "Obnova oddanosti",
-        "crownCost": "Cena zlaté koruny"
+        "crownCost": "Cena zlaté koruny",
+        "buildCost": "Cena budov",
+        "unitCost": "Cena jednotek",
+        "storageCapacity": "Kapacita skladiště"
       },
       "mHint": {
         "speed": "Vše: těžba, stavění, verbování, vojsko.",
@@ -676,7 +679,10 @@
         "traderSpeed": "Jak rychle cestují obchodníci.",
         "researchSpeed": "Doba výzkumu v kovárně.",
         "allegianceSpeed": "Jak rychle vesnice obnovují oddanost.",
-        "crownCost": "Suroviny na jednu zlatou korunu."
+        "crownCost": "Suroviny na jednu zlatou korunu.",
+        "buildCost": "Suroviny na stavbu budov (1,1 = o 10 % víc).",
+        "unitCost": "Suroviny na verbování jednotek.",
+        "storageCapacity": "Kolik pojme skladiště (při 1 je na nejvyšším stupni 400 000)."
       },
       "players": "Hráči",
       "villages": "Vesnice",

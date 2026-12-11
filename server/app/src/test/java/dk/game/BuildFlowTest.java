@@ -72,11 +72,11 @@ class BuildFlowTest {
 
     @Test
     void upgradeFinishesAfterBuildTimeAndProductionRises() throws Exception {
-        // Sawmill 2 costs 62/75/50 and takes 600 * 1.2 * 0.95 (Keep 1) = 684 s.
+        // Sawmill 2 costs 63/77/50 (each resource has its own growth) and takes 600 * 1.2 * 0.95 (Keep 1) = 684 s.
         build("sawmill")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.resources.timber").value(438.0))
-                .andExpect(jsonPath("$.resources.stone").value(425.0))
+                .andExpect(jsonPath("$.resources.timber").value(437.0))
+                .andExpect(jsonPath("$.resources.stone").value(423.0))
                 .andExpect(jsonPath("$.buildQueue.length()").value(1))
                 .andExpect(jsonPath("$.buildQueue[0].targetLevel").value(2))
                 .andExpect(jsonPath("$.buildings[?(@.key == 'sawmill')].level").value(1))
@@ -90,8 +90,8 @@ class BuildFlowTest {
                 .andExpect(jsonPath("$.buildings[?(@.key == 'sawmill')].level").value(2))
                 .andExpect(jsonPath("$.buildQueue.length()").value(0))
                 .andExpect(jsonPath("$.productionPerHour.timber").value(34.89))
-                // 438 + 30/h * 684 s = 443.7, shown rounded down
-                .andExpect(jsonPath("$.resources.timber").value(443.0));
+                // 437 + 30/h * 684 s = 442.7, shown rounded down
+                .andExpect(jsonPath("$.resources.timber").value(442.0));
     }
 
     @Test
@@ -133,8 +133,8 @@ class BuildFlowTest {
         mvc.perform(delete("/api/villages/" + villageId + "/build/" + secondId).session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.buildQueue.length()").value(1))
-                .andExpect(jsonPath("$.resources.timber").value(438.0))
-                .andExpect(jsonPath("$.resources.stone").value(425.0));
+                .andExpect(jsonPath("$.resources.timber").value(437.0))
+                .andExpect(jsonPath("$.resources.stone").value(423.0));
     }
 
     @Test

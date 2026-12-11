@@ -48,6 +48,18 @@ public class World {
     @Column(name = "crown_cost", nullable = false)
     private double crownCost = 1;
 
+    /** Multiplier on building upgrade costs. */
+    @Column(name = "build_cost", nullable = false)
+    private double buildCost = 1;
+
+    /** Multiplier on unit recruiting costs. */
+    @Column(name = "unit_cost", nullable = false)
+    private double unitCost = 1;
+
+    /** Multiplier on the Storehouse capacity. */
+    @Column(name = "storage_capacity", nullable = false)
+    private double storageCapacity = 1;
+
     @Column(name = "beginner_protection_hours", nullable = false)
     private int beginnerProtectionHours = 72;
 
@@ -102,6 +114,9 @@ public class World {
         this.researchSpeed = s.researchSpeed();
         this.allegianceSpeed = s.allegianceSpeed();
         this.crownCost = s.crownCost();
+        this.buildCost = s.buildCost();
+        this.unitCost = s.unitCost();
+        this.storageCapacity = s.storageCapacity();
         this.beginnerProtectionHours = s.beginnerProtectionHours();
         this.mapSize = s.mapSize();
         this.configVersion = s.configVersion();
@@ -116,7 +131,7 @@ public class World {
 
     public WorldSettings settings() {
         return new WorldSettings(name, speed, unitSpeed, recruitSpeed, buildSpeed, productionSpeed, traderSpeed,
-                researchSpeed, allegianceSpeed, crownCost, beginnerProtectionHours, mapSize, configVersion,
+                researchSpeed, allegianceSpeed, crownCost, buildCost, unitCost, storageCapacity, beginnerProtectionHours, mapSize, configVersion,
                 openForJoin, startsAt, endsAt, barbarianDensity, bonusDensity, npcGrowthSpeed, npcMaxPoints);
     }
 
@@ -195,6 +210,18 @@ public class World {
     /** How fast villages regain allegiance. */
     public double allegiancePace() {
         return speed * allegianceSpeed;
+    }
+
+    public double getBuildCost() {
+        return buildCost;
+    }
+
+    public double getUnitCost() {
+        return unitCost;
+    }
+
+    public double getStorageCapacity() {
+        return storageCapacity;
     }
 
     public double crownCostFactor() {

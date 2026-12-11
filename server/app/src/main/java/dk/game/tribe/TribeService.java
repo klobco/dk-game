@@ -538,7 +538,7 @@ public class TribeService {
 
     private int maxMembers(long worldId) {
         World world = worlds.getWorld(worldId);
-        return balance.get(world.getConfigVersion()).tribes().maxMembers();
+        return balance.forWorld(world).tribes().maxMembers();
     }
 
     private Membership requireMember(Player me) {

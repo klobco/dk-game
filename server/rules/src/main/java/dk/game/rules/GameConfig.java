@@ -84,11 +84,41 @@ public record GameConfig(
         return buildings.get(type);
     }
 
-    /** Cost to upgrade a building to {@code level}, rounded to whole units. */
+    /**
+     * The same balance with a world's cost and storage multipliers applied: building costs times
+     * {@code buildCost}, unit costs times {@code unitCost}, Storehouse capacity times {@code storage}.
+     * All 1 returns this config unchanged.
+     */
+    public GameConfig scaled(double buildCost, double unitCost, double storage) {
+        if (buildCost == 1 && unitCost == 1 && storage == 1) {
+            return this;
+        }
+        Map<BuildingType, BuildingDef> scaledBuildings = new EnumMap<>(BuildingType.class);
+        buildings.forEach((type, d) -> {
+            Growth capacity = d.capacity();
+            if (type == BuildingType.STOREHOUSE && capacity != null) {
+                capacity = new Growth(capacity.base() * storage, capacity.factor());
+            }
+            scaledBuildings.put(type, new BuildingDef(d.maxLevel(), d.baseCost().times(buildCost), d.costFactor(),
+                    d.buildTime(), d.population(), d.requires(), d.production(), capacity));
+        });
+        Map<UnitType, UnitDef> scaledUnits = new EnumMap<>(UnitType.class);
+        units.forEach((type, u) -> scaledUnits.put(type, new UnitDef(u.building(), u.requiredLevel(),
+                u.cost().times(unitCost).round(), u.population(), u.recruitSeconds(), u.unitClass(), u.attack(),
+                u.defenseInfantry(), u.defenseCavalry(), u.minutesPerTile(), u.carry(), u.research())));
+        return new GameConfig(version, startResources, startBuildings, scaledBuildings, keepSpeedupPerLevel,
+                buildQueueSize, scaledUnits, recruitSpeedupPerLevel, battle, points, abandoned, smithy, siege, market,
+                conquest, npc, tribes);
+    }
+
+    /** Cost to upgrade a building to {@code level}; each resource grows by its own factor, rounded to whole units. */
     public Resources upgradeCost(BuildingType type, int level) {
         BuildingDef def = building(type);
-        double multiplier = Math.pow(def.costFactor(), level - 1);
-        return def.baseCost().times(multiplier).floor();
+        Resources f = def.costFactor();
+        int n = level - 1;
+        Resources base = def.baseCost();
+        return Resources.of(base.timber() * Math.pow(f.timber(), n), base.stone() * Math.pow(f.stone(), n),
+                base.ore() * Math.pow(f.ore(), n)).round();
     }
 
     /** Seconds to upgrade a building to {@code level}; a higher Keep and a faster world shorten it. */
@@ -121,7 +151,7 @@ public record GameConfig(
     }
 
     public double storageCapacity(Map<BuildingType, Integer> levels, BonusDef bonus) {
-        return Math.floor(building(BuildingType.STOREHOUSE).capacity().at(levelOf(levels, BuildingType.STOREHOUSE))
+        return Math.round(building(BuildingType.STOREHOUSE).capacity().at(levelOf(levels, BuildingType.STOREHOUSE))
                 * (1 + bonus.storage()));
     }
 
@@ -131,7 +161,7 @@ public record GameConfig(
     }
 
     public long populationCap(Map<BuildingType, Integer> levels, BonusDef bonus) {
-        return (long) Math.floor(building(BuildingType.GRANARY).capacity().at(levelOf(levels, BuildingType.GRANARY))
+        return Math.round(building(BuildingType.GRANARY).capacity().at(levelOf(levels, BuildingType.GRANARY))
                 * (1 + bonus.population()));
     }
 
@@ -208,7 +238,7 @@ public record GameConfig(
         return switch (type) {
             case KEEP -> 100 * Math.pow(1 - keepSpeedupPerLevel, level);
             case SAWMILL, QUARRY, MINE -> building(type).production().at(level) * worldSpeed;
-            case STOREHOUSE, GRANARY -> Math.floor(building(type).capacity().at(level));
+            case STOREHOUSE, GRANARY -> Math.round(building(type).capacity().at(level));
             case BARRACKS, STABLES, WORKSHOP, MANOR -> 100 * Math.pow(1 - recruitSpeedupPerLevel, level - 1);
             case RAMPART -> 100 * battle.rampartDefensePerLevel() * level;
             case SMITHY -> 100 * Math.pow(1 - smithy.speedupPerLevel(), level - 1);

@@ -99,7 +99,7 @@ class WorldEndFlowTest {
             String name, Instant endsAt) throws Exception {
         return mvc.perform(req.session(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"%s","speed":1,"unitSpeed":1,"recruitSpeed":1,"buildSpeed":1,"productionSpeed":1,
-                 "traderSpeed":1,"researchSpeed":1,"allegianceSpeed":1,"crownCost":1,"beginnerProtectionHours":0,
+                 "traderSpeed":1,"researchSpeed":1,"allegianceSpeed":1,"crownCost":1,"buildCost":1,"unitCost":1,"storageCapacity":1,"beginnerProtectionHours":0,
                  "mapSize":100,"configVersion":"default-1","openForJoin":true,"startsAt":"2026-12-01T00:00:00Z",
                  "endsAt":"%s","barbarianDensity":0.2,"bonusDensity":0.1,"npcGrowthSpeed":1,"npcMaxPoints":2500}
                 """.formatted(name, endsAt)));

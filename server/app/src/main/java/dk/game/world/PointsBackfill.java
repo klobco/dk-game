@@ -32,7 +32,7 @@ public class PointsBackfill implements ApplicationRunner {
                     .getResultList();
             for (Village village : missing) {
                 World world = worlds.findById(village.getWorldId()).orElseThrow();
-                village.setPoints(balance.get(world.getConfigVersion()).villagePoints(village.getBuildings()));
+                village.setPoints(balance.forWorld(world).villagePoints(village.getBuildings()));
             }
         });
     }
