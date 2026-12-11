@@ -72,7 +72,7 @@ class BuildFlowTest {
 
     @Test
     void upgradeFinishesAfterBuildTimeAndProductionRises() throws Exception {
-        // Sawmill 2 costs 63/77/50 (each resource has its own growth) and takes 600 * 1.2 * 0.95 (Keep 1) = 684 s.
+        // Sawmill 2 costs 63/77/50 (each resource has its own growth) and takes 900 * 1.18 * 1.2^-13 * 0.95 (Keep 1) = 94 s.
         build("sawmill")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resources.timber").value(437.0))
@@ -82,7 +82,7 @@ class BuildFlowTest {
                 .andExpect(jsonPath("$.buildings[?(@.key == 'sawmill')].level").value(1))
                 .andExpect(jsonPath("$.buildings[?(@.key == 'sawmill')].queuedLevel").value(2));
 
-        clock.advance(Duration.ofSeconds(683));
+        clock.advance(Duration.ofSeconds(93));
         village().andExpect(jsonPath("$.buildings[?(@.key == 'sawmill')].level").value(1));
 
         clock.advance(Duration.ofSeconds(1));
@@ -90,8 +90,8 @@ class BuildFlowTest {
                 .andExpect(jsonPath("$.buildings[?(@.key == 'sawmill')].level").value(2))
                 .andExpect(jsonPath("$.buildQueue.length()").value(0))
                 .andExpect(jsonPath("$.productionPerHour.timber").value(34.89))
-                // 437 + 30/h * 684 s = 442.7, shown rounded down
-                .andExpect(jsonPath("$.resources.timber").value(442.0));
+                // 437 + 30/h * 94 s = 437.8, shown rounded down
+                .andExpect(jsonPath("$.resources.timber").value(437.0));
     }
 
     @Test
