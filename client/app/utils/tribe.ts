@@ -79,3 +79,14 @@ export interface TribeProfile {
   invited: boolean
   members: TribeMember[]
 }
+
+export interface ForumInfo { id: number; name: string | null; defaultKey: string | null; minRole: TribeRole; threads: number; unread: number; lastAuthor: string | null; lastPostAt: string | null }
+export interface LatestThread { id: number; forumId: number; title: string; lastAuthor: string; lastPostAt: string; unread: boolean }
+export interface ForumList { forums: ForumInfo[]; latest: LatestThread[]; canManage: boolean }
+export interface ForumThread { id: number; title: string; authorName: string; createdAt: string; lastAuthor: string; lastPostAt: string; posts: number; pinned: boolean; locked: boolean; unread: boolean }
+export interface ForumPage { forum: ForumInfo; threads: ForumThread[]; page: number; total: number; canManage: boolean }
+export interface ForumPost { id: number; authorId: number | null; authorName: string; body: string; createdAt: string; editedAt: string | null; canEdit: boolean }
+export interface ThreadPage { forumId: number; forumName: string | null; forumKey: string | null; thread: ForumThread; posts: ForumPost[]; page: number; total: number; canReply: boolean; canManage: boolean }
+
+export const THREADS_PAGE = 30
+export const POSTS_PAGE = 30

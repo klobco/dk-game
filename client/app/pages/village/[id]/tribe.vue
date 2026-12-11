@@ -11,10 +11,15 @@ const tabs = computed(() => {
     { to: base.value, label: t('tribe.tab.overview'), exact: true },
     { to: `${base.value}/profile`, label: t('tribe.tab.profile') },
     { to: `${base.value}/members`, label: t('tribe.tab.members') },
+    { to: `${base.value}/forum`, label: t('tribe.tab.forum') },
   ]
   if (can('invite')) list.push({ to: `${base.value}/recruitment`, label: t('tribe.tab.recruitment') })
   return list
 })
+// The shell gives every screen its own route, so a tab is active for its path and everything below it.
+function isActive(tab: { to: string; exact?: boolean }) {
+  return tab.exact ? route.path === tab.to || route.path === `${tab.to}/` : route.path.startsWith(tab.to)
+}
 </script>
 
 <template>
@@ -24,7 +29,7 @@ const tabs = computed(() => {
       <template v-if="home.tribe">
         <h1>{{ home.tribe.name }} <small class="tag">[{{ home.tribe.tag }}]</small></h1>
         <nav class="tabs">
-          <NuxtLink v-for="tab in tabs" :key="tab.to" :to="tab.to" :exact-active-class="tab.exact ? 'active' : undefined" :active-class="tab.exact ? undefined : 'active'">
+          <NuxtLink v-for="tab in tabs" :key="tab.to" :to="tab.to" :class="{ active: isActive(tab) }">
             {{ tab.label }}
           </NuxtLink>
         </nav>

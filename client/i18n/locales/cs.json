@@ -248,7 +248,13 @@
     "tribe_own_role": "Vlastní roli si změnit nemůžeš.",
     "tribe_role_invalid": "Neznámá role.",
     "member_not_found": "Tento hráč není v tvém kmeni.",
-    "text_too_long": "Text je příliš dlouhý."
+    "text_too_long": "Text je příliš dlouhý.",
+    "forum_not_found": "Toto fórum neexistuje nebo není pro tvou roli.",
+    "thread_not_found": "Toto téma neexistuje nebo není pro tvou roli.",
+    "post_not_found": "Tento příspěvek už neexistuje.",
+    "thread_locked": "Toto téma je zamčené.",
+    "forum_name_invalid": "Název fóra musí mít 1 až 40 znaků.",
+    "too_many_forums": "Kmen už má nejvíc fór, kolik může mít."
   },
   "fields": {
     "required": "Povinné",
@@ -857,6 +863,43 @@
     "dissolveConfirm": "Natrvalo rozpustit kmen?",
     "edit": "Upravit",
     "save": "Uložit",
-    "cancel": "Zrušit"
+    "cancel": "Zrušit",
+    "forum": {
+      "default": {
+        "general": "Základní fórum",
+        "important": "Důležité",
+        "hidden": "Skryté fórum"
+      },
+      "latest": "Nejnovější příspěvky",
+      "forum": "Fórum",
+      "access": "Kdo čte",
+      "from": "{role} a výš",
+      "threads": "Témata",
+      "lastPost": "Poslední příspěvek",
+      "unread": "Nepřečtená témata",
+      "name": "Název fóra",
+      "add": "Přidat fórum",
+      "delete": "Smazat",
+      "deleteConfirm": "Smazat fórum {name} se všemi tématy?",
+      "newThread": "Nové téma",
+      "title": "Název",
+      "post": "Odeslat",
+      "empty": "Zatím žádná témata.",
+      "thread": "Téma",
+      "author": "Založil",
+      "replies": "Odpovědi",
+      "pinned": "Připnuté",
+      "locked": "Zamčené",
+      "new": "nové",
+      "pin": "Připnout",
+      "unpin": "Odepnout",
+      "lock": "Zamknout",
+      "unlock": "Odemknout",
+      "edited": "upraveno {date}",
+      "reply": "Odpovědět",
+      "lockedHint": "Toto téma je zamčené.",
+      "deleteThreadConfirm": "Tohle je první příspěvek: smazat celé téma?",
+      "deletePostConfirm": "Smazat tento příspěvek?"
+    }
   }
 }

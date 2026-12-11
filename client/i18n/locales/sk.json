@@ -248,7 +248,13 @@
     "tribe_own_role": "Vlastnú rolu si zmeniť nemôžeš.",
     "tribe_role_invalid": "Neznáma rola.",
     "member_not_found": "Tento hráč nie je v tvojom kmeni.",
-    "text_too_long": "Text je príliš dlhý."
+    "text_too_long": "Text je príliš dlhý.",
+    "forum_not_found": "Toto fórum neexistuje alebo nie je pre tvoju rolu.",
+    "thread_not_found": "Táto téma neexistuje alebo nie je pre tvoju rolu.",
+    "post_not_found": "Tento príspevok už neexistuje.",
+    "thread_locked": "Táto téma je zamknutá.",
+    "forum_name_invalid": "Názov fóra musí mať 1 až 40 znakov.",
+    "too_many_forums": "Kmeň už má najviac fór, koľko môže mať."
   },
   "fields": {
     "required": "Povinné",
@@ -857,6 +863,43 @@
     "dissolveConfirm": "Natrvalo rozpustiť kmeň?",
     "edit": "Upraviť",
     "save": "Uložiť",
-    "cancel": "Zrušiť"
+    "cancel": "Zrušiť",
+    "forum": {
+      "default": {
+        "general": "Základné fórum",
+        "important": "Dôležité",
+        "hidden": "Skryté fórum"
+      },
+      "latest": "Najnovšie príspevky",
+      "forum": "Fórum",
+      "access": "Kto číta",
+      "from": "{role} a vyššie",
+      "threads": "Témy",
+      "lastPost": "Posledný príspevok",
+      "unread": "Neprečítané témy",
+      "name": "Názov fóra",
+      "add": "Pridať fórum",
+      "delete": "Zmazať",
+      "deleteConfirm": "Zmazať fórum {name} so všetkými témami?",
+      "newThread": "Nová téma",
+      "title": "Názov",
+      "post": "Odoslať",
+      "empty": "Zatiaľ žiadne témy.",
+      "thread": "Téma",
+      "author": "Založil",
+      "replies": "Odpovede",
+      "pinned": "Pripnutá",
+      "locked": "Zamknutá",
+      "new": "nové",
+      "pin": "Pripnúť",
+      "unpin": "Odopnúť",
+      "lock": "Zamknúť",
+      "unlock": "Odomknúť",
+      "edited": "upravené {date}",
+      "reply": "Odpovedať",
+      "lockedHint": "Táto téma je zamknutá.",
+      "deleteThreadConfirm": "Toto je prvý príspevok: zmazať celú tému?",
+      "deletePostConfirm": "Zmazať tento príspevok?"
+    }
   }
 }

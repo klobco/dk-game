@@ -248,7 +248,13 @@
     "tribe_own_role": "You can't change your own role.",
     "tribe_role_invalid": "Unknown role.",
     "member_not_found": "This player is not in your tribe.",
-    "text_too_long": "The text is too long."
+    "text_too_long": "The text is too long.",
+    "forum_not_found": "This forum does not exist or is not open to your role.",
+    "thread_not_found": "This thread does not exist or is not open to your role.",
+    "post_not_found": "This post no longer exists.",
+    "thread_locked": "This thread is locked.",
+    "forum_name_invalid": "The forum name must have 1 to 40 characters.",
+    "too_many_forums": "The tribe already has the most forums it can have."
   },
   "fields": {
     "required": "Required",
@@ -857,6 +863,43 @@
     "dissolveConfirm": "Dissolve the tribe for good?",
     "edit": "Edit",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "forum": {
+      "default": {
+        "general": "General forum",
+        "important": "Important",
+        "hidden": "Hidden forum"
+      },
+      "latest": "Newest posts",
+      "forum": "Forum",
+      "access": "Who can read",
+      "from": "{role} and up",
+      "threads": "Threads",
+      "lastPost": "Last post",
+      "unread": "Unread threads",
+      "name": "Forum name",
+      "add": "Add forum",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the forum {name} with all its threads?",
+      "newThread": "New thread",
+      "title": "Title",
+      "post": "Post",
+      "empty": "No threads yet.",
+      "thread": "Thread",
+      "author": "Started by",
+      "replies": "Replies",
+      "pinned": "Pinned",
+      "locked": "Locked",
+      "new": "new",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "edited": "edited {date}",
+      "reply": "Reply",
+      "lockedHint": "This thread is locked.",
+      "deleteThreadConfirm": "This is the first post: delete the whole thread?",
+      "deletePostConfirm": "Delete this post?"
+    }
   }
 }

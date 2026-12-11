@@ -208,17 +208,42 @@ public class TribeService {
         return out;
     }
 
-    /** Things waiting for the player in the tribe screens: invites while they have no tribe, else applications. */
+    /**
+     * Things waiting for the player in the tribe screens: invites while they have no tribe; otherwise unread forum
+     * threads they may see, and applications for those who may accept them.
+     */
     public long notices(long playerId) {
         Optional<Membership> m = membership(playerId);
         if (m.isEmpty()) {
             return count("select count(*) from tribe_invites where player_id = ?", playerId);
         }
-        long n = 0;
+        long n = unreadThreads(playerId, m.get());
         if (m.get().role().can(Permission.INVITE)) {
             n += count("select count(*) from tribe_applications where tribe_id = ?", m.get().tribeId());
         }
         return n;
+    }
+
+    /** Forum threads in forums the member may read with posts newer than their last visit (or than joining). */
+    public long unreadThreads(long playerId, Membership m) {
+        return count("""
+                select count(*) from tribe_threads th join tribe_forums f on f.id = th.forum_id
+                join tribe_members tm on tm.player_id = ? and tm.tribe_id = f.tribe_id
+                left join tribe_thread_reads r on r.thread_id = th.id and r.player_id = tm.player_id
+                where f.tribe_id = ? and f.min_role in (%s)
+                  and th.last_post_at > coalesce(r.read_at, tm.joined_at)
+                """.formatted(visibleRoles(m.role())), playerId, m.tribeId());
+    }
+
+    /** SQL list of the forum roles a member of {@code role} may read, e.g. 'MEMBER','RECRUIT'. */
+    public static String visibleRoles(TribeRole role) {
+        StringBuilder out = new StringBuilder();
+        for (TribeRole r : TribeRole.values()) {
+            if (role.atLeast(r)) {
+                out.append(out.isEmpty() ? "" : ",").append('\'').append(r.name()).append('\'');
+            }
+        }
+        return out.toString();
     }
 
     // ---- Founding and leaving ----
@@ -243,6 +268,8 @@ public class TribeService {
             throw GameException.conflict("already_in_tribe");
         }
         clearPending(me.getId());
+        jdbc.update("insert into tribe_forums (tribe_id, default_key, min_role, position) values "
+                + "(?, 'general', 'RECRUIT', 1), (?, 'important', 'MEMBER', 2), (?, 'hidden', 'TRUSTED', 3)", id, id, id);
         event(id, "founded", Map.of("player", me.getName()));
         return home(me);
     }
