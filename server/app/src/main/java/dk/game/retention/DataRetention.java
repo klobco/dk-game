@@ -28,6 +28,7 @@ public class DataRetention {
             "delete from conversations where world_id = ?",
             "delete from market_offers where world_id = ?",
             "delete from events where world_id = ?",
+            "delete from tribes where world_id = ?",
             "delete from movements where world_id = ?",
             "delete from villages where world_id = ?",
             "delete from players where world_id = ?");

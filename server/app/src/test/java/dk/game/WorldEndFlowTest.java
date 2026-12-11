@@ -62,6 +62,10 @@ class WorldEndFlowTest {
         long playerId = jdbc.queryForObject("select id from players where world_id = ?", Long.class, worldId);
         jdbc.update("insert into reports (world_id, player_id, kind, happened_at, data, created_at, important) "
                 + "values (?, ?, 'support_arrived', now(), '{}', now(), true)", worldId, playerId);
+        long tribeId = jdbc.queryForObject("insert into tribes (world_id, name, tag, created_at) values (?, 'Doomed', 'DOOM', now()) "
+                + "returning id", Long.class, worldId);
+        jdbc.update("insert into tribe_members (player_id, tribe_id, role, joined_at) values (?, ?, 'FOUNDER', now())",
+                playerId, tribeId);
         assertThat(count("villages", worldId)).isPositive();
 
         // Nothing happens before the end.
@@ -71,7 +75,7 @@ class WorldEndFlowTest {
         clock.advance(Duration.ofHours(2));
         retention.purgeEndedWorlds();
         for (String table : List.of("players", "villages", "reports", "events", "movements", "market_offers",
-                "conversations")) {
+                "conversations", "tribes")) {
             assertThat(count(table, worldId)).as(table).isZero();
         }
         assertThat(jdbc.queryForObject("select purged_at is not null and not open_for_join from worlds where id = ?",

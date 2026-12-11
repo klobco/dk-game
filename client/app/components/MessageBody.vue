@@ -5,6 +5,7 @@ import { h, type VNode } from 'vue'
 import { NuxtLink } from '#components'
 import VillageLink from '~/components/VillageLink.vue'
 import PlayerLink from '~/components/PlayerLink.vue'
+import TribeLink from '~/components/TribeLink.vue'
 import { NO_TAGS, parseTags, type ResolvedTags, type TagNode } from '~/utils/bbcode'
 
 const props = withDefaults(defineProps<{ body: string; tags?: ResolvedTags }>(), { tags: () => NO_TAGS })
@@ -37,7 +38,10 @@ function render(nodes: TagNode[]): (VNode | string)[] {
         const p = props.tags.players[n.name.toLowerCase()]
         return p ? h(PlayerLink, { name: p.name, id: p.id }) : h('span', { class: 'game-name unknown' }, n.name)
       }
-      case 'tribe': return h('span', { class: 'game-name' }, n.name)
+      case 'tribe': {
+        const tr = props.tags.tribes?.[n.name.toLowerCase()]
+        return tr ? h(TribeLink, { tag: tr.tag, id: tr.id, title: tr.name }) : h('span', { class: 'game-name unknown' }, n.name)
+      }
       case 'report':
         return h(NuxtLink, { to: `/report/${n.token}`, class: 'game-link' }, () => `📜 ${t('messages.reportLink')}`)
     }

@@ -3,6 +3,7 @@ package dk.game.army;
 import dk.game.message.MessageService;
 import dk.game.report.ReportRepository;
 import dk.game.rules.UnitType;
+import dk.game.tribe.TribeService;
 import dk.game.village.Village;
 import dk.game.village.VillageRepository;
 import dk.game.world.Player;
@@ -28,15 +29,18 @@ public class ArmyLoader {
     private final PlayerRepository players;
     private final ReportRepository reports;
     private final MessageService messages;
+    private final TribeService tribes;
 
     public ArmyLoader(MovementRepository movements, StationRepository stations, VillageRepository villages,
-                      PlayerRepository players, ReportRepository reports, MessageService messages) {
+                      PlayerRepository players, ReportRepository reports, MessageService messages,
+                       TribeService tribes) {
         this.movements = movements;
         this.stations = stations;
         this.villages = villages;
         this.players = players;
         this.reports = reports;
         this.messages = messages;
+        this.tribes = tribes;
     }
 
     public ArmyState load(Village village) {
@@ -65,13 +69,16 @@ public class ArmyLoader {
 
         long unread = 0;
         long unreadMessages = 0;
+        long tribeNotices = 0;
         Instant protectedUntil = null;
         if (village.getPlayerId() != null) {
             unread = reports.countByPlayerIdAndReadFalse(village.getPlayerId());
             unreadMessages = messages.unreadCount(village.getPlayerId());
+            tribeNotices = tribes.notices(village.getPlayerId());
             protectedUntil = players.findById(village.getPlayerId()).map(Player::getProtectedUntil).orElse(null);
         }
-        return new ArmyState(own, incoming, hosted, away, refs(ids), awayUnits, unread, unreadMessages, protectedUntil);
+        return new ArmyState(own, incoming, hosted, away, refs(ids), awayUnits, unread, unreadMessages, tribeNotices,
+                protectedUntil);
     }
 
     public Map<Long, VillageRef> refs(Set<Long> villageIds) {

@@ -228,7 +228,27 @@
     "player_name_invalid": "3 to 24 letters, digits, spaces, _ or -.",
     "cannot_change_own_account": "You can't ban yourself or take your own admin role.",
     "world_end_in_past": "The end of the world must be in the future.",
-    "world_ended": "This world has ended."
+    "world_ended": "This world has ended.",
+    "tribe_name_invalid": "The tribe name must have 3 to 40 characters.",
+    "tribe_tag_invalid": "The tag must have 1 to 6 characters: letters, digits and . _ - * ! ? # & + ( ).",
+    "tribe_name_taken": "A tribe with this name already exists.",
+    "tribe_tag_taken": "A tribe with this tag already exists.",
+    "already_in_tribe": "You are already in a tribe.",
+    "not_in_tribe": "You are not in a tribe.",
+    "tribe_not_found": "This tribe does not exist.",
+    "tribe_forbidden": "Your role in the tribe does not allow this.",
+    "tribe_full": "The tribe is full.",
+    "already_invited": "This player is already invited.",
+    "already_member": "This player is already in your tribe.",
+    "invite_not_found": "This invitation no longer exists.",
+    "application_not_found": "This application no longer exists.",
+    "applications_closed": "This tribe takes no applications.",
+    "already_applied": "You have already applied.",
+    "founder_must_hand_over": "Hand the founder role to another member first, or dissolve the tribe.",
+    "tribe_own_role": "You can't change your own role.",
+    "tribe_role_invalid": "Unknown role.",
+    "member_not_found": "This player is not in your tribe.",
+    "text_too_long": "The text is too long."
   },
   "fields": {
     "required": "Required",
@@ -429,7 +449,14 @@
     "player": "Player",
     "points": "Points",
     "villages": "Villages",
-    "yourRank": "You are {rank}. of {total} players with {points} points."
+    "yourRank": "You are {rank}. of {total} players with {points} points.",
+    "players": "Players",
+    "tribes": "Tribes",
+    "tribe": "Tribe",
+    "tag": "Tag",
+    "members": "Members",
+    "yourTribe": "Your tribe is {rank}. of {total} with {points} points.",
+    "noTribes": "No tribes yet."
   },
   "game": {
     "overview": "Overview",
@@ -706,5 +733,130 @@
       "recruit": "+{pct} % recruiting speed"
     },
     "unknown": "special bonus"
+  },
+  "tribe": {
+    "title": "Tribe",
+    "noTribe": "You are not in a tribe. Found your own, or join one that invites you.",
+    "browse": "Look at the tribes of this world",
+    "tab": {
+      "overview": "Overview",
+      "profile": "Properties",
+      "members": "Members",
+      "recruitment": "Recruiting",
+      "forum": "Forum",
+      "diplomacy": "Diplomacy"
+    },
+    "role": {
+      "FOUNDER": "Founder",
+      "LEADER": "Leader",
+      "DIPLOMAT": "Diplomat",
+      "TRUSTED": "Trusted member",
+      "MEMBER": "Member",
+      "RECRUIT": "Recruit"
+    },
+    "found": {
+      "title": "Found a tribe",
+      "name": "Tribe name",
+      "tag": "Tag (up to 6 characters)",
+      "hint": "Name 3 to 40 characters; tag letters, digits and . _ - * ! ? # & + ( ), no spaces.",
+      "submit": "Found tribe"
+    },
+    "invites": {
+      "mine": "Invitations",
+      "none": "Nobody has invited you yet.",
+      "from": "from {name}, {date}",
+      "accept": "Join",
+      "decline": "Decline",
+      "title": "Invitations sent",
+      "noneSent": "No invitations are open.",
+      "by": "invited by {name}, {date}",
+      "cancel": "Withdraw",
+      "player": "Player name",
+      "send": "Invite",
+      "full": "The tribe is full: members and open invitations already make {n}.",
+      "invitePlayer": "Invite to tribe",
+      "sent": "Invitation sent."
+    },
+    "applications": {
+      "mine": "Your applications",
+      "title": "Applications",
+      "none": "No applications.",
+      "closed": "Applications are closed: players can only join by invitation.",
+      "accept": "Accept",
+      "reject": "Reject"
+    },
+    "recruitment": {
+      "title": "Recruiting",
+      "open": "Players may apply to join"
+    },
+    "events": {
+      "title": "Tribe events",
+      "older": "Older events"
+    },
+    "event": {
+      "founded": "{player} founded the tribe.",
+      "joined": "{player} joined the tribe.",
+      "joined_by": "{player} joined the tribe (application accepted by {by}).",
+      "left": "{player} left the tribe.",
+      "kicked": "{by} removed {player} from the tribe.",
+      "invited": "{by} invited {player}.",
+      "invite_cancelled": "{by} withdrew the invitation for {player}.",
+      "invite_declined": "{player} declined the invitation.",
+      "role_changed": "{by} made {player} {role}.",
+      "renamed": "{by} renamed the tribe to {name} [{tag}]."
+    },
+    "announcement": {
+      "title": "Announcement",
+      "empty": "No announcement yet."
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Description",
+      "noDescription": "No description yet.",
+      "founder": "Founder",
+      "members": "Members",
+      "points": "Points",
+      "average": "Average points",
+      "rank": "Rank",
+      "founded": "Founded",
+      "public": "Public page",
+      "yours": "This is your tribe.",
+      "invited": "This tribe has invited you.",
+      "answer": "Answer",
+      "applied": "You have applied to this tribe.",
+      "withdraw": "Withdraw application",
+      "applyText": "Why should they take you? (optional)",
+      "apply": "Apply",
+      "inviteOnly": "This tribe takes new members by invitation only."
+    },
+    "members": {
+      "name": "Name",
+      "role": "Role",
+      "points": "Points",
+      "villages": "Villages",
+      "joined": "Joined",
+      "kick": "Remove",
+      "kickConfirm": "Remove {name} from the tribe?",
+      "handOverConfirm": "Hand the founder role to {name}? You will become a leader."
+    },
+    "rights": {
+      "title": "What each role may do",
+      "dissolve": "Dissolve tribe",
+      "manage": "Manage tribe and roles",
+      "diplomacy": "Diplomacy",
+      "invite": "Invite and accept players",
+      "forumHidden": "Hidden forums",
+      "forumImportant": "Important forums",
+      "forumGeneral": "General forums",
+      "hint": "Leaders change the roles of members below them. Only the founder can hand on the founder role."
+    },
+    "leave": "Leave tribe",
+    "leaveConfirm": "Leave the tribe?",
+    "dissolve": "Dissolve tribe",
+    "dissolveHint": "The tribe, its forums and its diplomacy are deleted for good.",
+    "dissolveConfirm": "Dissolve the tribe for good?",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel"
   }
 }

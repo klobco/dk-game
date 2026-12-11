@@ -1,6 +1,7 @@
 package dk.game.message;
 
 import dk.game.common.GameException;
+import dk.game.tribe.TribeService;
 import dk.game.world.Player;
 import dk.game.world.PlayerRepository;
 import java.sql.Timestamp;
@@ -37,11 +38,13 @@ public class MessageService {
 
     private final JdbcTemplate jdbc;
     private final PlayerRepository players;
+    private final TribeService tribes;
     private final Clock clock;
 
-    public MessageService(JdbcTemplate jdbc, PlayerRepository players, Clock clock) {
+    public MessageService(JdbcTemplate jdbc, PlayerRepository players, TribeService tribes, Clock clock) {
         this.jdbc = jdbc;
         this.players = players;
+        this.tribes = tribes;
         this.clock = clock;
     }
 
@@ -65,8 +68,12 @@ public class MessageService {
     public record PlayerTag(long id, String name) {
     }
 
-    /** Names for tags in a message: keys are the coordinates ("512|555") and the lower-case player names asked for. */
-    public record ResolvedTags(Map<String, VillageTag> villages, Map<String, PlayerTag> players) {
+    /**
+     * Names for tags in a message: keys are the coordinates ("512|555"), the lower-case player names and the
+     * lower-case tribe tags asked for.
+     */
+    public record ResolvedTags(Map<String, VillageTag> villages, Map<String, PlayerTag> players,
+                               Map<String, TribeService.TribeRef> tribes) {
     }
 
     @Transactional(readOnly = true)
@@ -188,7 +195,8 @@ public class MessageService {
 
     /** Looks up the villages and players named in tags, so the client can show names and links. */
     @Transactional(readOnly = true)
-    public ResolvedTags resolve(long accountId, long worldId, List<String> coords, List<String> names) {
+    public ResolvedTags resolve(long accountId, long worldId, List<String> coords, List<String> names,
+                                List<String> tribeTags) {
         player(accountId, worldId);
         Map<String, VillageTag> villages = new LinkedHashMap<>();
         for (String c : limit(coords)) {
@@ -212,7 +220,7 @@ public class MessageService {
             players.findByName(worldId, name).ifPresent(p ->
                     found.put(name.toLowerCase(Locale.ROOT), new PlayerTag(p.getId(), p.getName())));
         }
-        return new ResolvedTags(villages, found);
+        return new ResolvedTags(villages, found, tribes.byTags(worldId, limit(tribeTags)));
     }
 
     private static List<String> limit(List<String> values) {

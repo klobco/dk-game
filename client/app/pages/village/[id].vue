@@ -58,6 +58,9 @@ function protectionEnd(iso: string) {
         <NuxtLink :to="`${base}/messages`" active-class="active" class="top-btn">
           <span class="glyph">✉</span> <span>{{ t('messages.title') }}</span><span v-if="village.unreadMessages" class="count">{{ village.unreadMessages }}</span>
         </NuxtLink>
+        <NuxtLink :to="`${base}/tribe`" active-class="active" class="top-btn">
+          <span class="glyph">🛡</span> <span>{{ t('tribe.title') }}</span><span v-if="village.tribeNotices" class="count">{{ village.tribeNotices }}</span>
+        </NuxtLink>
         <NuxtLink :to="`${base}/ranking`" active-class="active" class="top-btn"><span class="glyph">🏆</span> <span>{{ t('ranking.title') }}</span></NuxtLink>
         <NuxtLink v-if="village.playerId" :to="`${base}/player/${village.playerId}`" active-class="active" class="top-btn">
           <GameIcon name="action.player" :size="20" /> <span>{{ t('game.profile') }}</span>

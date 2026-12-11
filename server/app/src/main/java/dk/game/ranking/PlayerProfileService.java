@@ -1,6 +1,7 @@
 package dk.game.ranking;
 
 import dk.game.common.GameException;
+import dk.game.tribe.TribeService;
 import dk.game.world.Player;
 import dk.game.world.PlayerRepository;
 import dk.game.world.WorldService;
@@ -16,22 +17,24 @@ public class PlayerProfileService {
     private final WorldService worldService;
     private final PlayerRepository players;
     private final RankingService rankingService;
+    private final TribeService tribes;
     private final Clock clock;
 
     public PlayerProfileService(WorldService worldService, PlayerRepository players, RankingService rankingService,
-                                Clock clock) {
+                                TribeService tribes, Clock clock) {
         this.worldService = worldService;
         this.players = players;
         this.rankingService = rankingService;
+        this.tribes = tribes;
         this.clock = clock;
     }
 
     public record ProfileVillage(long id, String name, int x, int y, long points) {
     }
 
-    /** {@code tribe} stays null until tribes exist. */
+    /** {@code tribe} is null for players without a tribe. */
     public record Profile(long playerId, String name, long rank, long points, long villageCount, boolean own,
-                          boolean protectedPlayer, String tribe, List<ProfileVillage> villages) {
+                          boolean protectedPlayer, TribeService.TribeRef tribe, List<ProfileVillage> villages) {
     }
 
     @Transactional(readOnly = true)
@@ -45,6 +48,7 @@ public class PlayerProfileService {
                 .map(v -> new ProfileVillage(v.getId(), v.getName(), v.getX(), v.getY(), v.getPoints()))
                 .toList();
         return new Profile(player.getId(), player.getName(), entry.rank(), entry.points(), entry.villages(),
-                player.getId().equals(me.getId()), player.isProtectedAt(clock.instant()), null, villages);
+                player.getId().equals(me.getId()), player.isProtectedAt(clock.instant()),
+                tribes.tribesOf(List.of(player.getId())).get(player.getId()), villages);
     }
 }

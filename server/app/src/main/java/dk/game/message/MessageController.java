@@ -31,7 +31,7 @@ public class MessageController {
     public record ReplyRequest(String body) {
     }
 
-    public record ResolveRequest(List<String> coords, List<String> players) {
+    public record ResolveRequest(List<String> coords, List<String> players, List<String> tribes) {
     }
 
     @GetMapping("/api/worlds/{worldId}/conversations")
@@ -68,6 +68,6 @@ public class MessageController {
     @PostMapping("/api/worlds/{worldId}/resolve-tags")
     public MessageService.ResolvedTags resolve(@AuthenticationPrincipal AccountPrincipal principal,
                                                @PathVariable long worldId, @RequestBody ResolveRequest body) {
-        return messages.resolve(principal.accountId(), worldId, body.coords(), body.players());
+        return messages.resolve(principal.accountId(), worldId, body.coords(), body.players(), body.tribes());
     }
 }

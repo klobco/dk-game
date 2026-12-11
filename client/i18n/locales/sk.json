@@ -228,7 +228,27 @@
     "player_name_invalid": "3 až 24 písmen, číslic, medzier, _ alebo -.",
     "cannot_change_own_account": "Nemôžeš zablokovať sám seba ani si odobrať admina.",
     "world_end_in_past": "Koniec sveta musí byť v budúcnosti.",
-    "world_ended": "Tento svet už skončil."
+    "world_ended": "Tento svet už skončil.",
+    "tribe_name_invalid": "Názov kmeňa musí mať 3 až 40 znakov.",
+    "tribe_tag_invalid": "Skratka musí mať 1 až 6 znakov: písmená, číslice a . _ - * ! ? # & + ( ).",
+    "tribe_name_taken": "Kmeň s týmto názvom už existuje.",
+    "tribe_tag_taken": "Kmeň s touto skratkou už existuje.",
+    "already_in_tribe": "Už si v kmeni.",
+    "not_in_tribe": "Nie si v žiadnom kmeni.",
+    "tribe_not_found": "Tento kmeň neexistuje.",
+    "tribe_forbidden": "Tvoja rola v kmeni to nedovoľuje.",
+    "tribe_full": "Kmeň je plný.",
+    "already_invited": "Tento hráč už je pozvaný.",
+    "already_member": "Tento hráč už je v tvojom kmeni.",
+    "invite_not_found": "Táto pozvánka už neplatí.",
+    "application_not_found": "Táto prihláška už neexistuje.",
+    "applications_closed": "Tento kmeň neprijíma prihlášky.",
+    "already_applied": "Už si sa prihlásil.",
+    "founder_must_hand_over": "Najprv odovzdaj rolu zakladateľa inému členovi alebo kmeň rozpusti.",
+    "tribe_own_role": "Vlastnú rolu si zmeniť nemôžeš.",
+    "tribe_role_invalid": "Neznáma rola.",
+    "member_not_found": "Tento hráč nie je v tvojom kmeni.",
+    "text_too_long": "Text je príliš dlhý."
   },
   "fields": {
     "required": "Povinné",
@@ -429,7 +449,14 @@
     "player": "Hráč",
     "points": "Body",
     "villages": "Dediny",
-    "yourRank": "Si {rank}. z {total} hráčov s {points} bodmi."
+    "yourRank": "Si {rank}. z {total} hráčov s {points} bodmi.",
+    "players": "Hráči",
+    "tribes": "Kmene",
+    "tribe": "Kmeň",
+    "tag": "Skratka",
+    "members": "Členovia",
+    "yourTribe": "Tvoj kmeň je {rank}. z {total} s {points} bodmi.",
+    "noTribes": "Zatiaľ žiadne kmene."
   },
   "game": {
     "overview": "Prehľad",
@@ -706,5 +733,130 @@
       "recruit": "+{pct} % rýchlosti verbovania"
     },
     "unknown": "zvláštny bonus"
+  },
+  "tribe": {
+    "title": "Kmeň",
+    "noTribe": "Nie si v žiadnom kmeni. Založ si vlastný alebo sa pridaj ku kmeňu, ktorý ťa pozve.",
+    "browse": "Pozrieť kmene tohto sveta",
+    "tab": {
+      "overview": "Prehľad",
+      "profile": "Vlastnosti",
+      "members": "Členovia",
+      "recruitment": "Nábor",
+      "forum": "Fórum",
+      "diplomacy": "Diplomacia"
+    },
+    "role": {
+      "FOUNDER": "Zakladateľ",
+      "LEADER": "Vodca",
+      "DIPLOMAT": "Diplomat",
+      "TRUSTED": "Verný člen",
+      "MEMBER": "Člen",
+      "RECRUIT": "Nováčik"
+    },
+    "found": {
+      "title": "Založiť kmeň",
+      "name": "Názov kmeňa",
+      "tag": "Skratka (najviac 6 znakov)",
+      "hint": "Názov 3 až 40 znakov; skratka písmená, číslice a . _ - * ! ? # & + ( ), bez medzier.",
+      "submit": "Založiť kmeň"
+    },
+    "invites": {
+      "mine": "Pozvánky",
+      "none": "Zatiaľ ťa nikto nepozval.",
+      "from": "od {name}, {date}",
+      "accept": "Pridať sa",
+      "decline": "Odmietnuť",
+      "title": "Odoslané pozvánky",
+      "noneSent": "Žiadne otvorené pozvánky.",
+      "by": "pozval {name}, {date}",
+      "cancel": "Zrušiť",
+      "player": "Meno hráča",
+      "send": "Pozvať",
+      "full": "Kmeň je plný: členovia a otvorené pozvánky už dávajú {n}.",
+      "invitePlayer": "Pozvať do kmeňa",
+      "sent": "Pozvánka odoslaná."
+    },
+    "applications": {
+      "mine": "Tvoje prihlášky",
+      "title": "Prihlášky",
+      "none": "Žiadne prihlášky.",
+      "closed": "Prihlášky sú zatvorené: pridať sa dá len na pozvánku.",
+      "accept": "Prijať",
+      "reject": "Odmietnuť"
+    },
+    "recruitment": {
+      "title": "Nábor",
+      "open": "Hráči sa môžu prihlásiť do kmeňa"
+    },
+    "events": {
+      "title": "Udalosti kmeňa",
+      "older": "Staršie udalosti"
+    },
+    "event": {
+      "founded": "{player} založil kmeň.",
+      "joined": "{player} sa stáva členom kmeňa.",
+      "joined_by": "{player} sa stáva členom kmeňa (prihlášku prijal {by}).",
+      "left": "{player} opúšťa kmeň.",
+      "kicked": "{by} vylúčil hráča {player} z kmeňa.",
+      "invited": "{by} pozýva hráča {player}.",
+      "invite_cancelled": "{by} ruší pozvánku pre hráča {player}.",
+      "invite_declined": "{player} odmieta pozvánku.",
+      "role_changed": "{by} mení rolu hráča {player} na {role}.",
+      "renamed": "{by} premenoval kmeň na {name} [{tag}]."
+    },
+    "announcement": {
+      "title": "Oznam kmeňa",
+      "empty": "Zatiaľ bez oznamu."
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "Opis",
+      "noDescription": "Zatiaľ bez opisu.",
+      "founder": "Zakladateľ",
+      "members": "Počet členov",
+      "points": "Body spolu",
+      "average": "Bodový priemer",
+      "rank": "Umiestnenie",
+      "founded": "Založený",
+      "public": "Verejná stránka",
+      "yours": "Toto je tvoj kmeň.",
+      "invited": "Tento kmeň ťa pozval.",
+      "answer": "Odpovedať",
+      "applied": "Do tohto kmeňa si sa prihlásil.",
+      "withdraw": "Stiahnuť prihlášku",
+      "applyText": "Prečo by ťa mali prijať? (nepovinné)",
+      "apply": "Prihlásiť sa",
+      "inviteOnly": "Tento kmeň prijíma nových členov len na pozvánku."
+    },
+    "members": {
+      "name": "Meno",
+      "role": "Rola",
+      "points": "Body",
+      "villages": "Dediny",
+      "joined": "Člen od",
+      "kick": "Vylúčiť",
+      "kickConfirm": "Vylúčiť hráča {name} z kmeňa?",
+      "handOverConfirm": "Odovzdať rolu zakladateľa hráčovi {name}? Ty sa staneš vodcom."
+    },
+    "rights": {
+      "title": "Čo môže ktorá rola",
+      "dissolve": "Rozpustiť kmeň",
+      "manage": "Spravovať kmeň a roly",
+      "diplomacy": "Diplomacia",
+      "invite": "Pozývať a prijímať hráčov",
+      "forumHidden": "Skryté fóra",
+      "forumImportant": "Dôležité fóra",
+      "forumGeneral": "Základné fóra",
+      "hint": "Vodcovia menia roly členom pod sebou. Rolu zakladateľa môže odovzdať len zakladateľ."
+    },
+    "leave": "Opustiť kmeň",
+    "leaveConfirm": "Naozaj opustiť kmeň?",
+    "dissolve": "Rozpustiť kmeň",
+    "dissolveHint": "Kmeň, jeho fóra aj diplomacia sa natrvalo zmažú.",
+    "dissolveConfirm": "Natrvalo rozpustiť kmeň?",
+    "edit": "Upraviť",
+    "save": "Uložiť",
+    "cancel": "Zrušiť"
   }
 }
