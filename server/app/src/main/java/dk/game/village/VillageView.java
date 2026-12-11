@@ -31,6 +31,7 @@ public record VillageView(
         List<StationView> stationedAway,
         long unreadReports,
         long unreadMessages,
+        long tribeNotices,
         Instant protectedUntil,
         long points,
         int allegiance,

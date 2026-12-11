@@ -109,19 +109,21 @@ function valueNode(name: string, value: string): TagNode | null {
   return name === 'player' ? { type: 'player', name: v } : { type: 'tribe', name: v }
 }
 
-/** Coordinates ("x|y") and player names a set of messages mentions, for one lookup on the server. */
-export function collectRefs(trees: TagNode[][]): { coords: string[]; players: string[] } {
+/** Coordinates ("x|y"), player names and tribe tags a set of messages mentions, for one lookup on the server. */
+export function collectRefs(trees: TagNode[][]): { coords: string[]; players: string[]; tribes: string[] } {
   const coords = new Set<string>()
   const players = new Set<string>()
+  const tribes = new Set<string>()
   const walk = (nodes: TagNode[]) => {
     for (const n of nodes) {
       if (n.type === 'coord') coords.add(`${n.x}|${n.y}`)
       else if (n.type === 'player') players.add(n.name)
+      else if (n.type === 'tribe') tribes.add(n.name)
       else if ('children' in n) walk(n.children)
     }
   }
   trees.forEach(walk)
-  return { coords: [...coords], players: [...players] }
+  return { coords: [...coords], players: [...players], tribes: [...tribes] }
 }
 
 /**
@@ -144,5 +146,10 @@ export function quoteOf(author: string | null, body: string) {
 
 export interface ResolvedVillage { id: number; name: string; x: number; y: number; playerId: number | null; playerName: string | null }
 export interface ResolvedPlayer { id: number; name: string }
-export interface ResolvedTags { villages: Record<string, ResolvedVillage>; players: Record<string, ResolvedPlayer> }
-export const NO_TAGS: ResolvedTags = { villages: {}, players: {} }
+export interface ResolvedTribe { id: number; tag: string; name: string }
+export interface ResolvedTags {
+  villages: Record<string, ResolvedVillage>
+  players: Record<string, ResolvedPlayer>
+  tribes: Record<string, ResolvedTribe>
+}
+export const NO_TAGS: ResolvedTags = { villages: {}, players: {}, tribes: {} }

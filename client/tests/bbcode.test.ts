@@ -39,9 +39,9 @@ describe('message tags', () => {
     ])
   })
 
-  it('collects coordinates and players', () => {
-    const trees = [parseTags('[coord]1|2[/coord] [b][player]Ann[/player][/b]'), parseTags('[coord]1|2[/coord]')]
-    expect(collectRefs(trees)).toEqual({ coords: ['1|2'], players: ['Ann'] })
+  it('collects coordinates, players and tribes', () => {
+    const trees = [parseTags('[coord]1|2[/coord] [b][player]Ann[/player][/b]'), parseTags('[coord]1|2[/coord] [tribe]IRON[/tribe]')]
+    expect(collectRefs(trees)).toEqual({ coords: ['1|2'], players: ['Ann'], tribes: ['IRON'] })
   })
 
   it('wraps a selection', () => {

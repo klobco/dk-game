@@ -228,7 +228,39 @@
     "player_name_invalid": "3 až 24 písmen, číslic, mezer, _ nebo -.",
     "cannot_change_own_account": "Nemůžeš zablokovat sám sebe ani si odebrat admina.",
     "world_end_in_past": "Konec světa musí být v budoucnosti.",
-    "world_ended": "Tento svět už skončil."
+    "world_ended": "Tento svět už skončil.",
+    "tribe_name_invalid": "Název kmene musí mít 3 až 40 znaků.",
+    "tribe_tag_invalid": "Zkratka musí mít 1 až 6 znaků: písmena, číslice a . _ - * ! ? # & + ( ).",
+    "tribe_name_taken": "Kmen s tímto názvem už existuje.",
+    "tribe_tag_taken": "Kmen s touto zkratkou už existuje.",
+    "already_in_tribe": "Už jsi v kmeni.",
+    "not_in_tribe": "Nejsi v žádném kmeni.",
+    "tribe_not_found": "Tento kmen neexistuje.",
+    "tribe_forbidden": "Tvoje role v kmeni to nedovoluje.",
+    "tribe_full": "Kmen je plný.",
+    "already_invited": "Tento hráč už je pozvaný.",
+    "already_member": "Tento hráč už je v tvém kmeni.",
+    "invite_not_found": "Tato pozvánka už neplatí.",
+    "application_not_found": "Tato přihláška už neexistuje.",
+    "applications_closed": "Tento kmen nepřijímá přihlášky.",
+    "already_applied": "Už ses přihlásil.",
+    "founder_must_hand_over": "Nejdřív předej roli zakladatele jinému členovi, nebo kmen rozpusť.",
+    "tribe_own_role": "Vlastní roli si změnit nemůžeš.",
+    "tribe_role_invalid": "Neznámá role.",
+    "member_not_found": "Tento hráč není v tvém kmeni.",
+    "text_too_long": "Text je příliš dlouhý.",
+    "forum_not_found": "Toto fórum neexistuje nebo není pro tvou roli.",
+    "thread_not_found": "Toto téma neexistuje nebo není pro tvou roli.",
+    "post_not_found": "Tento příspěvek už neexistuje.",
+    "thread_locked": "Toto téma je zamčené.",
+    "forum_name_invalid": "Název fóra musí mít 1 až 40 znaků.",
+    "too_many_forums": "Kmen už má nejvíc fór, kolik může mít.",
+    "relation_self": "Kmen nemůže mít vztah sám se sebou.",
+    "relation_exists": "Tento vztah už existuje.",
+    "relation_end_first": "Nejdřív ukonči současný vztah s tímto kmenem.",
+    "relation_invalid": "Neznámý vztah.",
+    "relation_not_found": "Tento vztah už neexistuje.",
+    "request_not_found": "Tato nabídka už neexistuje."
   },
   "fields": {
     "required": "Povinné",
@@ -295,7 +327,11 @@
       "own": "Tvé vesnice",
       "other": "Ostatní hráči",
       "abandoned": "Barbaři",
-      "bonus": "Bonusová vesnice"
+      "bonus": "Bonusová vesnice",
+      "tribe": "Tvůj kmen",
+      "ally": "Spojenci",
+      "nap": "Dohoda o neútočení",
+      "enemy": "Nepřátelé"
     },
     "dragHint": "Podrž tlačítko myši (nebo prst) a táhni, mapa se posune. Kliknutím na políčko zobrazíš detail.",
     "centreMap": "Vycentrovat mapu",
@@ -308,7 +344,8 @@
       "support": "Poslat podporu",
       "trade": "Poslat suroviny"
     },
-    "bonusVillage": "Bonusová vesnice"
+    "bonusVillage": "Bonusová vesnice",
+    "tribeLabel": "Kmen:"
   },
   "army": {
     "movements": "Vojsko na cestě",
@@ -365,7 +402,11 @@
       "support_arrived": "Podpora z {from} dorazila do {to}",
       "support_received": "{from} poslala podporu do {to}",
       "trade_delivered": "Obchodníci z {from} doručili do {to}",
-      "trade_received": "Suroviny z {from} dorazily do {to}"
+      "trade_received": "Suroviny z {from} dorazily do {to}",
+      "diplomacy_requested": "{tribe} nabízí: {relation}",
+      "diplomacy_accepted": "{tribe} přijal: {relation}",
+      "diplomacy_declined": "{tribe} odmítl: {relation}",
+      "diplomacy_ended": "{tribe} ukončil: {relation}"
     },
     "siegeRampart": "Val během boje: úroveň {level}",
     "rampartDamaged": "Val zbořen z úrovně {before} na {after}",
@@ -383,7 +424,8 @@
       "attacks": "Útoky",
       "defense": "Obrana",
       "support": "Podpora",
-      "trade": "Obchod"
+      "trade": "Obchod",
+      "tribe": "Kmen"
     },
     "wins": "{name} vítězí",
     "origin": "Původ",
@@ -422,14 +464,28 @@
     "retention": "Oznámení se po 60 dnech mažou, pokud nejsou označena jako důležitá ★. Na konci světa se smaže vše.",
     "subject": "Předmět",
     "received": "Přijato",
-    "new": "nové"
+    "new": "nové",
+    "diplomacy": {
+      "diplomacy_requested": "{name} z kmene {tribe} nabízí tvému kmeni: {relation}. Přijmout nebo odmítnout to můžeš v diplomacii kmene.",
+      "diplomacy_accepted": "{name} z kmene {tribe} přijal vaši nabídku. {relation} odteď platí.",
+      "diplomacy_declined": "{name} z kmene {tribe} odmítl vaši nabídku ({relation}).",
+      "diplomacy_ended": "{name} z kmene {tribe} ukončil vztah ({relation}).",
+      "answer": "Otevřít diplomacii"
+    }
   },
   "ranking": {
     "title": "Žebříček",
     "player": "Hráč",
     "points": "Body",
     "villages": "Vesnice",
-    "yourRank": "Jsi {rank}. z {total} hráčů s {points} body."
+    "yourRank": "Jsi {rank}. z {total} hráčů s {points} body.",
+    "players": "Hráči",
+    "tribes": "Kmeny",
+    "tribe": "Kmen",
+    "tag": "Zkratka",
+    "members": "Členové",
+    "yourTribe": "Tvůj kmen je {rank}. z {total} s {points} body.",
+    "noTribes": "Zatím žádné kmeny."
   },
   "game": {
     "overview": "Přehled",
@@ -706,5 +762,207 @@
       "recruit": "+{pct} % rychlosti verbování"
     },
     "unknown": "zvláštní bonus"
+  },
+  "tribe": {
+    "title": "Kmen",
+    "noTribe": "Nejsi v žádném kmeni. Založ si vlastní nebo se přidej ke kmeni, který tě pozve.",
+    "browse": "Prohlédnout kmeny tohoto světa",
+    "tab": {
+      "overview": "Přehled",
+      "profile": "Vlastnosti",
+      "members": "Členové",
+      "recruitment": "Nábor",
+      "forum": "Fórum",
+      "diplomacy": "Diplomacie"
+    },
+    "role": {
+      "FOUNDER": "Zakladatel",
+      "LEADER": "Vůdce",
+      "DIPLOMAT": "Diplomat",
+      "TRUSTED": "Věrný člen",
+      "MEMBER": "Člen",
+      "RECRUIT": "Nováček"
+    },
+    "found": {
+      "title": "Založit kmen",
+      "name": "Název kmene",
+      "tag": "Zkratka (nejvýš 6 znaků)",
+      "hint": "Název 3 až 40 znaků; zkratka písmena, číslice a . _ - * ! ? # & + ( ), bez mezer.",
+      "submit": "Založit kmen"
+    },
+    "invites": {
+      "mine": "Pozvánky",
+      "none": "Zatím tě nikdo nepozval.",
+      "from": "od {name}, {date}",
+      "accept": "Přidat se",
+      "decline": "Odmítnout",
+      "title": "Odeslané pozvánky",
+      "noneSent": "Žádné otevřené pozvánky.",
+      "by": "pozval {name}, {date}",
+      "cancel": "Zrušit",
+      "player": "Jméno hráče",
+      "send": "Pozvat",
+      "full": "Kmen je plný: členové a otevřené pozvánky už dávají {n}.",
+      "invitePlayer": "Pozvat do kmene",
+      "sent": "Pozvánka odeslána."
+    },
+    "applications": {
+      "mine": "Tvoje přihlášky",
+      "title": "Přihlášky",
+      "none": "Žádné přihlášky.",
+      "closed": "Přihlášky jsou zavřené: přidat se dá jen na pozvánku.",
+      "accept": "Přijmout",
+      "reject": "Odmítnout"
+    },
+    "recruitment": {
+      "title": "Nábor",
+      "open": "Hráči se mohou do kmene přihlásit"
+    },
+    "events": {
+      "title": "Události kmene",
+      "older": "Starší události"
+    },
+    "event": {
+      "founded": "{player} založil kmen.",
+      "joined": "{player} se stává členem kmene.",
+      "joined_by": "{player} se stává členem kmene (přihlášku přijal {by}).",
+      "left": "{player} opouští kmen.",
+      "kicked": "{by} vyloučil hráče {player} z kmene.",
+      "invited": "{by} zve hráče {player}.",
+      "invite_cancelled": "{by} ruší pozvánku pro hráče {player}.",
+      "invite_declined": "{player} odmítá pozvánku.",
+      "role_changed": "{by} mění roli hráče {player} na {role}.",
+      "renamed": "{by} přejmenoval kmen na {name} [{tag}].",
+      "relation_offered": "{by} nabídl kmeni {tribe}: {relation}.",
+      "relation_started": "Vztah s kmenem {tribe} začíná platit: {relation} (přijal {by}).",
+      "relation_ended": "Vztah s kmenem {tribe} skončil: {relation} ({by}).",
+      "enemy_marked": "{by} označil kmen {tribe} jako nepřítele.",
+      "enemy_cleared": "{by} už neoznačuje kmen {tribe} jako nepřítele."
+    },
+    "announcement": {
+      "title": "Oznámení kmene",
+      "empty": "Zatím bez oznámení."
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "Popis",
+      "noDescription": "Zatím bez popisu.",
+      "founder": "Zakladatel",
+      "members": "Počet členů",
+      "points": "Body celkem",
+      "average": "Průměr bodů",
+      "rank": "Umístění",
+      "founded": "Založen",
+      "public": "Veřejná stránka",
+      "yours": "Tohle je tvůj kmen.",
+      "invited": "Tento kmen tě pozval.",
+      "answer": "Odpovědět",
+      "applied": "Do tohoto kmene ses přihlásil.",
+      "withdraw": "Stáhnout přihlášku",
+      "applyText": "Proč by tě měli přijmout? (nepovinné)",
+      "apply": "Přihlásit se",
+      "inviteOnly": "Tento kmen přijímá nové členy jen na pozvánku."
+    },
+    "members": {
+      "name": "Jméno",
+      "role": "Role",
+      "points": "Body",
+      "villages": "Vesnice",
+      "joined": "Členem od",
+      "kick": "Vyloučit",
+      "kickConfirm": "Vyloučit hráče {name} z kmene?",
+      "handOverConfirm": "Předat roli zakladatele hráči {name}? Ty se staneš vůdcem."
+    },
+    "rights": {
+      "title": "Co smí která role",
+      "dissolve": "Rozpustit kmen",
+      "manage": "Spravovat kmen a role",
+      "diplomacy": "Diplomacie",
+      "invite": "Zvát a přijímat hráče",
+      "forumHidden": "Skrytá fóra",
+      "forumImportant": "Důležitá fóra",
+      "forumGeneral": "Základní fóra",
+      "hint": "Vůdci mění role členům pod sebou. Roli zakladatele může předat jen zakladatel."
+    },
+    "leave": "Opustit kmen",
+    "leaveConfirm": "Opravdu opustit kmen?",
+    "dissolve": "Rozpustit kmen",
+    "dissolveHint": "Kmen, jeho fóra i diplomacie se natrvalo smažou.",
+    "dissolveConfirm": "Natrvalo rozpustit kmen?",
+    "edit": "Upravit",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "forum": {
+      "default": {
+        "general": "Základní fórum",
+        "important": "Důležité",
+        "hidden": "Skryté fórum"
+      },
+      "latest": "Nejnovější příspěvky",
+      "forum": "Fórum",
+      "access": "Kdo čte",
+      "from": "{role} a výš",
+      "threads": "Témata",
+      "lastPost": "Poslední příspěvek",
+      "unread": "Nepřečtená témata",
+      "name": "Název fóra",
+      "add": "Přidat fórum",
+      "delete": "Smazat",
+      "deleteConfirm": "Smazat fórum {name} se všemi tématy?",
+      "newThread": "Nové téma",
+      "title": "Název",
+      "post": "Odeslat",
+      "empty": "Zatím žádná témata.",
+      "thread": "Téma",
+      "author": "Založil",
+      "replies": "Odpovědi",
+      "pinned": "Připnuté",
+      "locked": "Zamčené",
+      "new": "nové",
+      "pin": "Připnout",
+      "unpin": "Odepnout",
+      "lock": "Zamknout",
+      "unlock": "Odemknout",
+      "edited": "upraveno {date}",
+      "reply": "Odpovědět",
+      "lockedHint": "Toto téma je zamčené.",
+      "deleteThreadConfirm": "Tohle je první příspěvek: smazat celé téma?",
+      "deletePostConfirm": "Smazat tento příspěvek?"
+    },
+    "relation": {
+      "ALLY": "Spojenectví",
+      "NAP": "Dohoda o neútočení",
+      "ENEMY": "Nepřítel"
+    },
+    "diplomacy": {
+      "intro": "Vztahy tvého kmene k jiným kmenům. Nikoho nezavazují, ale mapa podle nich barví vesnice. Tuto stránku vidí všichni členové, měnit ji mohou diplomaté a výš. Spojenectví nebo dohoda začne platit, když ji druhý kmen přijme; nepřítele si určuje jen tvůj kmen a druhý kmen se to nedozví.",
+      "incoming": "Nabídky pro tvůj kmen",
+      "outgoing": "Tvoje nabídky čekající na odpověď",
+      "wants": {
+        "ALLY": "{tag} nabízí spojenectví",
+        "NAP": "{tag} nabízí dohodu o neútočení"
+      },
+      "offeredBy": "od {name}, {date}",
+      "accept": "Přijmout",
+      "decline": "Odmítnout",
+      "cancel": "Stáhnout",
+      "group": {
+        "ALLY": "Spojenci",
+        "NAP": "Dohody o neútočení",
+        "ENEMY": "Nepřátelé"
+      },
+      "none": "Žádné.",
+      "since": "od {date}",
+      "end": "Ukončit",
+      "endConfirm": "Ukončit vztah s kmenem {tag}? Jejich kmen se to dozví.",
+      "clearConfirm": "Přestat označovat {tag} jako nepřítele?",
+      "add": "Přidat vztah",
+      "tag": "Zkratka kmene",
+      "kind": "Vztah",
+      "offer": "Poslat nabídku",
+      "mark": "Označit jako nepřítele",
+      "offerHint": "Zakladatel, vůdci a diplomaté toho kmene dostanou oznámení a rozhodnou.",
+      "enemyHint": "Tohle vidí jen tvůj kmen."
+    }
   }
 }

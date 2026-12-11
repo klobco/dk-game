@@ -29,7 +29,8 @@ public record GameConfig(
         SiegeSettings siege,
         MarketSettings market,
         ConquestSettings conquest,
-        NpcSettings npc) {
+        NpcSettings npc,
+        TribeSettings tribes) {
 
     public static final String DEFAULT_RESOURCE = "/balance/default.json";
 
@@ -41,9 +42,9 @@ public record GameConfig(
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
         if (battle == null || points == null || abandoned == null || smithy == null || siege == null
-                || market == null || conquest == null || npc == null) {
+                || market == null || conquest == null || npc == null || tribes == null) {
             throw new IllegalArgumentException("Balance config " + version
-                    + " needs battle, points, abandoned, smithy, siege, market, conquest and npc");
+                    + " needs battle, points, abandoned, smithy, siege, market, conquest, npc and tribes");
         }
         for (UnitType type : UnitType.values()) {
             if (!units.containsKey(type)) {

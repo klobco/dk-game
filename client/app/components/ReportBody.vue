@@ -12,6 +12,8 @@ const hidden = (part: string) => (props.report.hidden ?? []).includes(part)
 const battle = computed(() => BATTLE_KINDS.includes(props.report.kind))
 const support = computed(() => props.report.kind.startsWith('support_'))
 const trade = computed(() => props.report.kind.startsWith('trade_'))
+const diplomacy = computed(() => props.report.kind.startsWith('diplomacy_'))
+const route = useRoute()
 const when = computed(() => new Date(props.report.happenedAt).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'medium' }))
 const lootTotal = computed(() => d.value.loot ? RESOURCE_KEYS.reduce((s, r) => s + (d.value.loot[r] ?? 0), 0) : 0)
 const winner = computed(() => {
@@ -111,6 +113,17 @@ const winner = computed(() => {
           {{ t('reports.tradeLost') }}
           <span v-for="key in RESOURCE_KEYS" v-show="d.lost[key] > 0" :key="key"><GameIcon :name="`resource.${key}`" :size="22" /> {{ d.lost[key] }}</span>
         </p>
+      </section>
+    </template>
+
+    <!-- Diplomacy between tribes -->
+    <template v-else-if="diplomacy">
+      <h1 class="headline">{{ t(`reports.kind.${report.kind}`, { tribe: d.tribe.tag, relation: t(`tribe.relation.${d.relation}`) }) }}</h1>
+      <p class="when">{{ when }}</p>
+      <section class="side">
+        <div class="side-head"><strong>{{ t('ranking.tribe') }}:</strong> <TribeLink :tag="`${d.tribe.name} [${d.tribe.tag}]`" :id="d.tribe.id" /></div>
+        <p>{{ t(`reports.diplomacy.${report.kind}`, { tribe: d.tribe.tag, relation: t(`tribe.relation.${d.relation}`), name: d.by }) }}</p>
+        <NuxtLink v-if="route.params.id && report.kind === 'diplomacy_requested'" :to="`/village/${route.params.id}/tribe/diplomacy`" class="button">{{ t('reports.diplomacy.answer') }}</NuxtLink>
       </section>
     </template>
   </article>

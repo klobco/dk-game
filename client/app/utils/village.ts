@@ -43,6 +43,7 @@ export interface VillageView {
   stationedAway: StationView[]
   unreadReports: number
   unreadMessages: number
+  tribeNotices: number
   protectedUntil: string | null
   points: number
   allegiance: number

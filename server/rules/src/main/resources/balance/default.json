@@ -13,6 +13,7 @@
     "resources": { "timber": 300, "stone": 300, "ore": 300 },
     "buildings": { "keep": 2, "sawmill": 3, "quarry": 3, "mine": 2, "storehouse": 2, "granary": 1 }
   },
+  "tribes": { "maxMembers": 30 },
   "market": { "carryPerMerchant": 1000, "minutesPerTile": 6, "merchantsBase": 1, "merchantGrowth": 1.06, "maxRatio": 3 },
   "conquest": {
     "crownCost": { "timber": 28000, "stone": 30000, "ore": 25000 },

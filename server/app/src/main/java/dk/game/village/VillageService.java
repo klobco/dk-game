@@ -381,6 +381,7 @@ public class VillageService {
                 away,
                 army.unreadReports(),
                 army.unreadMessages(),
+                army.tribeNotices(),
                 army.protectedUntil() != null && army.protectedUntil().isAfter(s.now()) ? army.protectedUntil() : null,
                 village.getPoints(),
                 (int) Math.floor(village.allegiance(config, s.now(), world.allegiancePace())),

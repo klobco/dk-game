@@ -16,11 +16,12 @@ import java.util.Map;
  * @param awayUnits all of this village's units outside it (they still use its population)
  * @param unreadReports reports the owner has not opened yet
  * @param unreadMessages conversations with messages the owner has not read yet
+ * @param tribeNotices   invites, applications and diplomacy requests waiting in the tribe screens
  * @param protectedUntil end of the owner's beginner protection (null for none)
  */
 public record ArmyState(List<Movement> own, List<Movement> incoming, List<Station> hosted, List<Station> awayStations,
                         Map<Long, VillageRef> refs, Map<UnitType, Long> awayUnits, long unreadReports,
-                        long unreadMessages, Instant protectedUntil) {
+                        long unreadMessages, long tribeNotices, Instant protectedUntil) {
 
     public Map<UnitType, Long> away() {
         return awayUnits;

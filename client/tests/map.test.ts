@@ -9,6 +9,9 @@ describe('map helpers', () => {
     expect(villageKind(v, 8)).toBe('own')
     expect(villageKind({ ...v, own: false }, null)).toBe('other')
     expect(villageKind({ ...v, own: false, abandoned: true }, null)).toBe('abandoned')
+    expect(villageKind({ ...v, own: false, relation: 'tribe' }, null)).toBe('tribe')
+    expect(villageKind({ ...v, own: false, relation: 'enemy' }, null)).toBe('enemy')
+    expect(villageKind({ ...v, relation: 'tribe' }, null)).toBe('own')
   })
 
   it('finds the blocks that cover an area', () => {

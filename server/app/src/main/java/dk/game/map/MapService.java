@@ -1,13 +1,19 @@
 package dk.game.map;
 
 import dk.game.common.GameException;
+import dk.game.tribe.TribeDiplomacyService;
+import dk.game.tribe.TribeService;
 import dk.game.world.Player;
 import dk.game.world.World;
 import dk.game.world.WorldService;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,26 +27,72 @@ public class MapService {
     /** Largest radius for the minimap (a 121 x 121 area, villages only as coloured dots). */
     public static final int MAX_MINIMAP_RADIUS = 60;
 
-    /** Kinds of dots on the minimap. */
-    public static final int OWN = 1, OTHER = 2, ABANDONED = 3;
+    /** Kinds of dots on the minimap; the last four follow the player's tribe and its diplomacy. */
+    public static final int OWN = 1, OTHER = 2, ABANDONED = 3, TRIBE = 4, ALLY = 5, NAP = 6, ENEMY = 7;
 
     private final WorldService worldService;
     private final EntityManager em;
+    private final TribeService tribes;
+    private final TribeDiplomacyService diplomacy;
     private final Clock clock;
 
-    public MapService(WorldService worldService, EntityManager em, Clock clock) {
+    public MapService(WorldService worldService, EntityManager em, TribeService tribes,
+                      TribeDiplomacyService diplomacy, Clock clock) {
         this.worldService = worldService;
         this.em = em;
+        this.tribes = tribes;
+        this.diplomacy = diplomacy;
         this.clock = clock;
+    }
+
+    /** How the looking player's tribe relates to other players: their tribe and its relation, if any. */
+    private final class Relations {
+        private final Long myTribe;
+        private final Map<Long, TribeDiplomacyService.Kind> kinds;
+        private final Map<Long, TribeService.TribeRef> tribeOf;
+
+        Relations(Player me, Set<Long> playerIds) {
+            myTribe = tribes.membership(me.getId()).map(TribeService.Membership::tribeId).orElse(null);
+            kinds = myTribe == null ? Map.of() : diplomacy.relationsOf(myTribe);
+            tribeOf = tribes.tribesOf(new ArrayList<>(playerIds));
+        }
+
+        TribeService.TribeRef tribe(Long playerId) {
+            return playerId == null ? null : tribeOf.get(playerId);
+        }
+
+        /** "tribe", "ally", "nap", "enemy" or null. */
+        String relation(Long playerId) {
+            TribeService.TribeRef t = tribe(playerId);
+            if (t == null || myTribe == null) {
+                return null;
+            }
+            if (t.id() == myTribe) {
+                return "tribe";
+            }
+            TribeDiplomacyService.Kind k = kinds.get(t.id());
+            return k == null ? null : k.name().toLowerCase();
+        }
+    }
+
+    private static Set<Long> playerIds(List<Object[]> rows, int column) {
+        Set<Long> ids = new HashSet<>();
+        for (Object[] r : rows) {
+            if (r[column] != null) {
+                ids.add((Long) r[column]);
+            }
+        }
+        return ids;
     }
 
     /**
      * {@code name} is empty for abandoned villages; the client shows a translated label instead. {@code bonus} is
-     * the bonus key of a bonus village (owned or not), null otherwise.
+     * the bonus key of a bonus village (owned or not), null otherwise. {@code relation} is how the owner stands
+     * to the looking player's tribe: "tribe" (same tribe), "ally", "nap", "enemy" or null.
      */
     public record MapVillage(long id, int x, int y, String name, Long playerId, String playerName,
                              boolean own, boolean abandoned, long points, boolean protectedPlayer,
-                             String bonus) {
+                             String bonus, Long tribeId, String tribeTag, String relation) {
     }
 
     public record MapView(long worldId, int mapSize, int x, int y, int radius, List<MapVillage> villages) {
@@ -67,9 +119,17 @@ public class MapService {
                 .setParameter("x1", cx - radius).setParameter("x2", cx + radius)
                 .setParameter("y1", cy - radius).setParameter("y2", cy + radius)
                 .getResultList();
+        Relations relations = new Relations(me, playerIds(rows, 2));
         List<int[]> villages = rows.stream().map(r -> {
             Long playerId = (Long) r[2];
-            int kind = playerId == null ? ABANDONED : me.getId().equals(playerId) ? OWN : OTHER;
+            int kind = playerId == null ? ABANDONED : me.getId().equals(playerId) ? OWN
+                    : switch (String.valueOf(relations.relation(playerId))) {
+                        case "tribe" -> TRIBE;
+                        case "ally" -> ALLY;
+                        case "nap" -> NAP;
+                        case "enemy" -> ENEMY;
+                        default -> OTHER;
+                    };
             return new int[] {(Integer) r[0], (Integer) r[1], kind};
         }).toList();
         return new MiniMap(worldId, size, cx, cy, radius, villages);
@@ -96,12 +156,15 @@ public class MapService {
                 .setParameter("x1", cx - radius).setParameter("x2", cx + radius)
                 .setParameter("y1", cy - radius).setParameter("y2", cy + radius)
                 .getResultList();
+        Relations relations = new Relations(me, playerIds(rows, 4));
         List<MapVillage> villages = rows.stream().map(r -> {
             Long playerId = (Long) r[4];
             Instant protectedUntil = (Instant) r[7];
+            TribeService.TribeRef tribe = relations.tribe(playerId);
             return new MapVillage((Long) r[0], (Integer) r[1], (Integer) r[2], (String) r[3], playerId,
                     (String) r[5], me.getId().equals(playerId), playerId == null, (Long) r[6],
-                    protectedUntil != null && protectedUntil.isAfter(now), (String) r[8]);
+                    protectedUntil != null && protectedUntil.isAfter(now), (String) r[8],
+                    tribe == null ? null : tribe.id(), tribe == null ? null : tribe.tag(), relations.relation(playerId));
         }).toList();
         return new MapView(worldId, size, cx, cy, radius, villages);
     }

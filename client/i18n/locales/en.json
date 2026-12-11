@@ -228,7 +228,39 @@
     "player_name_invalid": "3 to 24 letters, digits, spaces, _ or -.",
     "cannot_change_own_account": "You can't ban yourself or take your own admin role.",
     "world_end_in_past": "The end of the world must be in the future.",
-    "world_ended": "This world has ended."
+    "world_ended": "This world has ended.",
+    "tribe_name_invalid": "The tribe name must have 3 to 40 characters.",
+    "tribe_tag_invalid": "The tag must have 1 to 6 characters: letters, digits and . _ - * ! ? # & + ( ).",
+    "tribe_name_taken": "A tribe with this name already exists.",
+    "tribe_tag_taken": "A tribe with this tag already exists.",
+    "already_in_tribe": "You are already in a tribe.",
+    "not_in_tribe": "You are not in a tribe.",
+    "tribe_not_found": "This tribe does not exist.",
+    "tribe_forbidden": "Your role in the tribe does not allow this.",
+    "tribe_full": "The tribe is full.",
+    "already_invited": "This player is already invited.",
+    "already_member": "This player is already in your tribe.",
+    "invite_not_found": "This invitation no longer exists.",
+    "application_not_found": "This application no longer exists.",
+    "applications_closed": "This tribe takes no applications.",
+    "already_applied": "You have already applied.",
+    "founder_must_hand_over": "Hand the founder role to another member first, or dissolve the tribe.",
+    "tribe_own_role": "You can't change your own role.",
+    "tribe_role_invalid": "Unknown role.",
+    "member_not_found": "This player is not in your tribe.",
+    "text_too_long": "The text is too long.",
+    "forum_not_found": "This forum does not exist or is not open to your role.",
+    "thread_not_found": "This thread does not exist or is not open to your role.",
+    "post_not_found": "This post no longer exists.",
+    "thread_locked": "This thread is locked.",
+    "forum_name_invalid": "The forum name must have 1 to 40 characters.",
+    "too_many_forums": "The tribe already has the most forums it can have.",
+    "relation_self": "Your tribe can't have a relation with itself.",
+    "relation_exists": "This relation already exists.",
+    "relation_end_first": "End the current relation with this tribe first.",
+    "relation_invalid": "Unknown relation.",
+    "relation_not_found": "This relation no longer exists.",
+    "request_not_found": "This offer no longer exists."
   },
   "fields": {
     "required": "Required",
@@ -295,7 +327,11 @@
       "own": "Your villages",
       "other": "Other players",
       "abandoned": "Barbarians",
-      "bonus": "Bonus village"
+      "bonus": "Bonus village",
+      "tribe": "Your tribe",
+      "ally": "Allies",
+      "nap": "Non-aggression pact",
+      "enemy": "Enemies"
     },
     "dragHint": "Hold the mouse button (or your finger) and drag to move the map. Click a tile for details.",
     "centreMap": "Centre map",
@@ -308,7 +344,8 @@
       "support": "Send support",
       "trade": "Send resources"
     },
-    "bonusVillage": "Bonus village"
+    "bonusVillage": "Bonus village",
+    "tribeLabel": "Tribe:"
   },
   "army": {
     "movements": "Troops on the way",
@@ -365,7 +402,11 @@
       "support_arrived": "Support from {from} reached {to}",
       "support_received": "{from} sent support to {to}",
       "trade_delivered": "Merchants from {from} delivered to {to}",
-      "trade_received": "Resources from {from} arrived in {to}"
+      "trade_received": "Resources from {from} arrived in {to}",
+      "diplomacy_requested": "{tribe} offers: {relation}",
+      "diplomacy_accepted": "{tribe} accepted: {relation}",
+      "diplomacy_declined": "{tribe} declined: {relation}",
+      "diplomacy_ended": "{tribe} ended: {relation}"
     },
     "siegeRampart": "Rampart during the fight: level {level}",
     "rampartDamaged": "Rampart torn down from level {before} to {after}",
@@ -383,7 +424,8 @@
       "attacks": "Attacks",
       "defense": "Defense",
       "support": "Support",
-      "trade": "Trade"
+      "trade": "Trade",
+      "tribe": "Tribe"
     },
     "wins": "{name} wins",
     "origin": "Origin",
@@ -422,14 +464,28 @@
     "retention": "Reports are deleted after 60 days unless marked important ★. Everything is deleted when the world ends.",
     "subject": "Subject",
     "received": "Received",
-    "new": "new"
+    "new": "new",
+    "diplomacy": {
+      "diplomacy_requested": "{name} of {tribe} offers your tribe: {relation}. Accept or decline it on your tribe's diplomacy page.",
+      "diplomacy_accepted": "{name} of {tribe} accepted your offer. {relation} applies from now on.",
+      "diplomacy_declined": "{name} of {tribe} declined your offer ({relation}).",
+      "diplomacy_ended": "{name} of {tribe} ended the relation ({relation}).",
+      "answer": "Open diplomacy"
+    }
   },
   "ranking": {
     "title": "Ranking",
     "player": "Player",
     "points": "Points",
     "villages": "Villages",
-    "yourRank": "You are {rank}. of {total} players with {points} points."
+    "yourRank": "You are {rank}. of {total} players with {points} points.",
+    "players": "Players",
+    "tribes": "Tribes",
+    "tribe": "Tribe",
+    "tag": "Tag",
+    "members": "Members",
+    "yourTribe": "Your tribe is {rank}. of {total} with {points} points.",
+    "noTribes": "No tribes yet."
   },
   "game": {
     "overview": "Overview",
@@ -706,5 +762,207 @@
       "recruit": "+{pct} % recruiting speed"
     },
     "unknown": "special bonus"
+  },
+  "tribe": {
+    "title": "Tribe",
+    "noTribe": "You are not in a tribe. Found your own, or join one that invites you.",
+    "browse": "Look at the tribes of this world",
+    "tab": {
+      "overview": "Overview",
+      "profile": "Properties",
+      "members": "Members",
+      "recruitment": "Recruiting",
+      "forum": "Forum",
+      "diplomacy": "Diplomacy"
+    },
+    "role": {
+      "FOUNDER": "Founder",
+      "LEADER": "Leader",
+      "DIPLOMAT": "Diplomat",
+      "TRUSTED": "Trusted member",
+      "MEMBER": "Member",
+      "RECRUIT": "Recruit"
+    },
+    "found": {
+      "title": "Found a tribe",
+      "name": "Tribe name",
+      "tag": "Tag (up to 6 characters)",
+      "hint": "Name 3 to 40 characters; tag letters, digits and . _ - * ! ? # & + ( ), no spaces.",
+      "submit": "Found tribe"
+    },
+    "invites": {
+      "mine": "Invitations",
+      "none": "Nobody has invited you yet.",
+      "from": "from {name}, {date}",
+      "accept": "Join",
+      "decline": "Decline",
+      "title": "Invitations sent",
+      "noneSent": "No invitations are open.",
+      "by": "invited by {name}, {date}",
+      "cancel": "Withdraw",
+      "player": "Player name",
+      "send": "Invite",
+      "full": "The tribe is full: members and open invitations already make {n}.",
+      "invitePlayer": "Invite to tribe",
+      "sent": "Invitation sent."
+    },
+    "applications": {
+      "mine": "Your applications",
+      "title": "Applications",
+      "none": "No applications.",
+      "closed": "Applications are closed: players can only join by invitation.",
+      "accept": "Accept",
+      "reject": "Reject"
+    },
+    "recruitment": {
+      "title": "Recruiting",
+      "open": "Players may apply to join"
+    },
+    "events": {
+      "title": "Tribe events",
+      "older": "Older events"
+    },
+    "event": {
+      "founded": "{player} founded the tribe.",
+      "joined": "{player} joined the tribe.",
+      "joined_by": "{player} joined the tribe (application accepted by {by}).",
+      "left": "{player} left the tribe.",
+      "kicked": "{by} removed {player} from the tribe.",
+      "invited": "{by} invited {player}.",
+      "invite_cancelled": "{by} withdrew the invitation for {player}.",
+      "invite_declined": "{player} declined the invitation.",
+      "role_changed": "{by} made {player} {role}.",
+      "renamed": "{by} renamed the tribe to {name} [{tag}].",
+      "relation_offered": "{by} offered {tribe}: {relation}.",
+      "relation_started": "Relation with {tribe} begins: {relation} (accepted by {by}).",
+      "relation_ended": "Relation with {tribe} ended: {relation} ({by}).",
+      "enemy_marked": "{by} marked {tribe} as an enemy.",
+      "enemy_cleared": "{by} no longer marks {tribe} as an enemy."
+    },
+    "announcement": {
+      "title": "Announcement",
+      "empty": "No announcement yet."
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Description",
+      "noDescription": "No description yet.",
+      "founder": "Founder",
+      "members": "Members",
+      "points": "Points",
+      "average": "Average points",
+      "rank": "Rank",
+      "founded": "Founded",
+      "public": "Public page",
+      "yours": "This is your tribe.",
+      "invited": "This tribe has invited you.",
+      "answer": "Answer",
+      "applied": "You have applied to this tribe.",
+      "withdraw": "Withdraw application",
+      "applyText": "Why should they take you? (optional)",
+      "apply": "Apply",
+      "inviteOnly": "This tribe takes new members by invitation only."
+    },
+    "members": {
+      "name": "Name",
+      "role": "Role",
+      "points": "Points",
+      "villages": "Villages",
+      "joined": "Joined",
+      "kick": "Remove",
+      "kickConfirm": "Remove {name} from the tribe?",
+      "handOverConfirm": "Hand the founder role to {name}? You will become a leader."
+    },
+    "rights": {
+      "title": "What each role may do",
+      "dissolve": "Dissolve tribe",
+      "manage": "Manage tribe and roles",
+      "diplomacy": "Diplomacy",
+      "invite": "Invite and accept players",
+      "forumHidden": "Hidden forums",
+      "forumImportant": "Important forums",
+      "forumGeneral": "General forums",
+      "hint": "Leaders change the roles of members below them. Only the founder can hand on the founder role."
+    },
+    "leave": "Leave tribe",
+    "leaveConfirm": "Leave the tribe?",
+    "dissolve": "Dissolve tribe",
+    "dissolveHint": "The tribe, its forums and its diplomacy are deleted for good.",
+    "dissolveConfirm": "Dissolve the tribe for good?",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "forum": {
+      "default": {
+        "general": "General forum",
+        "important": "Important",
+        "hidden": "Hidden forum"
+      },
+      "latest": "Newest posts",
+      "forum": "Forum",
+      "access": "Who can read",
+      "from": "{role} and up",
+      "threads": "Threads",
+      "lastPost": "Last post",
+      "unread": "Unread threads",
+      "name": "Forum name",
+      "add": "Add forum",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the forum {name} with all its threads?",
+      "newThread": "New thread",
+      "title": "Title",
+      "post": "Post",
+      "empty": "No threads yet.",
+      "thread": "Thread",
+      "author": "Started by",
+      "replies": "Replies",
+      "pinned": "Pinned",
+      "locked": "Locked",
+      "new": "new",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "edited": "edited {date}",
+      "reply": "Reply",
+      "lockedHint": "This thread is locked.",
+      "deleteThreadConfirm": "This is the first post: delete the whole thread?",
+      "deletePostConfirm": "Delete this post?"
+    },
+    "relation": {
+      "ALLY": "Alliance",
+      "NAP": "Non-aggression pact",
+      "ENEMY": "Enemy"
+    },
+    "diplomacy": {
+      "intro": "Your tribe's relations to other tribes. They don't bind anyone, but the map colours villages by them. Every member sees this page; diplomats and up change it. An alliance or a pact starts when the other tribe accepts; enemies are marked by your tribe alone and the other tribe never learns of it.",
+      "incoming": "Offers for your tribe",
+      "outgoing": "Your offers waiting for an answer",
+      "wants": {
+        "ALLY": "{tag} offers an alliance",
+        "NAP": "{tag} offers a non-aggression pact"
+      },
+      "offeredBy": "by {name}, {date}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "cancel": "Withdraw",
+      "group": {
+        "ALLY": "Allies",
+        "NAP": "Non-aggression pacts",
+        "ENEMY": "Enemies"
+      },
+      "none": "None.",
+      "since": "since {date}",
+      "end": "End",
+      "endConfirm": "End the relation with {tag}? Their tribe is told.",
+      "clearConfirm": "Stop marking {tag} as an enemy?",
+      "add": "Add a relation",
+      "tag": "Tribe tag",
+      "kind": "Relation",
+      "offer": "Send offer",
+      "mark": "Mark as enemy",
+      "offerHint": "The founder, leaders and diplomats of that tribe get a report and decide.",
+      "enemyHint": "Only your tribe sees this."
+    }
   }
 }
