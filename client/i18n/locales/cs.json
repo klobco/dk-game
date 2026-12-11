@@ -964,5 +964,34 @@
       "offerHint": "Zakladatel, vůdci a diplomaté toho kmene dostanou oznámení a rozhodnou.",
       "enemyHint": "Tohle vidí jen tvůj kmen."
     }
+  },
+  "movement": {
+    "tab": {
+      "incoming": "Přicházející",
+      "own": "Moje rozkazy"
+    },
+    "empty": {
+      "incoming": "K této vesnici nemíří žádné vojsko.",
+      "own": "Žádné tvoje vojsko není na cestě."
+    },
+    "command": "Rozkaz",
+    "arrival": "Příchod",
+    "in": "Dorazí za",
+    "today": "dnes {time}",
+    "tomorrow": "zítra {time}",
+    "origin": "Odkud",
+    "target": "Kam",
+    "player": "Hráč",
+    "village": "Vesnice",
+    "departed": "Vyrazilo",
+    "army": "Vojsko",
+    "travelTimes": "Doba cesty podle jednotky",
+    "travelHint": "Tempo vojska určuje nejpomalejší jednotka. Zvýrazněné jednotky (◀) potřebují na cestu přesně tolik jako toto vojsko, takže nejpomalejší jednotka v něm je jedna z nich.",
+    "requestSupport": "Požádat o podporu",
+    "requestSubject": "Potřebuji podporu: {village}",
+    "requestBody": "Na moji vesnici {village} míří útok od {player} z {from}. Dorazí {time}. Pošlete prosím podporu!",
+    "sendTo": "Poslat vojsko do {village}",
+    "allMovements": "Všechny pohyby (Vojsko)",
+    "close": "Zavřít"
   }
 }

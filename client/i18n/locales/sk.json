@@ -964,5 +964,34 @@
       "offerHint": "Zakladateľ, vodcovia a diplomati toho kmeňa dostanú oznámenie a rozhodnú.",
       "enemyHint": "Toto vidí len tvoj kmeň."
     }
+  },
+  "movement": {
+    "tab": {
+      "incoming": "Prichádzajúce",
+      "own": "Moje rozkazy"
+    },
+    "empty": {
+      "incoming": "K tejto dedine nesmeruje žiadne vojsko.",
+      "own": "Žiadne tvoje vojsko nie je na ceste."
+    },
+    "command": "Rozkaz",
+    "arrival": "Príchod",
+    "in": "Príde o",
+    "today": "dnes {time}",
+    "tomorrow": "zajtra {time}",
+    "origin": "Odkiaľ",
+    "target": "Kam",
+    "player": "Hráč",
+    "village": "Dedina",
+    "departed": "Vyrazilo",
+    "army": "Vojsko",
+    "travelTimes": "Čas cesty podľa jednotky",
+    "travelHint": "Tempo vojska určuje najpomalšia jednotka. Zvýraznené jednotky (◀) potrebujú na cestu presne toľko ako toto vojsko, takže najpomalšia jednotka v ňom je jedna z nich.",
+    "requestSupport": "Požiadať o podporu",
+    "requestSubject": "Potrebujem podporu v {village}",
+    "requestBody": "Na moju dedinu {village} ide útok od {player} z {from}. Príde {time}. Pošlite prosím podporu!",
+    "sendTo": "Poslať vojsko do {village}",
+    "allMovements": "Všetky pohyby (Vojsko)",
+    "close": "Zavrieť"
   }
 }

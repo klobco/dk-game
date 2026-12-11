@@ -964,5 +964,34 @@
       "offerHint": "The founder, leaders and diplomats of that tribe get a report and decide.",
       "enemyHint": "Only your tribe sees this."
     }
+  },
+  "movement": {
+    "tab": {
+      "incoming": "Incoming",
+      "own": "My commands"
+    },
+    "empty": {
+      "incoming": "No armies are on their way here.",
+      "own": "None of your armies are on the way."
+    },
+    "command": "Command",
+    "arrival": "Arrival",
+    "in": "Arrives in",
+    "today": "today {time}",
+    "tomorrow": "tomorrow {time}",
+    "origin": "Origin",
+    "target": "Target",
+    "player": "Player",
+    "village": "Village",
+    "departed": "Set out",
+    "army": "Army",
+    "travelTimes": "Travel time per unit",
+    "travelHint": "The slowest unit sets an army's pace. Highlighted (◀) units need exactly as long as this army, so the slowest unit in it is one of them.",
+    "requestSupport": "Ask for support",
+    "requestSubject": "Support needed in {village}",
+    "requestBody": "An attack by {player} from {from} is coming to my village {village}. It arrives {time}. Please send support!",
+    "sendTo": "Send troops to {village}",
+    "allMovements": "All movements (Troops)",
+    "close": "Close"
   }
 }

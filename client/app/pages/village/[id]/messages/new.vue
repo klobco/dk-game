@@ -6,8 +6,9 @@ const worldId = computed(() => village.value?.worldId ?? 1)
 const { t } = useI18n()
 
 const to = ref(typeof route.query.to === 'string' ? route.query.to : '')
-const subject = ref('')
-const body = ref('')
+// The movement dialog opens this with a prefilled support request.
+const subject = ref(typeof route.query.subject === 'string' ? route.query.subject : '')
+const body = ref(typeof route.query.body === 'string' ? route.query.body : '')
 const error = ref<unknown>(null)
 const sending = ref(false)
 
