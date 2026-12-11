@@ -4,7 +4,8 @@ import { formatDuration } from '~/utils/format'
 import { secondsUntil } from '~/utils/time'
 import { unitsReady } from '~/utils/recruit'
 
-// Village overview: a picture of the village with every building, plus production, troops and what is under way.
+// Village overview: a picture of the village with every building and armies on the way below it,
+// plus production, troops and the build queue beside it.
 const { t } = useI18n()
 const { village, now, offset, serverNow } = useVillageState()
 
@@ -39,27 +40,29 @@ const troops = computed(() => (village.value?.units ?? [])
   .filter(u => u.count > 0))
 
 const nextBuild = computed(() => village.value?.buildQueue[0] ?? null)
-const movementCount = computed(() => village.value?.movements.length ?? 0)
 </script>
 
 <template>
   <div v-if="village" class="overview">
-    <div class="scene" role="img" :aria-label="village.name">
-      <div class="plaza" />
-      <div v-if="village.buildings.find(b => b.key === 'rampart')?.level" class="wall" />
-      <NuxtLink
-        v-for="b in village.buildings"
-        :key="b.key"
-        :to="`${base}/building/${b.key}`"
-        class="spot"
-        :class="{ unbuilt: b.level === 0, upgrading: b.queuedLevel > b.level }"
-        :style="{ left: `${SPOTS[b.key]?.x ?? 50}%`, top: `${SPOTS[b.key]?.y ?? 50}%` }"
-        :title="`${t(`buildings.${b.key}.name`)} · ${b.level > 0 ? t('village.level', { level: b.level }) : t('village.notBuilt')}`"
-      >
-        <GameIcon :name="`building.${b.key}`" :size="52" :label="t(`buildings.${b.key}.name`)" />
-        <span class="badge">{{ b.level > 0 ? b.level : '+' }}</span>
-        <span class="label">{{ t(`buildings.${b.key}.name`) }}</span>
-      </NuxtLink>
+    <div class="main-col">
+      <div class="scene" role="img" :aria-label="village.name">
+        <div class="plaza" />
+        <div v-if="village.buildings.find(b => b.key === 'rampart')?.level" class="wall" />
+        <NuxtLink
+          v-for="b in village.buildings"
+          :key="b.key"
+          :to="`${base}/building/${b.key}`"
+          class="spot"
+          :class="{ unbuilt: b.level === 0, upgrading: b.queuedLevel > b.level }"
+          :style="{ left: `${SPOTS[b.key]?.x ?? 50}%`, top: `${SPOTS[b.key]?.y ?? 50}%` }"
+          :title="`${t(`buildings.${b.key}.name`)} · ${b.level > 0 ? t('village.level', { level: b.level }) : t('village.notBuilt')}`"
+        >
+          <GameIcon :name="`building.${b.key}`" :size="52" :label="t(`buildings.${b.key}.name`)" />
+          <span class="badge">{{ b.level > 0 ? b.level : '+' }}</span>
+          <span class="label">{{ t(`buildings.${b.key}.name`) }}</span>
+        </NuxtLink>
+      </div>
+      <TroopMovementsBox />
     </div>
 
     <aside class="panels">
@@ -92,11 +95,6 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
         <NuxtLink :to="`${base}/building/keep`">» {{ t(`buildings.keep.name`) }}</NuxtLink>
       </section>
 
-      <section v-if="movementCount" class="panel">
-        <h3>{{ t('army.movements') }}</h3>
-        <p class="row">{{ t('game.movementsUnderWay', { n: movementCount }) }}</p>
-        <NuxtLink :to="`${base}/troops`">» {{ t('game.show') }}</NuxtLink>
-      </section>
     </aside>
   </div>
 </template>
@@ -139,6 +137,7 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
   .spot img { width: 36px; height: 36px; }
   .label { display: none; }
 }
+.main-col { display: grid; gap: .8rem; min-width: 0; }
 .panels { display: grid; gap: .6rem; }
 .panel { border: 1px solid var(--frame); border-radius: 4px; padding: 0 .7rem .5rem; background: var(--panel); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); overflow: hidden; }
 .panel h3 { font-size: 1rem; margin: 0 -.7rem .35rem; padding: .25rem .7rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 1px solid var(--frame); }

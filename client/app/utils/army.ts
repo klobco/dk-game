@@ -6,6 +6,7 @@ export interface VillageRef {
   x: number
   y: number
   playerName: string | null
+  playerId: number | null
 }
 
 export interface MovementView {

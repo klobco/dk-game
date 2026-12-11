@@ -13,7 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ sendHome: [station: StationView] }>()
 const { t } = useI18n()
-const displayName = useVillageName()
+const { label, villageName } = useMovementText()
 
 function remaining(m: MovementView) {
   return secondsUntil(m.arrivesAt, props.now, props.offset)
@@ -21,24 +21,6 @@ function remaining(m: MovementView) {
 
 function other(m: MovementView): VillageRef {
   return m.direction === 'outgoing' ? m.to : m.from
-}
-
-function label(m: MovementView) {
-  if (m.direction === 'returning') return t('army.returningFrom', { village: villageName(m.from) })
-  if (m.direction === 'incoming') {
-    if (m.kind === 'trade') return t('army.incomingTrade', { village: villageName(m.from) })
-    return m.kind === 'attack'
-      ? t('army.incomingAttack', { village: villageName(m.from) })
-      : t('army.incomingSupport', { village: villageName(m.from) })
-  }
-  if (m.kind === 'trade') return t('army.tradeTo', { village: villageName(m.to) })
-  return m.kind === 'attack'
-    ? t('army.attackOn', { village: villageName(m.to) })
-    : t('army.supportFor', { village: villageName(m.to) })
-}
-
-function villageName(v: VillageRef) {
-  return `${displayName(v.name)} ${t('village.coords', { x: v.x, y: v.y })}`
 }
 
 function unitList(units: Record<string, number> | null) {
