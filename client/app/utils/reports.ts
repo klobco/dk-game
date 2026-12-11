@@ -30,7 +30,8 @@ export interface TradeReport {
 }
 
 export type BattleKind = 'attack_won' | 'attack_lost' | 'defense_won' | 'defense_lost'
-export type ReportKind = BattleKind | 'support_arrived' | 'support_received' | 'trade_delivered' | 'trade_received'
+export type DiplomacyKind = 'diplomacy_requested' | 'diplomacy_accepted' | 'diplomacy_declined' | 'diplomacy_ended'
+export type ReportKind = BattleKind | 'support_arrived' | 'support_received' | 'trade_delivered' | 'trade_received' | DiplomacyKind
 
 export interface ReportView {
   id: number
@@ -59,12 +60,14 @@ export const REPORT_GROUPS: Record<string, string[]> = {
   defense: ['defense_won', 'defense_lost'],
   support: ['support_arrived', 'support_received'],
   trade: ['trade_delivered', 'trade_received'],
+  tribe: ['diplomacy_requested', 'diplomacy_accepted', 'diplomacy_declined', 'diplomacy_ended'],
 }
 
 // Good news is green in the list, bad news red, the rest neutral.
 export function reportTone(kind: string): 'good' | 'bad' | 'neutral' {
   if (kind === 'attack_won' || kind === 'defense_won') return 'good'
-  if (kind === 'attack_lost' || kind === 'defense_lost') return 'bad'
+  if (kind === 'attack_lost' || kind === 'defense_lost' || kind === 'diplomacy_ended') return 'bad'
+  if (kind === 'diplomacy_accepted') return 'good'
   return 'neutral'
 }
 

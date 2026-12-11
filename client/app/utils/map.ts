@@ -12,6 +12,9 @@ export interface MapVillage {
   points: number
   protectedPlayer: boolean
   bonus: string | null
+  tribeId: number | null
+  tribeTag: string | null
+  relation: 'tribe' | 'ally' | 'nap' | 'enemy' | null
 }
 
 // Same formula as dk.game.rules.MapRules.distance on the server.
@@ -25,23 +28,29 @@ export function clampCoord(value: number, mapSize: number): number {
 }
 
 // Colours of villages on the map and the minimap. Kinds match the server's minimap codes (1 own, 2 other,
-// 3 abandoned); `current` is the village the player is looking from.
-export type VillageKind = 'current' | 'own' | 'other' | 'abandoned'
+// 3 abandoned, 4 own tribe, 5 ally, 6 non-aggression pact, 7 enemy); `current` is the village the player is
+// looking from.
+export type VillageKind = 'current' | 'own' | 'tribe' | 'ally' | 'nap' | 'enemy' | 'other' | 'abandoned'
 
 export const MAP_COLOURS: Record<VillageKind | 'highlight', string> = {
   highlight: '#ff3ec8',
   current: '#ffffff',
   own: '#f2c40c',
+  tribe: '#2f6fe0',
+  ally: '#33d1e8',
+  nap: '#b25ce0',
+  enemy: '#e8231a',
   other: '#8b3d0b',
   abandoned: '#9a9a9a',
 }
 
-export const MINIMAP_KINDS: Record<number, VillageKind> = { 1: 'own', 2: 'other', 3: 'abandoned' }
+export const MINIMAP_KINDS: Record<number, VillageKind> = { 1: 'own', 2: 'other', 3: 'abandoned', 4: 'tribe', 5: 'ally', 6: 'nap', 7: 'enemy' }
 
-export function villageKind(v: Pick<MapVillage, 'id' | 'own' | 'abandoned'>, currentId: number | null): VillageKind {
+export function villageKind(v: Pick<MapVillage, 'id' | 'own' | 'abandoned'> & { relation?: MapVillage['relation'] }, currentId: number | null): VillageKind {
   if (currentId != null && v.id === currentId) return 'current'
   if (v.own) return 'own'
-  return v.abandoned ? 'abandoned' : 'other'
+  if (v.abandoned) return 'abandoned'
+  return v.relation ?? 'other'
 }
 
 // Purely decorative scenery for empty tiles. Derived from the coordinates only, so every player sees the

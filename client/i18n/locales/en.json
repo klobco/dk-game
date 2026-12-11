@@ -254,7 +254,13 @@
     "post_not_found": "This post no longer exists.",
     "thread_locked": "This thread is locked.",
     "forum_name_invalid": "The forum name must have 1 to 40 characters.",
-    "too_many_forums": "The tribe already has the most forums it can have."
+    "too_many_forums": "The tribe already has the most forums it can have.",
+    "relation_self": "Your tribe can't have a relation with itself.",
+    "relation_exists": "This relation already exists.",
+    "relation_end_first": "End the current relation with this tribe first.",
+    "relation_invalid": "Unknown relation.",
+    "relation_not_found": "This relation no longer exists.",
+    "request_not_found": "This offer no longer exists."
   },
   "fields": {
     "required": "Required",
@@ -321,7 +327,11 @@
       "own": "Your villages",
       "other": "Other players",
       "abandoned": "Barbarians",
-      "bonus": "Bonus village"
+      "bonus": "Bonus village",
+      "tribe": "Your tribe",
+      "ally": "Allies",
+      "nap": "Non-aggression pact",
+      "enemy": "Enemies"
     },
     "dragHint": "Hold the mouse button (or your finger) and drag to move the map. Click a tile for details.",
     "centreMap": "Centre map",
@@ -334,7 +344,8 @@
       "support": "Send support",
       "trade": "Send resources"
     },
-    "bonusVillage": "Bonus village"
+    "bonusVillage": "Bonus village",
+    "tribeLabel": "Tribe:"
   },
   "army": {
     "movements": "Troops on the way",
@@ -391,7 +402,11 @@
       "support_arrived": "Support from {from} reached {to}",
       "support_received": "{from} sent support to {to}",
       "trade_delivered": "Merchants from {from} delivered to {to}",
-      "trade_received": "Resources from {from} arrived in {to}"
+      "trade_received": "Resources from {from} arrived in {to}",
+      "diplomacy_requested": "{tribe} offers: {relation}",
+      "diplomacy_accepted": "{tribe} accepted: {relation}",
+      "diplomacy_declined": "{tribe} declined: {relation}",
+      "diplomacy_ended": "{tribe} ended: {relation}"
     },
     "siegeRampart": "Rampart during the fight: level {level}",
     "rampartDamaged": "Rampart torn down from level {before} to {after}",
@@ -409,7 +424,8 @@
       "attacks": "Attacks",
       "defense": "Defense",
       "support": "Support",
-      "trade": "Trade"
+      "trade": "Trade",
+      "tribe": "Tribe"
     },
     "wins": "{name} wins",
     "origin": "Origin",
@@ -448,7 +464,14 @@
     "retention": "Reports are deleted after 60 days unless marked important ★. Everything is deleted when the world ends.",
     "subject": "Subject",
     "received": "Received",
-    "new": "new"
+    "new": "new",
+    "diplomacy": {
+      "diplomacy_requested": "{name} of {tribe} offers your tribe: {relation}. Accept or decline it on your tribe's diplomacy page.",
+      "diplomacy_accepted": "{name} of {tribe} accepted your offer. {relation} applies from now on.",
+      "diplomacy_declined": "{name} of {tribe} declined your offer ({relation}).",
+      "diplomacy_ended": "{name} of {tribe} ended the relation ({relation}).",
+      "answer": "Open diplomacy"
+    }
   },
   "ranking": {
     "title": "Ranking",
@@ -809,7 +832,12 @@
       "invite_cancelled": "{by} withdrew the invitation for {player}.",
       "invite_declined": "{player} declined the invitation.",
       "role_changed": "{by} made {player} {role}.",
-      "renamed": "{by} renamed the tribe to {name} [{tag}]."
+      "renamed": "{by} renamed the tribe to {name} [{tag}].",
+      "relation_offered": "{by} offered {tribe}: {relation}.",
+      "relation_started": "Relation with {tribe} begins: {relation} (accepted by {by}).",
+      "relation_ended": "Relation with {tribe} ended: {relation} ({by}).",
+      "enemy_marked": "{by} marked {tribe} as an enemy.",
+      "enemy_cleared": "{by} no longer marks {tribe} as an enemy."
     },
     "announcement": {
       "title": "Announcement",
@@ -900,6 +928,41 @@
       "lockedHint": "This thread is locked.",
       "deleteThreadConfirm": "This is the first post: delete the whole thread?",
       "deletePostConfirm": "Delete this post?"
+    },
+    "relation": {
+      "ALLY": "Alliance",
+      "NAP": "Non-aggression pact",
+      "ENEMY": "Enemy"
+    },
+    "diplomacy": {
+      "intro": "Your tribe's relations to other tribes. They don't bind anyone, but the map colours villages by them. Every member sees this page; diplomats and up change it. An alliance or a pact starts when the other tribe accepts; enemies are marked by your tribe alone and the other tribe never learns of it.",
+      "incoming": "Offers for your tribe",
+      "outgoing": "Your offers waiting for an answer",
+      "wants": {
+        "ALLY": "{tag} offers an alliance",
+        "NAP": "{tag} offers a non-aggression pact"
+      },
+      "offeredBy": "by {name}, {date}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "cancel": "Withdraw",
+      "group": {
+        "ALLY": "Allies",
+        "NAP": "Non-aggression pacts",
+        "ENEMY": "Enemies"
+      },
+      "none": "None.",
+      "since": "since {date}",
+      "end": "End",
+      "endConfirm": "End the relation with {tag}? Their tribe is told.",
+      "clearConfirm": "Stop marking {tag} as an enemy?",
+      "add": "Add a relation",
+      "tag": "Tribe tag",
+      "kind": "Relation",
+      "offer": "Send offer",
+      "mark": "Mark as enemy",
+      "offerHint": "The founder, leaders and diplomats of that tribe get a report and decide.",
+      "enemyHint": "Only your tribe sees this."
     }
   }
 }

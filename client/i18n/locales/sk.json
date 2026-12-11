@@ -254,7 +254,13 @@
     "post_not_found": "Tento príspevok už neexistuje.",
     "thread_locked": "Táto téma je zamknutá.",
     "forum_name_invalid": "Názov fóra musí mať 1 až 40 znakov.",
-    "too_many_forums": "Kmeň už má najviac fór, koľko môže mať."
+    "too_many_forums": "Kmeň už má najviac fór, koľko môže mať.",
+    "relation_self": "Kmeň nemôže mať vzťah sám so sebou.",
+    "relation_exists": "Tento vzťah už existuje.",
+    "relation_end_first": "Najprv ukonči súčasný vzťah s týmto kmeňom.",
+    "relation_invalid": "Neznámy vzťah.",
+    "relation_not_found": "Tento vzťah už neexistuje.",
+    "request_not_found": "Táto ponuka už neexistuje."
   },
   "fields": {
     "required": "Povinné",
@@ -321,7 +327,11 @@
       "own": "Tvoje dediny",
       "other": "Iní hráči",
       "abandoned": "Barbari",
-      "bonus": "Bonusová dedina"
+      "bonus": "Bonusová dedina",
+      "tribe": "Tvoj kmeň",
+      "ally": "Spojenci",
+      "nap": "Dohoda o neútočení",
+      "enemy": "Nepriatelia"
     },
     "dragHint": "Podrž tlačidlo myši (alebo prst) a ťahaj, mapa sa posunie. Kliknutím na políčko zobrazíš detail.",
     "centreMap": "Centrovať mapu",
@@ -334,7 +344,8 @@
       "support": "Poslať podporu",
       "trade": "Poslať suroviny"
     },
-    "bonusVillage": "Bonusová dedina"
+    "bonusVillage": "Bonusová dedina",
+    "tribeLabel": "Kmeň:"
   },
   "army": {
     "movements": "Vojsko na ceste",
@@ -391,7 +402,11 @@
       "support_arrived": "Podpora z {from} dorazila do {to}",
       "support_received": "{from} poslala podporu do {to}",
       "trade_delivered": "Obchodníci z {from} doručili do {to}",
-      "trade_received": "Suroviny z {from} prišli do {to}"
+      "trade_received": "Suroviny z {from} prišli do {to}",
+      "diplomacy_requested": "{tribe} ponúka: {relation}",
+      "diplomacy_accepted": "{tribe} prijal: {relation}",
+      "diplomacy_declined": "{tribe} odmietol: {relation}",
+      "diplomacy_ended": "{tribe} ukončil: {relation}"
     },
     "siegeRampart": "Val počas boja: úroveň {level}",
     "rampartDamaged": "Val zbúraný z úrovne {before} na {after}",
@@ -409,7 +424,8 @@
       "attacks": "Útoky",
       "defense": "Obrana",
       "support": "Podpora",
-      "trade": "Obchod"
+      "trade": "Obchod",
+      "tribe": "Kmeň"
     },
     "wins": "{name} víťazí",
     "origin": "Pôvod",
@@ -448,7 +464,14 @@
     "retention": "Oznámenia sa po 60 dňoch mažú, ak nie sú označené ako dôležité ★. Na konci sveta sa zmaže všetko.",
     "subject": "Predmet",
     "received": "Prijaté",
-    "new": "nové"
+    "new": "nové",
+    "diplomacy": {
+      "diplomacy_requested": "{name} z kmeňa {tribe} ponúka tvojmu kmeňu: {relation}. Prijať alebo odmietnuť to môžeš v diplomacii kmeňa.",
+      "diplomacy_accepted": "{name} z kmeňa {tribe} prijal vašu ponuku. {relation} odteraz platí.",
+      "diplomacy_declined": "{name} z kmeňa {tribe} odmietol vašu ponuku ({relation}).",
+      "diplomacy_ended": "{name} z kmeňa {tribe} ukončil vzťah ({relation}).",
+      "answer": "Otvoriť diplomaciu"
+    }
   },
   "ranking": {
     "title": "Rebríček",
@@ -809,7 +832,12 @@
       "invite_cancelled": "{by} ruší pozvánku pre hráča {player}.",
       "invite_declined": "{player} odmieta pozvánku.",
       "role_changed": "{by} mení rolu hráča {player} na {role}.",
-      "renamed": "{by} premenoval kmeň na {name} [{tag}]."
+      "renamed": "{by} premenoval kmeň na {name} [{tag}].",
+      "relation_offered": "{by} ponúkol kmeňu {tribe}: {relation}.",
+      "relation_started": "Vzťah s kmeňom {tribe} začína platiť: {relation} (prijal {by}).",
+      "relation_ended": "Vzťah s kmeňom {tribe} skončil: {relation} ({by}).",
+      "enemy_marked": "{by} označil kmeň {tribe} ako nepriateľa.",
+      "enemy_cleared": "{by} už neoznačuje kmeň {tribe} ako nepriateľa."
     },
     "announcement": {
       "title": "Oznam kmeňa",
@@ -900,6 +928,41 @@
       "lockedHint": "Táto téma je zamknutá.",
       "deleteThreadConfirm": "Toto je prvý príspevok: zmazať celú tému?",
       "deletePostConfirm": "Zmazať tento príspevok?"
+    },
+    "relation": {
+      "ALLY": "Spojenectvo",
+      "NAP": "Dohoda o neútočení",
+      "ENEMY": "Nepriateľ"
+    },
+    "diplomacy": {
+      "intro": "Vzťahy tvojho kmeňa k iným kmeňom. Nikoho nezaväzujú, ale mapa podľa nich farbí dediny. Túto stránku vidia všetci členovia, meniť ju môžu diplomati a vyššie. Spojenectvo alebo dohoda začne platiť, keď ju druhý kmeň prijme; nepriateľa si určuje len tvoj kmeň a druhý kmeň sa to nedozvie.",
+      "incoming": "Ponuky pre tvoj kmeň",
+      "outgoing": "Tvoje ponuky čakajúce na odpoveď",
+      "wants": {
+        "ALLY": "{tag} ponúka spojenectvo",
+        "NAP": "{tag} ponúka dohodu o neútočení"
+      },
+      "offeredBy": "od {name}, {date}",
+      "accept": "Prijať",
+      "decline": "Odmietnuť",
+      "cancel": "Stiahnuť",
+      "group": {
+        "ALLY": "Spojenci",
+        "NAP": "Dohody o neútočení",
+        "ENEMY": "Nepriatelia"
+      },
+      "none": "Žiadne.",
+      "since": "od {date}",
+      "end": "Ukončiť",
+      "endConfirm": "Ukončiť vzťah s kmeňom {tag}? Ich kmeň sa to dozvie.",
+      "clearConfirm": "Prestať označovať {tag} ako nepriateľa?",
+      "add": "Pridať vzťah",
+      "tag": "Skratka kmeňa",
+      "kind": "Vzťah",
+      "offer": "Poslať ponuku",
+      "mark": "Označiť ako nepriateľa",
+      "offerHint": "Zakladateľ, vodcovia a diplomati toho kmeňa dostanú oznámenie a rozhodnú.",
+      "enemyHint": "Toto vidí len tvoj kmeň."
     }
   }
 }

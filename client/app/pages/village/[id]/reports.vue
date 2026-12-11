@@ -24,6 +24,7 @@ function title(r: ReportView) {
   const n = reportNames(r)
   return t(`reports.kind.${r.kind}`, {
     attacker: displayName(n.attacker), defender: displayName(n.defender), from: displayName(n.from), to: displayName(n.to),
+    tribe: r.data.tribe?.tag ?? '', relation: r.data.relation ? t(`tribe.relation.${r.data.relation}`) : '',
   })
 }
 

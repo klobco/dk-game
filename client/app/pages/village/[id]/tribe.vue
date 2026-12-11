@@ -12,6 +12,7 @@ const tabs = computed(() => {
     { to: `${base.value}/profile`, label: t('tribe.tab.profile') },
     { to: `${base.value}/members`, label: t('tribe.tab.members') },
     { to: `${base.value}/forum`, label: t('tribe.tab.forum') },
+    { to: `${base.value}/diplomacy`, label: t('tribe.tab.diplomacy') },
   ]
   if (can('invite')) list.push({ to: `${base.value}/recruitment`, label: t('tribe.tab.recruitment') })
   return list

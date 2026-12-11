@@ -210,7 +210,7 @@ public class TribeService {
 
     /**
      * Things waiting for the player in the tribe screens: invites while they have no tribe; otherwise unread forum
-     * threads they may see, and applications for those who may accept them.
+     * threads they may see, applications for those who may accept them and alliance or pact offers for diplomats.
      */
     public long notices(long playerId) {
         Optional<Membership> m = membership(playerId);
@@ -220,6 +220,9 @@ public class TribeService {
         long n = unreadThreads(playerId, m.get());
         if (m.get().role().can(Permission.INVITE)) {
             n += count("select count(*) from tribe_applications where tribe_id = ?", m.get().tribeId());
+        }
+        if (m.get().role().can(Permission.DIPLOMACY)) {
+            n += count("select count(*) from tribe_relation_requests where to_tribe_id = ?", m.get().tribeId());
         }
         return n;
     }

@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(moveFrame)
 })
 
-const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
+const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy', 'other', 'abandoned']
 </script>
 
 <template>
@@ -407,6 +407,10 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
                     {{ t('map.ownerLabel') }}
                     <NuxtLink :to="`/village/${route.params.id}/player/${menuVillage.playerId}`">{{ menuVillage.playerName }}</NuxtLink>
                     <template v-if="menuVillage.own"> · {{ t('map.yours') }}</template>
+                  </span>
+                  <span v-if="menuVillage.tribeTag">
+                    {{ t('map.tribeLabel') }} <TribeLink :tag="menuVillage.tribeTag" :id="menuVillage.tribeId" />
+                    <template v-if="menuVillage.relation && !menuVillage.own"> · <span :style="{ color: MAP_COLOURS[menuVillage.relation] }" class="rel">{{ t(`map.legend.${menuVillage.relation}`) }}</span></template>
                   </span>
                   <span>{{ t('map.points', { points: menuVillage.points }) }}</span>
                   <span v-if="menuVillage.bonus" class="bonus-line">★ {{ bonusText(menuVillage.bonus) }}</span>
@@ -529,6 +533,7 @@ const LEGEND: VillageKind[] = ['current', 'own', 'other', 'abandoned']
 .tile :deep(img) { pointer-events: none; -webkit-user-drag: none; }
 .bonus-star { position: absolute; top: -2px; right: 0; color: #ffd75a; font-size: 1.05rem; line-height: 1; text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none; }
 .bonus-line { color: #7a5200; font-weight: 700; }
+.rel { font-weight: 700; text-shadow: 0 0 1px #000; }
 .flag {
   position: absolute;
   top: 4px;

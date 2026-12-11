@@ -90,3 +90,9 @@ export interface ThreadPage { forumId: number; forumName: string | null; forumKe
 
 export const THREADS_PAGE = 30
 export const POSTS_PAGE = 30
+
+export type RelationKind = 'ALLY' | 'NAP' | 'ENEMY'
+export const RELATION_KINDS: RelationKind[] = ['ALLY', 'NAP', 'ENEMY']
+export interface TribeRelation { tribe: TribeRef; kind: RelationKind; since: string }
+export interface RelationRequest { tribe: TribeRef; kind: RelationKind; requestedBy: string; createdAt: string }
+export interface Diplomacy { relations: TribeRelation[]; incoming: RelationRequest[]; outgoing: RelationRequest[]; canEdit: boolean }
