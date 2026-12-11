@@ -208,7 +208,7 @@
       "maxLevel": 1,
       "baseCost": { "timber": 15000, "stone": 25000, "ore": 10000 },
       "costFactor": { "timber": 2, "stone": 2, "ore": 2 },
-      "buildTime": { "base": 64800, "factor": 1.2 },
+      "buildTime": { "base": 586800, "factor": 1.2 },
       "population": { "base": 80, "factor": 1.17 },
       "requires": { "keep": 20, "smithy": 20, "market": 10 }
     }
