@@ -19,7 +19,7 @@ export interface WorldSettings {
   endsAt: string | null
   barbarianDensity: number
   bonusDensity: number
-  npcGrowthHours: number
+  npcGrowthSpeed: number
   npcMaxPoints: number
 }
 
@@ -27,6 +27,7 @@ export interface AdminWorld {
   id: number
   settings: WorldSettings
   stats: { players: number; villages: number; abandoned: number; bonus: number }
+  purgedAt?: string | null
 }
 
 export interface AccountRow {
@@ -76,7 +77,7 @@ export function newWorld(version: string, now = new Date()): WorldSettings {
     name: '', speed: 1, unitSpeed: 1, recruitSpeed: 1, buildSpeed: 1, productionSpeed: 1, traderSpeed: 1,
     researchSpeed: 1, allegianceSpeed: 1, crownCost: 1, beginnerProtectionHours: 72, mapSize: 500,
     configVersion: version, openForJoin: true, startsAt: now.toISOString(), endsAt: null,
-    barbarianDensity: 0.4, bonusDensity: 0.08, npcGrowthHours: 8, npcMaxPoints: 2500,
+    barbarianDensity: 0.4, bonusDensity: 0.08, npcGrowthSpeed: 1, npcMaxPoints: 2500,
   }
 }
 

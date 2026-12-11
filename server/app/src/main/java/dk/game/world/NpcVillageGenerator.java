@@ -98,7 +98,7 @@ public class NpcVillageGenerator {
         if (v.getPlayerId() != null || v.getGrowsAt() != null || world.getNpcMaxPoints() <= v.getPoints()) {
             return;
         }
-        Duration interval = world.npcGrowthInterval();
+        Duration interval = world.npcGrowthInterval(balance.get(world.getConfigVersion()).npc(), now);
         Instant growsAt = now.plusMillis((long) (interval.toMillis() * random.nextDouble(0.2, 1.2)));
         v.setGrowsAt(growsAt);
         events.save(new GameEvent(world.getId(), GameEvent.Type.NPC_GROWTH, v.getId(), growsAt, now));

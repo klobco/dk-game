@@ -49,8 +49,9 @@ public final class ReportHiding {
         return out;
     }
 
+    /** Sorted, so the same parts always give the same text (share links are reused by it). */
     public static String toColumn(Set<String> parts) {
-        return String.join(",", parts);
+        return String.join(",", new java.util.TreeSet<>(parts));
     }
 
     /** The report JSON with the given parts set to null. */

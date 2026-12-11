@@ -1,5 +1,6 @@
 package dk.game.rules;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SplittableRandom;
@@ -35,6 +36,18 @@ public final class NpcRules {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Time from one growth step to the next for a step taken {@code sinceStart} after the world started. Week 1
+     * uses the first value of {@code npc.growthDays}, week 2 the second and so on; the last one stays for good.
+     * Weeks are calendar weeks; the world speed and the world's NPC growth multiplier shorten the interval.
+     */
+    public static Duration growthInterval(NpcSettings npc, Duration sinceStart, double speed, double growthSpeed) {
+        long week = Math.max(0, sinceStart.toMillis()) / Duration.ofDays(7).toMillis();
+        double days = npc.growthDays().get((int) Math.min(week, npc.growthDays().size() - 1));
+        long millis = Math.round(days * Duration.ofDays(1).toMillis() / (speed * growthSpeed));
+        return Duration.ofMillis(Math.max(Duration.ofMinutes(1).toMillis(), millis));
     }
 
     private static boolean canGrow(GameConfig config, Map<BuildingType, Integer> levels, BuildingType type) {

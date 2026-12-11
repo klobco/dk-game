@@ -72,11 +72,16 @@ public class World {
     @Column(name = "bonus_density", nullable = false)
     private double bonusDensity = 0.08;
 
-    @Column(name = "npc_growth_hours", nullable = false)
-    private double npcGrowthHours = 8;
+    /** Multiplier on the NPC growth schedule of the balance data (2 = grows twice as often). */
+    @Column(name = "npc_growth_speed", nullable = false)
+    private double npcGrowthSpeed = 1;
 
     @Column(name = "npc_max_points", nullable = false)
     private int npcMaxPoints = 2500;
+
+    /** Set once the world has ended and its game data was deleted ({@code DataRetention}). */
+    @Column(name = "purged_at", insertable = false, updatable = false)
+    private Instant purgedAt;
 
     protected World() {
     }
@@ -105,19 +110,29 @@ public class World {
         this.endsAt = s.endsAt();
         this.barbarianDensity = s.barbarianDensity();
         this.bonusDensity = s.bonusDensity();
-        this.npcGrowthHours = s.npcGrowthHours();
+        this.npcGrowthSpeed = s.npcGrowthSpeed();
         this.npcMaxPoints = s.npcMaxPoints();
     }
 
     public WorldSettings settings() {
         return new WorldSettings(name, speed, unitSpeed, recruitSpeed, buildSpeed, productionSpeed, traderSpeed,
                 researchSpeed, allegianceSpeed, crownCost, beginnerProtectionHours, mapSize, configVersion,
-                openForJoin, startsAt, endsAt, barbarianDensity, bonusDensity, npcGrowthHours, npcMaxPoints);
+                openForJoin, startsAt, endsAt, barbarianDensity, bonusDensity, npcGrowthSpeed, npcMaxPoints);
     }
 
-    /** Time between two growth steps of a village without an owner. */
-    public java.time.Duration npcGrowthInterval() {
-        return java.time.Duration.ofMillis(Math.max(60_000L, Math.round(npcGrowthHours * 3_600_000 / speed)));
+    /** Time from a growth step at {@code at} of a village without an owner to its next one. */
+    public java.time.Duration npcGrowthInterval(dk.game.rules.NpcSettings npc, Instant at) {
+        return dk.game.rules.NpcRules.growthInterval(npc, java.time.Duration.between(startsAt, at), speed,
+                npcGrowthSpeed);
+    }
+
+    /** True once the end time has passed. */
+    public boolean hasEnded(Instant now) {
+        return endsAt != null && !endsAt.isAfter(now);
+    }
+
+    public Instant getPurgedAt() {
+        return purgedAt;
     }
 
     public double getBarbarianDensity() {

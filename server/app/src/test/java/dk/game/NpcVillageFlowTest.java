@@ -49,7 +49,7 @@ class NpcVillageFlowTest {
                                 {"name":"%s","speed":1,"unitSpeed":1,"recruitSpeed":1,"buildSpeed":1,"productionSpeed":1,
                                  "traderSpeed":1,"researchSpeed":1,"allegianceSpeed":1,"crownCost":1,"beginnerProtectionHours":0,
                                  "mapSize":100,"configVersion":"default-1","openForJoin":true,"startsAt":"2026-12-01T00:00:00Z",
-                                 "endsAt":null,"barbarianDensity":1,"bonusDensity":0.5,"npcGrowthHours":1,"npcMaxPoints":100000}
+                                 "endsAt":null,"barbarianDensity":1,"bonusDensity":0.5,"npcGrowthSpeed":100,"npcMaxPoints":100000}
                                 """.formatted(name)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.stats.abandoned").value(100))
@@ -69,7 +69,7 @@ class NpcVillageFlowTest {
         while (worker.runOnce() > 0) {
             // keep going until every due growth is applied
         }
-        // Each village grew at least once (first growth within 1.2 h, then every hour), even with nobody looking.
+        // Each village grew at least once (4 days / 100 = under an hour per step), even with nobody looking.
         Long notGrown = jdbc.queryForObject("""
                 select count(*) from villages where world_id = ? and player_id is null and grows_at <= ?
                 """, Long.class, worldId, java.sql.Timestamp.from(clock.instant()));

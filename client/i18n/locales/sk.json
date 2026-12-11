@@ -226,7 +226,9 @@
     "unknown_role": "Neznáma rola.",
     "password_invalid": "Heslo musí mať 8 až 128 znakov.",
     "player_name_invalid": "3 až 24 písmen, číslic, medzier, _ alebo -.",
-    "cannot_change_own_account": "Nemôžeš zablokovať sám seba ani si odobrať admina."
+    "cannot_change_own_account": "Nemôžeš zablokovať sám seba ani si odobrať admina.",
+    "world_end_in_past": "Koniec sveta musí byť v budúcnosti.",
+    "world_ended": "Tento svet už skončil."
   },
   "fields": {
     "required": "Povinné",
@@ -413,7 +415,14 @@
         "units": "Vojsko",
         "goods": "Tovar"
       }
-    }
+    },
+    "important": "Dôležité",
+    "markImportant": "Označiť ako dôležité (zostane natrvalo)",
+    "unmarkImportant": "Zrušiť označenie dôležité",
+    "retention": "Oznámenia sa po 60 dňoch mažú, ak nie sú označené ako dôležité ★. Na konci sveta sa zmaže všetko.",
+    "subject": "Predmet",
+    "received": "Prijaté",
+    "new": "nové"
   },
   "ranking": {
     "title": "Rebríček",
@@ -626,14 +635,16 @@
       "barbarianDensity": "Barbarské dediny (% políčok)",
       "bonusDensity": "Bonusové dediny (% políčok)",
       "densityHint": "Asi {n} dedín na tejto mape",
-      "npcGrowthHours": "Rast každých (hodín)",
-      "npcGrowthHint": "Jeden stupeň budovy za interval, delené rýchlosťou sveta",
+      "npcGrowthHint": "1 = jeden stupeň budovy každé 4 dni v 1. týždni, každé 3 dni v 2. týždni, potom každé 2 dni. 2 = dvakrát častejšie. Delí sa aj rýchlosťou sveta.",
       "npcMaxPoints": "Prestať rásť pri bodoch",
       "npcMaxPointsHint": "0 = nerastú",
       "bonusVillages": "Bonusové dediny",
       "fillNpc": "Doplniť barbarské a bonusové dediny",
       "fillNpcHint": "Pridá dediny až po hustotu vyššie (po jej zvýšení alebo zväčšení mapy).",
-      "filled": "Pridaných {barbarian} barbarských a {bonus} bonusových dedín."
+      "filled": "Pridaných {barbarian} barbarských a {bonus} bonusových dedín.",
+      "npcGrowthSpeed": "Rýchlosť rastu barbarov (násobok)",
+      "endsAtHint": "Keď koniec nastane, všetky herné dáta sveta (dediny, hráči, oznámenia, správy) sa natrvalo zmažú.",
+      "purged": "Tento svet skončil. Jeho herné dáta boli zmazané {date}."
     },
     "player": {
       "name": "Hráč",

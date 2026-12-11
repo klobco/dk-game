@@ -27,7 +27,8 @@ const ends = computed({
       <label class="check"><input v-model="model.openForJoin" type="checkbox"> {{ t('admin.world.openForJoin') }}</label>
       <div class="row">
         <label>{{ t('admin.world.startsAt') }}<input v-model="starts" type="datetime-local" required></label>
-        <label>{{ t('admin.world.endsAt') }}<input v-model="ends" type="datetime-local"></label>
+        <label>{{ t('admin.world.endsAt') }}<input v-model="ends" type="datetime-local">
+          <small class="muted">{{ t('admin.world.endsAtHint') }}</small></label>
       </div>
       <div class="row">
         <label>{{ t('admin.world.mapSize') }}
@@ -68,8 +69,8 @@ const ends = computed({
           <input v-model.number="model.bonusDensity" type="number" min="0" max="5" step="0.01" required>
           <small class="muted">{{ t('admin.world.densityHint', { n: npcCount(model.bonusDensity, model.mapSize).toLocaleString() }) }}</small>
         </label>
-        <label>{{ t('admin.world.npcGrowthHours') }}
-          <input v-model.number="model.npcGrowthHours" type="number" min="0.1" max="720" step="0.1" required>
+        <label>{{ t('admin.world.npcGrowthSpeed') }}
+          <input v-model.number="model.npcGrowthSpeed" type="number" min="0.1" max="100" step="0.1" required>
           <small class="muted">{{ t('admin.world.npcGrowthHint') }}</small>
         </label>
         <label>{{ t('admin.world.npcMaxPoints') }}

@@ -22,7 +22,8 @@
   "npc": {
     "buildings": { "keep": 1, "sawmill": 2, "quarry": 2, "mine": 1, "storehouse": 2, "granary": 1 },
     "resources": { "timber": 400, "stone": 400, "ore": 300 },
-    "growthWeights": { "keep": 2, "sawmill": 4, "quarry": 4, "mine": 4, "storehouse": 3, "granary": 2, "rampart": 1 },
+    "growthWeights": { "storehouse": 6, "sawmill": 5, "quarry": 5, "mine": 5, "keep": 1, "granary": 2, "rampart": 1 },
+    "growthDays": [4, 3, 2],
     "bonuses": {
       "timber": { "timber": 1.0 },
       "stone": { "stone": 1.0 },

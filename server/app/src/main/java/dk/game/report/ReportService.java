@@ -63,17 +63,33 @@ public class ReportService {
         return report;
     }
 
-    /** Creates a public link to one of the account's reports. Hiding is fixed per link. */
+    /**
+     * A public link to one of the account's reports. Hiding is fixed per link, and the same report with the same
+     * hidden parts always gets the same link back.
+     */
     @Transactional
     public String share(long accountId, long reportId, List<String> hide) {
         Report report = own(accountId, reportId);
         Set<String> parts = ReportHiding.fromColumn(report.getHidden());
         parts.addAll(ReportHiding.parse(hide));
+        String hidden = ReportHiding.toColumn(parts);
+        List<ReportShare> existing = shares.findByReportIdAndHidden(report.getId(), hidden);
+        if (!existing.isEmpty()) {
+            return existing.getFirst().getToken();
+        }
         byte[] bytes = new byte[20];
         RANDOM.nextBytes(bytes);
         String token = HexFormat.of().formatHex(bytes);
-        shares.save(new ReportShare(token, report.getId(), ReportHiding.toColumn(parts), clock.instant()));
+        shares.save(new ReportShare(token, report.getId(), hidden, clock.instant()));
         return token;
+    }
+
+    /** Marks one of the account's reports important (kept for good) or not (expires like the others). */
+    @Transactional
+    public Report markImportant(long accountId, long reportId, boolean important) {
+        Report report = own(accountId, reportId);
+        report.setImportant(important);
+        return report;
     }
 
     @Transactional(readOnly = true)

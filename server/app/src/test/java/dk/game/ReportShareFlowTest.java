@@ -5,9 +5,11 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.jayway.jsonpath.JsonPath;
+import dk.game.retention.DataRetention;
 import dk.game.rules.BuildingType;
 import dk.game.rules.Resources;
 import dk.game.rules.UnitType;
@@ -52,6 +54,9 @@ class ReportShareFlowTest {
     @Autowired
     JdbcTemplate jdbc;
 
+    @Autowired
+    DataRetention retention;
+
     record P(MockHttpSession session, long villageId, int x, int y, long playerId) {
     }
 
@@ -80,6 +85,10 @@ class ReportShareFlowTest {
                 .andExpect(jsonPath("$.data.loot").isEmpty())
                 .andExpect(jsonPath("$.hidden[0]").value("defenderUnits"));
         mvc.perform(get("/api/public/reports/nope")).andExpect(status().isNotFound());
+
+        // The same report with the same hidden parts (in any order) gets the same link; other parts a new one.
+        assertThat(share(b, reportId, "[\"loot\",\"defenderUnits\"]")).isEqualTo(token);
+        assertThat(share(b, reportId, "[\"loot\"]")).isNotEqualTo(token);
 
         // Only the owner can share; unknown parts are refused.
         mvc.perform(post("/api/reports/" + reportId + "/share").session(c.session()).with(csrf())
@@ -114,6 +123,46 @@ class ReportShareFlowTest {
                 .andExpect(jsonPath("$.code").value("player_not_found"));
         forward(a, reportId, aName, "[]").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("cannot_forward_to_self"));
+    }
+
+    @Test
+    void reportsNotMarkedImportantExpire() throws Exception {
+        P a = player("Keeper", 0);
+        P b = player("Kept", 0);
+        give(a, UnitType.MARAUDER, 50);
+        arrive(attack(a, b, "{\"marauder\":50}"));
+        village(b);
+        give(a, UnitType.MARAUDER, 50);
+        arrive(attack(a, b, "{\"marauder\":50}"));
+        village(b);
+        List<Number> ids = JsonPath.read(mvc.perform(get("/api/worlds/1/reports").session(b.session()))
+                .andReturn().getResponse().getContentAsString(), "$[*].id");
+        long kept = ids.get(0).longValue();
+        long old = ids.get(1).longValue();
+        String link = share(b, old, "[]");
+
+        mvc.perform(put("/api/reports/" + kept + "/important").session(b.session()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"important\":true}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.important").value(true));
+        mvc.perform(put("/api/reports/" + kept + "/important").session(a.session()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"important\":true}"))
+                .andExpect(status().isNotFound());
+
+        // 61 days later only the important one is left, and the other one's link is gone with it.
+        jdbc.update("update reports set happened_at = ? where player_id = ?",
+                java.sql.Timestamp.from(clock.instant().minus(Duration.ofDays(61))), b.playerId());
+        retention.deleteExpiredReports();
+        mvc.perform(get("/api/worlds/1/reports").session(b.session()))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(kept))
+                .andExpect(jsonPath("$[0].important").value(true));
+        mvc.perform(get("/api/public/reports/" + link)).andExpect(status().isNotFound());
+    }
+
+    private String share(P p, long reportId, String hide) throws Exception {
+        return JsonPath.read(mvc.perform(post("/api/reports/" + reportId + "/share").session(p.session())
+                        .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"hide\":" + hide + "}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.token");
     }
 
     private long ownReport(P p) throws Exception {

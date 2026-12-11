@@ -103,8 +103,8 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
 
 <style scoped>
 .bonus-line { margin: .4rem 0 0; color: #7a5200; font-weight: 700; }
-.overview { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 15rem; align-items: start; }
-@media (max-width: 760px) { .overview { grid-template-columns: 1fr; } }
+.overview { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
+@media (max-width: 820px) { .overview { grid-template-columns: 1fr; } }
 .scene {
   position: relative; aspect-ratio: 16 / 11; border-radius: 10px; overflow: hidden; border: 2px solid var(--line);
   background:
@@ -144,5 +144,5 @@ const movementCount = computed(() => village.value?.movements.length ?? 0)
 .panel h3 { font-size: 1rem; margin: 0 -.7rem .35rem; padding: .25rem .7rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 1px solid var(--frame); }
 .panel p { margin: .2rem 0; }
 .row { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
-.row strong { margin-left: auto; }
+.row strong { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 </style>
