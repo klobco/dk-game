@@ -129,7 +129,7 @@ function protectionEnd(iso: string) {
 .top-btn.active { background: linear-gradient(#9a5a22, #5a2a10); border-color: #f0c873; color: #fff4d6; }
 .glyph { font-size: 1.05rem; line-height: 1; }
 .count { min-width: 1.35rem; padding: 0 .35rem; border-radius: 1rem; background: #f0c873; color: #4e1208; font-size: .8rem; text-align: center; text-shadow: none; }
-.game-frame { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 .6rem 1rem; display: grid; gap: .55rem; align-content: start; }
+.game-frame { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 .6rem 1rem; display: grid; gap: .55rem; align-content: start; }
 .building-menu {
   display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: thin; white-space: nowrap;
   background: linear-gradient(#ead6ab, #d9bf8b); border: 1px solid var(--frame); border-radius: 6px; padding: .25rem;

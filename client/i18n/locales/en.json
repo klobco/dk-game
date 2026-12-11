@@ -226,7 +226,9 @@
     "unknown_role": "Unknown role.",
     "password_invalid": "The password must have 8 to 128 characters.",
     "player_name_invalid": "3 to 24 letters, digits, spaces, _ or -.",
-    "cannot_change_own_account": "You can't ban yourself or take your own admin role."
+    "cannot_change_own_account": "You can't ban yourself or take your own admin role.",
+    "world_end_in_past": "The end of the world must be in the future.",
+    "world_ended": "This world has ended."
   },
   "fields": {
     "required": "Required",
@@ -413,7 +415,14 @@
         "units": "Troops",
         "goods": "Goods"
       }
-    }
+    },
+    "important": "Important",
+    "markImportant": "Mark as important (kept for good)",
+    "unmarkImportant": "Remove the important mark",
+    "retention": "Reports are deleted after 60 days unless marked important ★. Everything is deleted when the world ends.",
+    "subject": "Subject",
+    "received": "Received",
+    "new": "new"
   },
   "ranking": {
     "title": "Ranking",
@@ -626,14 +635,16 @@
       "barbarianDensity": "Barbarian villages (% of tiles)",
       "bonusDensity": "Bonus villages (% of tiles)",
       "densityHint": "About {n} villages on this map",
-      "npcGrowthHours": "Growth every (hours)",
-      "npcGrowthHint": "One building level per interval, divided by the world speed",
+      "npcGrowthHint": "1 = one building level every 4 days in week 1, every 3 days in week 2, then every 2 days. 2 = twice as often. Also divided by the world speed.",
       "npcMaxPoints": "Stop growing at points",
       "npcMaxPointsHint": "0 = never grow",
       "bonusVillages": "Bonus villages",
       "fillNpc": "Fill barbarian and bonus villages",
       "fillNpcHint": "Adds villages up to the densities above (useful after raising them or growing the map).",
-      "filled": "Added {barbarian} barbarian and {bonus} bonus villages."
+      "filled": "Added {barbarian} barbarian and {bonus} bonus villages.",
+      "npcGrowthSpeed": "Barbarian growth speed (multiplier)",
+      "endsAtHint": "When the end passes, all game data of the world (villages, players, reports, messages) is deleted for good.",
+      "purged": "This world ended. Its game data was deleted on {date}."
     },
     "player": {
       "name": "Player",

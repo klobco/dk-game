@@ -38,6 +38,7 @@ public class WorldService {
     @Transactional(readOnly = true)
     public List<World> listWorlds() {
         return worlds.findAll().stream()
+                .filter(w -> w.getPurgedAt() == null)
                 .sorted((a, b) -> Long.compare(a.getId(), b.getId()))
                 .toList();
     }
@@ -67,7 +68,7 @@ public class WorldService {
     @Transactional
     public Joined join(long accountId, long worldId, String playerName) {
         World world = getWorld(worldId);
-        if (!world.isOpenForJoin()) {
+        if (!world.isOpenForJoin() || world.hasEnded(clock.instant())) {
             throw GameException.conflict("world_closed");
         }
         if (players.findByAccountIdAndWorldId(accountId, worldId).isPresent()) {

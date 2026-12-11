@@ -89,6 +89,7 @@ const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value)
     <FormErrors :error="error" />
     <template v-if="world && form">
       <h1>{{ world.settings.name }}</h1>
+      <p v-if="world.purgedAt" class="error">{{ t('admin.world.purged', { date: new Date(world.purgedAt).toLocaleString(locale) }) }}</p>
       <p class="muted">
         {{ t('admin.world.players') }}: {{ world.stats.players }} ·
         {{ t('admin.world.villages') }}: {{ world.stats.villages }} ·

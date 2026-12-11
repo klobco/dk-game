@@ -46,6 +46,10 @@ public class Report {
     @Column(nullable = false)
     private String hidden = "";
 
+    /** Important reports are kept; the others expire (see {@code ReportCleanup}). */
+    @Column(nullable = false)
+    private boolean important;
+
     protected Report() {
     }
 
@@ -96,6 +100,14 @@ public class Report {
 
     public String getHidden() {
         return hidden;
+    }
+
+    public boolean isImportant() {
+        return important;
+    }
+
+    public void setImportant(boolean important) {
+        this.important = important;
     }
 
     /** A copy of this report for another player, with some parts removed. */

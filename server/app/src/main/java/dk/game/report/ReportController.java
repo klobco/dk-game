@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,10 +24,10 @@ public class ReportController {
 
     /** {@code data} is the JSON the server stored when the report was written. */
     public record ReportView(long id, String kind, Instant happenedAt, boolean read, @JsonRawValue String data,
-                             String forwardedBy, Set<String> hidden) {
+                             String forwardedBy, Set<String> hidden, boolean important) {
         static ReportView of(Report r) {
             return new ReportView(r.getId(), r.getKind(), r.getHappenedAt(), r.isRead(), r.getData(),
-                    r.getForwardedBy(), ReportHiding.fromColumn(r.getHidden()));
+                    r.getForwardedBy(), ReportHiding.fromColumn(r.getHidden()), r.isImportant());
         }
     }
 
@@ -41,6 +42,15 @@ public class ReportController {
     }
 
     public record ForwardRequest(String playerName, List<String> hide) {
+    }
+
+    public record ImportantRequest(boolean important) {
+    }
+
+    @PutMapping("/api/reports/{reportId}/important")
+    public ReportView important(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long reportId,
+                                @RequestBody ImportantRequest body) {
+        return ReportView.of(reportService.markImportant(principal.accountId(), reportId, body.important()));
     }
 
     @PostMapping("/api/reports/{reportId}/share")

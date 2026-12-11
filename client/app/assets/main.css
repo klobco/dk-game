@@ -13,7 +13,7 @@
   --danger: #a3170f;
   --good: #2f6a2a;
   font-family: Verdana, 'DejaVu Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
   background: var(--bg);
 }
@@ -49,7 +49,7 @@ h2, h3 { font-style: italic; }
 .game-footer a:hover, .game-footer button.link:hover { text-decoration: underline; }
 .game-footer .brand-small { font-family: Georgia, serif; font-weight: 700; color: #f7e6be; }
 .game-footer select { padding: .1rem .3rem; font-size: .8rem; background: #f2e3c2; border-color: #8a6230; }
-.content { max-width: 960px; margin: 0 auto; padding: 1rem; }
+.content { max-width: 1100px; margin: 0 auto; padding: 1rem; }
 .card { background: var(--sheet); border: 2px solid var(--frame); border-radius: 6px; padding: 1rem; box-shadow: inset 0 0 0 1px #f8ecd0, 0 3px 10px rgba(0, 0, 0, .5); }
 .narrow { max-width: 420px; margin: 2rem auto; }
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }

@@ -40,6 +40,7 @@ export interface ReportView {
   data: any
   forwardedBy?: string | null
   hidden?: string[]
+  important?: boolean
 }
 
 // Parts a player can hide before sharing or forwarding a report, by report type.

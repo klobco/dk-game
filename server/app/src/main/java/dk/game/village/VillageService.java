@@ -171,7 +171,7 @@ public class VillageService {
             }
             village.setLevel(grows.get(), village.level(grows.get()) + 1);
             village.setPoints(config.villagePoints(village.getBuildings()));
-            Instant next = at.plus(world.npcGrowthInterval());
+            Instant next = at.plus(world.npcGrowthInterval(config.npc(), at));
             village.setGrowsAt(next);
             events.save(new GameEvent(world.getId(), GameEvent.Type.NPC_GROWTH, village.getId(), next, at));
         }
