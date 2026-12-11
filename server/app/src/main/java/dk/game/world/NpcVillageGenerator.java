@@ -49,7 +49,7 @@ public class NpcVillageGenerator {
     }
 
     public Filled fill(World world) {
-        GameConfig config = balance.get(world.getConfigVersion());
+        GameConfig config = balance.forWorld(world);
         long tiles = (long) world.getMapSize() * world.getMapSize();
         long wantBarbarian = Math.round(tiles * world.getBarbarianDensity() / 100);
         long wantBonus = Math.round(tiles * world.getBonusDensity() / 100);
@@ -98,7 +98,7 @@ public class NpcVillageGenerator {
         if (v.getPlayerId() != null || v.getGrowsAt() != null || world.getNpcMaxPoints() <= v.getPoints()) {
             return;
         }
-        Duration interval = world.npcGrowthInterval(balance.get(world.getConfigVersion()).npc(), now);
+        Duration interval = world.npcGrowthInterval(balance.forWorld(world).npc(), now);
         Instant growsAt = now.plusMillis((long) (interval.toMillis() * random.nextDouble(0.2, 1.2)));
         v.setGrowsAt(growsAt);
         events.save(new GameEvent(world.getId(), GameEvent.Type.NPC_GROWTH, v.getId(), growsAt, now));

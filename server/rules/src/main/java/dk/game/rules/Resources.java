@@ -38,4 +38,9 @@ public record Resources(double timber, double stone, double ore) {
     public Resources floor() {
         return new Resources(Math.floor(timber), Math.floor(stone), Math.floor(ore));
     }
+
+    /** Rounds every amount to the nearest whole unit (costs in the balance data). */
+    public Resources round() {
+        return new Resources(Math.round(timber), Math.round(stone), Math.round(ore));
+    }
 }

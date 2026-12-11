@@ -87,7 +87,7 @@ class RecruitFlowTest {
                 .andExpect(jsonPath("$.recruitQueue[0].perUnitMillis").value(540_000))
                 .andExpect(unit("shieldbearer", "home", 0))
                 .andExpect(unit("shieldbearer", "training", 100))
-                .andExpect(jsonPath("$.resources.timber").value(5500.0));
+                .andExpect(jsonPath("$.resources.timber").value(7000.0));
 
         clock.advance(SHIELDBEARER.multipliedBy(9));
         village()
@@ -157,12 +157,12 @@ class RecruitFlowTest {
         double before = ((Number) JsonPath.read(village().andReturn().getResponse().getContentAsString(),
                 "$.resources.timber")).doubleValue();
 
-        // 7 of 10 are not finished: 7 * 45 timber back. The 3 finished stay.
+        // 7 of 10 are not finished: 7 * 30 timber back. The 3 finished stay.
         mvc.perform(delete("/api/villages/" + villageId + "/recruit/" + firstId).session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.recruitQueue.length()").value(0))
                 .andExpect(unit("shieldbearer", "home", 3))
-                .andExpect(jsonPath("$.resources.timber").value(before + 7 * 45));
+                .andExpect(jsonPath("$.resources.timber").value(before + 7 * 30));
 
         mvc.perform(delete("/api/villages/" + villageId + "/recruit/" + firstId).session(session).with(csrf()))
                 .andExpect(status().isNotFound())

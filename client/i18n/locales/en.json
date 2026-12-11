@@ -655,7 +655,7 @@
       "configVersion": "Balance version",
       "protection": "Beginner protection (hours)",
       "multipliers": "Speeds and multipliers",
-      "multipliersHint": "Multipliers on the base balance values: 1 = normal, 2 = twice as fast, 0.5 = half. The world speed multiplies all the others.",
+      "multipliersHint": "Multipliers on the base balance values: 1 = normal, 2 = twice as fast (or twice as much), 0.5 = half. The world speed multiplies all speeds; costs and storage are not tied to it.",
       "m": {
         "speed": "World speed",
         "unitSpeed": "Army speed",
@@ -665,7 +665,10 @@
         "traderSpeed": "Merchant speed",
         "researchSpeed": "Research speed",
         "allegianceSpeed": "Allegiance regain",
-        "crownCost": "Gold crown cost"
+        "crownCost": "Gold crown cost",
+        "buildCost": "Building cost",
+        "unitCost": "Unit cost",
+        "storageCapacity": "Storehouse capacity"
       },
       "mHint": {
         "speed": "Everything: production, building, recruiting, armies.",
@@ -676,7 +679,10 @@
         "traderSpeed": "How fast merchants travel.",
         "researchSpeed": "Smithy research time.",
         "allegianceSpeed": "How fast villages regain allegiance.",
-        "crownCost": "Resources needed for one gold crown."
+        "crownCost": "Resources needed for one gold crown.",
+        "buildCost": "Resources for building upgrades (1.1 = 10% more).",
+        "unitCost": "Resources for recruiting units.",
+        "storageCapacity": "How much the Storehouse holds (400,000 at the top level at 1)."
       },
       "players": "Players",
       "villages": "Villages",

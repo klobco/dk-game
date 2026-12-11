@@ -97,7 +97,7 @@ public class VillageService {
         Village village = villages.findByIdForUpdate(villageId)
                 .orElseThrow(() -> GameException.notFound("village_not_found"));
         World world = worlds.findById(village.getWorldId()).orElseThrow();
-        GameConfig config = balance.get(world.getConfigVersion());
+        GameConfig config = balance.forWorld(world);
 
         List<BuildOrder> queue = new ArrayList<>(buildOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId));
         List<RecruitOrder> recruitQueue = new ArrayList<>(recruitOrders.findByVillageIdOrderByFinishesAtAscIdAsc(villageId));

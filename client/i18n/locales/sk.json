@@ -655,7 +655,7 @@
       "configVersion": "Verzia vyváženia",
       "protection": "Ochrana začiatočníka (hodiny)",
       "multipliers": "Rýchlosti a násobiče",
-      "multipliersHint": "Násobiče základných hodnôt: 1 = normálne, 2 = dvakrát rýchlejšie, 0,5 = polovičné. Rýchlosť sveta násobí všetky ostatné.",
+      "multipliersHint": "Násobiče základných hodnôt: 1 = normálne, 2 = dvakrát rýchlejšie (alebo dvakrát viac), 0,5 = polovičné. Rýchlosť sveta násobí všetky rýchlosti; ceny a sklad od nej nezávisia.",
       "m": {
         "speed": "Rýchlosť sveta",
         "unitSpeed": "Rýchlosť vojska",
@@ -665,7 +665,10 @@
         "traderSpeed": "Rýchlosť obchodníkov",
         "researchSpeed": "Rýchlosť výskumu",
         "allegianceSpeed": "Obnova oddanosti",
-        "crownCost": "Cena zlatej koruny"
+        "crownCost": "Cena zlatej koruny",
+        "buildCost": "Cena budov",
+        "unitCost": "Cena jednotiek",
+        "storageCapacity": "Kapacita skladu"
       },
       "mHint": {
         "speed": "Všetko: ťažba, stavanie, verbovanie, vojsko.",
@@ -676,7 +679,10 @@
         "traderSpeed": "Ako rýchlo cestujú obchodníci.",
         "researchSpeed": "Čas výskumu v kováčskej dielni.",
         "allegianceSpeed": "Ako rýchlo dediny obnovujú oddanosť.",
-        "crownCost": "Suroviny na jednu zlatú korunu."
+        "crownCost": "Suroviny na jednu zlatú korunu.",
+        "buildCost": "Suroviny na stavbu budov (1,1 = o 10 % viac).",
+        "unitCost": "Suroviny na verbovanie jednotiek.",
+        "storageCapacity": "Koľko pojme sklad (pri 1 je na najvyššom stupni 400 000)."
       },
       "players": "Hráči",
       "villages": "Dediny",

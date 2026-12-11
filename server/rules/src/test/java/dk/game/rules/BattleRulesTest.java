@@ -11,21 +11,21 @@ class BattleRulesTest {
 
     @Test
     void strongerAttackerWinsAndLosesLess() {
-        // 100 marauders attack 4500 vs 20 shieldbearers defending 400 (no rampart).
+        // 100 marauders attack 4000 vs 20 shieldbearers defending 1000 (no rampart).
         var result = BattleRules.fight(config, Map.of(UnitType.MARAUDER, 100L), Map.of(UnitType.SHIELDBEARER, 20L), 0);
         assertThat(result.attackerWon()).isTrue();
-        assertThat(result.attack()).isEqualTo(4500);
-        assertThat(result.defense()).isEqualTo(400);
-        // (400 / 4500) ^ 1.5 = 2.65% of 100
-        assertThat(result.attackerLosses()).containsEntry(UnitType.MARAUDER, 3L);
+        assertThat(result.attack()).isEqualTo(4000);
+        assertThat(result.defense()).isEqualTo(1000);
+        // (1000 / 4000) ^ 1.5 = 12.5% of 100, rounded
+        assertThat(result.attackerLosses()).containsEntry(UnitType.MARAUDER, 13L);
         assertThat(result.defenderLosses()).containsEntry(UnitType.SHIELDBEARER, 20L);
     }
 
     @Test
     void pikemenAreStrongAgainstCavalry() {
         var vsCavalry = BattleRules.fight(config, Map.of(UnitType.OUTRIDER, 10L), Map.of(UnitType.PIKEMAN, 30L), 0);
-        var vsInfantry = BattleRules.fight(config, Map.of(UnitType.MARAUDER, 11L), Map.of(UnitType.PIKEMAN, 30L), 0);
-        assertThat(vsCavalry.defense()).isEqualTo(30 * 55);
+        var vsInfantry = BattleRules.fight(config, Map.of(UnitType.MARAUDER, 12L), Map.of(UnitType.PIKEMAN, 30L), 0);
+        assertThat(vsCavalry.defense()).isEqualTo(30 * 45);
         assertThat(vsInfantry.defense()).isEqualTo(30 * 15);
         assertThat(vsCavalry.attackerWon()).isFalse();
         assertThat(vsInfantry.attackerWon()).isTrue();
@@ -34,12 +34,12 @@ class BattleRulesTest {
     @Test
     void rampartStrengthensDefense() {
         var result = BattleRules.fight(config, Map.of(UnitType.MARAUDER, 10L), Map.of(UnitType.SHIELDBEARER, 10L), 10);
-        // (10 * 20 + 20 * 10) * (1 + 0.05 * 10) = 600
-        assertThat(result.defense()).isEqualTo(600);
+        // (10 * 50 + 20 * 10) * (1 + 0.05 * 10) = 1050
+        assertThat(result.defense()).isEqualTo(1050);
         assertThat(result.attackerWon()).isFalse();
         assertThat(result.attackerLosses()).containsEntry(UnitType.MARAUDER, 10L);
-        // (450 / 600) ^ 1.5 = 65% of 10
-        assertThat(result.defenderLosses()).containsEntry(UnitType.SHIELDBEARER, 6L);
+        // (400 / 1050) ^ 1.5 = 23.5% of 10
+        assertThat(result.defenderLosses()).containsEntry(UnitType.SHIELDBEARER, 2L);
     }
 
     @Test

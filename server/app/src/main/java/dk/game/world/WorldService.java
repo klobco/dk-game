@@ -81,7 +81,7 @@ public class WorldService {
         Instant now = clock.instant();
         Player player = players.save(new Player(accountId, worldId, name, now, now.plus(world.beginnerProtection())));
 
-        GameConfig config = balance.get(world.getConfigVersion());
+        GameConfig config = balance.forWorld(world);
         SpawnLocator.Tile tile = spawnLocator.find(world);
         Village village = new Village(worldId, player.getId(), name, tile.x(), tile.y(),
                 config.startResources(), config.startBuildings(), now);
@@ -100,7 +100,7 @@ public class WorldService {
             return own.getFirst();
         }
         World world = getWorld(player.getWorldId());
-        GameConfig config = balance.get(world.getConfigVersion());
+        GameConfig config = balance.forWorld(world);
         Instant now = clock.instant();
         SpawnLocator.Tile tile = spawnLocator.find(world);
         Village village = new Village(world.getId(), playerId, player.getName(), tile.x(), tile.y(),

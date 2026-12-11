@@ -125,7 +125,8 @@ public class AdminWorldService {
             throw GameException.badRequest("world_name_invalid");
         }
         for (double m : new double[] {s.speed(), s.unitSpeed(), s.recruitSpeed(), s.buildSpeed(), s.productionSpeed(),
-                s.traderSpeed(), s.researchSpeed(), s.allegianceSpeed(), s.crownCost()}) {
+                s.traderSpeed(), s.researchSpeed(), s.allegianceSpeed(), s.crownCost(), s.buildCost(), s.unitCost(),
+                s.storageCapacity()}) {
             if (!(m >= MIN_MULTIPLIER && m <= MAX_MULTIPLIER)) {
                 throw GameException.badRequest("world_setting_out_of_range");
             }
@@ -146,7 +147,8 @@ public class AdminWorldService {
             throw GameException.badRequest("world_setting_out_of_range");
         }
         return new WorldSettings(name, s.speed(), s.unitSpeed(), s.recruitSpeed(), s.buildSpeed(), s.productionSpeed(),
-                s.traderSpeed(), s.researchSpeed(), s.allegianceSpeed(), s.crownCost(), s.beginnerProtectionHours(),
+                s.traderSpeed(), s.researchSpeed(), s.allegianceSpeed(), s.crownCost(), s.buildCost(), s.unitCost(),
+                s.storageCapacity(), s.beginnerProtectionHours(),
                 s.mapSize(), s.configVersion(), s.openForJoin(), s.startsAt(), s.endsAt(), s.barbarianDensity(),
                 s.bonusDensity(), s.npcGrowthSpeed(), s.npcMaxPoints());
     }

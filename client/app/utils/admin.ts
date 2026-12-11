@@ -11,6 +11,9 @@ export interface WorldSettings {
   researchSpeed: number
   allegianceSpeed: number
   crownCost: number
+  buildCost: number
+  unitCost: number
+  storageCapacity: number
   beginnerProtectionHours: number
   mapSize: number
   configVersion: string
@@ -69,13 +72,14 @@ export interface LogEntry {
 /** Multipliers on the balance data, in the order the form shows them. */
 export const MULTIPLIERS = [
   'speed', 'unitSpeed', 'recruitSpeed', 'buildSpeed', 'productionSpeed', 'traderSpeed', 'researchSpeed',
-  'allegianceSpeed', 'crownCost',
+  'allegianceSpeed', 'crownCost', 'buildCost', 'unitCost', 'storageCapacity',
 ] as const
 
 export function newWorld(version: string, now = new Date()): WorldSettings {
   return {
     name: '', speed: 1, unitSpeed: 1, recruitSpeed: 1, buildSpeed: 1, productionSpeed: 1, traderSpeed: 1,
-    researchSpeed: 1, allegianceSpeed: 1, crownCost: 1, beginnerProtectionHours: 72, mapSize: 500,
+    researchSpeed: 1, allegianceSpeed: 1, crownCost: 1, buildCost: 1, unitCost: 1, storageCapacity: 1,
+    beginnerProtectionHours: 72, mapSize: 500,
     configVersion: version, openForJoin: true, startsAt: now.toISOString(), endsAt: null,
     barbarianDensity: 0.4, bonusDensity: 0.08, npcGrowthSpeed: 1, npcMaxPoints: 2500,
   }

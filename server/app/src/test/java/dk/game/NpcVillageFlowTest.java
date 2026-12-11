@@ -47,7 +47,7 @@ class NpcVillageFlowTest {
         String created = mvc.perform(post("/api/admin/worlds").session(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("""
                                 {"name":"%s","speed":1,"unitSpeed":1,"recruitSpeed":1,"buildSpeed":1,"productionSpeed":1,
-                                 "traderSpeed":1,"researchSpeed":1,"allegianceSpeed":1,"crownCost":1,"beginnerProtectionHours":0,
+                                 "traderSpeed":1,"researchSpeed":1,"allegianceSpeed":1,"crownCost":1,"buildCost":1,"unitCost":1,"storageCapacity":1,"beginnerProtectionHours":0,
                                  "mapSize":100,"configVersion":"default-1","openForJoin":true,"startsAt":"2026-12-01T00:00:00Z",
                                  "endsAt":null,"barbarianDensity":1,"bonusDensity":0.5,"npcGrowthSpeed":100,"npcMaxPoints":100000}
                                 """.formatted(name)))
