@@ -8,7 +8,8 @@ import java.util.Map;
  * @param maxLevel        highest level the building can reach
  * @param baseCost        cost of level 1
  * @param costFactor      cost multiplier per level, per resource
- * @param buildTime       build time in seconds at world speed 1 and keep level 0
+ * @param buildTime       base time in seconds and growth per level (shaped by {@link BuildTimeCurve}), at world
+ *                        speed 1 and keep level 0
  * @param population      population used by each level (not cumulative)
  * @param requires        other buildings and the level they must have before this can be built
  * @param production      resources per hour, for the Sawmill, Quarry and Mine; null otherwise

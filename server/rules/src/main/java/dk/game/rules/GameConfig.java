@@ -19,6 +19,7 @@ public record GameConfig(
         Map<BuildingType, Integer> startBuildings,
         Map<BuildingType, BuildingDef> buildings,
         double keepSpeedupPerLevel,
+        BuildTimeCurve buildTimeCurve,
         int buildQueueSize,
         Map<UnitType, UnitDef> units,
         double recruitSpeedupPerLevel,
@@ -41,6 +42,9 @@ public record GameConfig(
         startBuildings = new EnumMap<>(startBuildings);
         buildings = new EnumMap<>(buildings);
         units = new EnumMap<>(units);
+        if (buildTimeCurve == null) {
+            throw new IllegalArgumentException("Balance config " + version + " needs buildTimeCurve");
+        }
         if (battle == null || points == null || abandoned == null || smithy == null || siege == null
                 || market == null || conquest == null || npc == null || tribes == null) {
             throw new IllegalArgumentException("Balance config " + version
@@ -106,7 +110,7 @@ public record GameConfig(
         units.forEach((type, u) -> scaledUnits.put(type, new UnitDef(u.building(), u.requiredLevel(),
                 u.cost().times(unitCost).round(), u.population(), u.recruitSeconds(), u.unitClass(), u.attack(),
                 u.defenseInfantry(), u.defenseCavalry(), u.minutesPerTile(), u.carry(), u.research())));
-        return new GameConfig(version, startResources, startBuildings, scaledBuildings, keepSpeedupPerLevel,
+        return new GameConfig(version, startResources, startBuildings, scaledBuildings, keepSpeedupPerLevel, buildTimeCurve,
                 buildQueueSize, scaledUnits, recruitSpeedupPerLevel, battle, points, abandoned, smithy, siege, market,
                 conquest, npc, tribes);
     }
@@ -123,7 +127,8 @@ public record GameConfig(
 
     /** Seconds to upgrade a building to {@code level}; a higher Keep and a faster world shorten it. */
     public long buildSeconds(BuildingType type, int level, int keepLevel, double worldSpeed) {
-        double seconds = building(type).buildTime().at(level)
+        Growth time = building(type).buildTime();
+        double seconds = time.base() * buildTimeCurve.scale() * Math.pow(time.factor(), buildTimeCurve.exponent(level))
                 * Math.pow(1 - keepSpeedupPerLevel, keepLevel)
                 / worldSpeed;
         return Math.max(1, Math.round(seconds));

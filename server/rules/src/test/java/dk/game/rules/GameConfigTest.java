@@ -47,10 +47,23 @@ class GameConfigTest {
 
     @Test
     void keepLevelAndWorldSpeedShortenBuildTime() {
+        // 900 * 1.18 * 1.2^-13 = 99.3
         long base = config.buildSeconds(BuildingType.SAWMILL, 1, 0, 1.0);
-        assertThat(base).isEqualTo(600);
-        assertThat(config.buildSeconds(BuildingType.SAWMILL, 1, 1, 1.0)).isEqualTo(570);
-        assertThat(config.buildSeconds(BuildingType.SAWMILL, 1, 0, 2.0)).isEqualTo(300);
+        assertThat(base).isEqualTo(99);
+        assertThat(config.buildSeconds(BuildingType.SAWMILL, 1, 1, 1.0)).isEqualTo(94);
+        assertThat(config.buildSeconds(BuildingType.SAWMILL, 1, 0, 2.0)).isEqualTo(50);
+    }
+
+    @Test
+    void firstLevelsBuildQuicklyThenTimesGrowByTheFactor() {
+        assertThat(config.buildSeconds(BuildingType.SAWMILL, 2, 0, 1.0)).isEqualTo(99);
+        // exponent 2 - 14/2 = -5: 900 * 1.18 * 1.2^-5 = 426.8
+        assertThat(config.buildSeconds(BuildingType.SAWMILL, 3, 0, 1.0)).isEqualTo(427);
+        // exponent 9 - 14/9: 4126.5
+        assertThat(config.buildSeconds(BuildingType.SAWMILL, 10, 0, 1.0)).isEqualTo(4127);
+        long l20 = config.buildSeconds(BuildingType.SAWMILL, 20, 0, 1.0);
+        long l21 = config.buildSeconds(BuildingType.SAWMILL, 21, 0, 1.0);
+        assertThat((double) l21 / l20).isCloseTo(1.2, within(0.01));
     }
 
     @Test
