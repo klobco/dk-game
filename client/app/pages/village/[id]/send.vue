@@ -69,8 +69,7 @@ async function send() {
 
       <fieldset class="target">
         <legend>{{ t('army.target') }}</legend>
-        <input v-model.number="targetX" type="number" inputmode="numeric" min="0" placeholder="x" aria-label="x" />
-        <input v-model.number="targetY" type="number" inputmode="numeric" min="0" placeholder="y" aria-label="y" />
+        <TargetPicker v-model:x="targetX" v-model:y="targetY" :near="village ? { x: village.x, y: village.y } : null" />
         <span v-if="tiles != null" class="muted">{{ t('map.distance', { n: tiles.toFixed(1) }) }}</span>
       </fieldset>
 
@@ -106,9 +105,8 @@ async function send() {
 .kind label { flex: 1; text-align: center; padding: .5rem; border: 2px solid var(--line); border-radius: 6px; cursor: pointer; }
 .kind label.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .kind input { position: absolute; opacity: 0; pointer-events: none; }
-.target { display: flex; gap: .5rem; align-items: center; border: none; padding: 0; margin: 0; flex-wrap: wrap; }
+.target { display: grid; gap: .4rem; border: none; padding: 0; margin: 0; }
 .target legend { padding: 0; margin-bottom: .3rem; font-weight: 600; }
-.target input { width: 5rem; }
 .siege-target { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .5rem 0; }
 .send-units { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .send-units li { display: flex; align-items: center; gap: .5rem; }

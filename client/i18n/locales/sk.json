@@ -260,7 +260,8 @@
     "relation_end_first": "Najprv ukonči súčasný vzťah s týmto kmeňom.",
     "relation_invalid": "Neznámy vzťah.",
     "relation_not_found": "Tento vzťah už neexistuje.",
-    "request_not_found": "Táto ponuka už neexistuje."
+    "request_not_found": "Táto ponuka už neexistuje.",
+    "invalid_suggest_kind": "Neznámy druh návrhu"
   },
   "fields": {
     "required": "Povinné",
@@ -566,7 +567,8 @@
     "trips": "Obchodníci na ceste",
     "tripOut": "Doručuje",
     "tripBack": "Vracia sa",
-    "merchantsCount": "Obchodníci: {count}"
+    "merchantsCount": "Obchodníci: {count}",
+    "sendTo": "Poslať do"
   },
   "manor": {
     "crownsFree": "Voľné zlaté koruny: {count}",
@@ -1006,5 +1008,9 @@
     "upgrading": "Stavia sa úroveň {level}",
     "canBuild": "Dá sa postaviť v Pevnosti",
     "open": "Kliknutím otvoríš"
+  },
+  "target": {
+    "search": "Hráč, dedina alebo x{'|'}y",
+    "noVillage": "Na týchto súradniciach nie je dedina"
   }
 }

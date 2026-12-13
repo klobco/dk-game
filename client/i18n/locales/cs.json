@@ -260,7 +260,8 @@
     "relation_end_first": "Nejdřív ukonči současný vztah s tímto kmenem.",
     "relation_invalid": "Neznámý vztah.",
     "relation_not_found": "Tento vztah už neexistuje.",
-    "request_not_found": "Tato nabídka už neexistuje."
+    "request_not_found": "Tato nabídka už neexistuje.",
+    "invalid_suggest_kind": "Neznámý druh návrhu"
   },
   "fields": {
     "required": "Povinné",
@@ -566,7 +567,8 @@
     "trips": "Obchodníci na cestě",
     "tripOut": "Doručuje",
     "tripBack": "Vrací se",
-    "merchantsCount": "Obchodníci: {count}"
+    "merchantsCount": "Obchodníci: {count}",
+    "sendTo": "Poslat do"
   },
   "manor": {
     "crownsFree": "Volné zlaté koruny: {count}",
@@ -1006,5 +1008,9 @@
     "upgrading": "Staví se úroveň {level}",
     "canBuild": "Lze postavit v Pevnosti",
     "open": "Kliknutím otevřeš"
+  },
+  "target": {
+    "search": "Hráč, vesnice nebo x{'|'}y",
+    "noVillage": "Na těchto souřadnicích není vesnice"
   }
 }

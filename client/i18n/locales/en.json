@@ -260,7 +260,8 @@
     "relation_end_first": "End the current relation with this tribe first.",
     "relation_invalid": "Unknown relation.",
     "relation_not_found": "This relation no longer exists.",
-    "request_not_found": "This offer no longer exists."
+    "request_not_found": "This offer no longer exists.",
+    "invalid_suggest_kind": "Unknown suggestion type"
   },
   "fields": {
     "required": "Required",
@@ -566,7 +567,8 @@
     "trips": "Merchants on the road",
     "tripOut": "Delivering",
     "tripBack": "Coming back",
-    "merchantsCount": "Merchants: {count}"
+    "merchantsCount": "Merchants: {count}",
+    "sendTo": "Send to"
   },
   "manor": {
     "crownsFree": "Free gold crowns: {count}",
@@ -1006,5 +1008,9 @@
     "upgrading": "Upgrading to level {level}",
     "canBuild": "Can be built in the Keep",
     "open": "Click to open"
+  },
+  "target": {
+    "search": "Player, village or x{'|'}y",
+    "noVillage": "No village at these coordinates"
   }
 }

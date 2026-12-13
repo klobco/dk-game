@@ -28,7 +28,7 @@ async function invite() {
       </ul>
       <p v-if="full" class="pad error">{{ t('tribe.invites.full', { n: home.tribe.maxMembers }) }}</p>
       <form v-else class="pad inline" @submit.prevent="invite">
-        <label>{{ t('tribe.invites.player') }} <input v-model="name" maxlength="24" required /></label>
+        <label>{{ t('tribe.invites.player') }} <NameSuggest v-model="name" kind="player" :maxlength="24" required /></label>
         <button type="submit" :disabled="busy">{{ t('tribe.invites.send') }}</button>
       </form>
 

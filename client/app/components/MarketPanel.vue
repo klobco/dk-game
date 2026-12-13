@@ -242,10 +242,8 @@ onMounted(load)
 
     <!-- Send resources -->
     <form v-if="tab === 'send' && view" class="send-form" @submit.prevent="sendGoods">
-      <div class="row">
-        <label>X <input v-model.number="targetX" type="number" required class="coord"></label>
-        <label>Y <input v-model.number="targetY" type="number" required class="coord"></label>
-      </div>
+      <label class="target-label">{{ t('market.sendTo') }}</label>
+      <TargetPicker v-model:x="targetX" v-model:y="targetY" :near="village ? { x: village.x, y: village.y } : null" />
       <div class="row">
         <label v-for="r in RESOURCE_KEYS" :key="r" class="res">
           <span><GameIcon :name="`resource.${r}`" :size="22" /> {{ t(`resources.${r}`) }}</span>
@@ -286,7 +284,7 @@ onMounted(load)
 .filters label, .row label { display: grid; gap: .2rem; font-size: .9rem; }
 .pair { display: flex; gap: .3rem; align-items: center; }
 .pair input { width: 7rem; }
-.coord { width: 5rem; }
+.target-label { display: block; font-weight: 600; margin: .4rem 0 .3rem; }
 .lots-input { width: 4.5rem; }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: .4rem; }
 .table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
