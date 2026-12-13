@@ -87,13 +87,12 @@ onMounted(() => send('GET'))
 .tribe-profile h1 { margin-top: 0; }
 .cols { display: grid; gap: 1rem; }
 @media (min-width: 800px) { .cols { grid-template-columns: 1fr 1fr; align-items: start; } }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
 .head.top { margin-top: 1rem; }
-.pad { padding: .5rem; }
+.pad { padding: .7rem .8rem; }
 .pad p { margin: 0 0 .4rem; }
-.stats, .table { width: 100%; border-collapse: collapse; }
-.stats th, .stats td, .table th, .table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
+.stats, .table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.stats th, .stats td, .table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
 .stats th { width: 45%; font-weight: 600; background: none; }
 .table { background: var(--panel); }
 </style>

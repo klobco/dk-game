@@ -73,8 +73,8 @@ const queue = computed(() => village.value?.buildQueue ?? [])
 @media (max-width: 820px) { .overview { grid-template-columns: 1fr; } }
 .main-col { display: grid; gap: .8rem; min-width: 0; }
 .panels { display: grid; gap: .6rem; }
-.panel { border: 1px solid var(--frame); border-radius: 4px; padding: 0 .7rem .5rem; background: var(--panel); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); overflow: hidden; }
-.panel h3 { font-size: 1rem; margin: 0 -.7rem .35rem; padding: .25rem .7rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 1px solid var(--frame); }
+.panel { padding: 0 .85rem .6rem; }
+.panel h3 { font-size: 1.02rem; margin: 0 -.85rem .45rem; padding: .5rem .85rem; background: var(--head); border-bottom: 1px solid var(--line); }
 .panel p { margin: .2rem 0; }
 .row { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .row strong { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }

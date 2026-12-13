@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/alegreya": "^5.3.1",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
     "@nuxtjs/i18n": "^10.8.0",
     "nuxt": "^4.7.1",
     "vue": "latest",

@@ -147,7 +147,7 @@ function finishClock(order: QueuedRecruit) {
 .unit { display: flex; gap: .75rem; align-items: flex-start; border-bottom: 1px solid var(--line); padding-bottom: .6rem; }
 .unit-body { flex: 1; min-width: 0; display: grid; gap: .3rem; }
 .unit-body h3 { margin: 0; }
-.tech { margin-left: .4rem; padding: 0 .35rem; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; }
+.tech { margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; }
 .unit-body p { margin: 0; }
 .desc { font-size: .9rem; }
 .stats { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .9rem; }

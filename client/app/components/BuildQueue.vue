@@ -51,6 +51,6 @@ function cancel(order: QueuedBuild) {
 </template>
 
 <style scoped>
-.progress { flex-basis: 100%; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.progress span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
+.progress { flex-basis: 100%; height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; border-radius: 999px; background: linear-gradient(90deg, #b83a20, #d9a441); }
 </style>

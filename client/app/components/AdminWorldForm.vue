@@ -88,8 +88,8 @@ const ends = computed({
 
 <style scoped>
 .world-form { display: grid; gap: 1rem; }
-fieldset { border: 1px solid var(--frame); border-radius: 4px; padding: 0 .8rem .8rem; display: grid; gap: .6rem; background: var(--panel); }
-legend { width: calc(100% + 1.6rem); margin: 0 -.8rem; padding: .3rem .8rem; font-weight: 700; font-family: Georgia, serif; font-style: italic; }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); padding: 0 .8rem .8rem; display: grid; gap: .6rem; background: var(--panel); }
+legend { width: calc(100% + 1.6rem); margin: 0 -.8rem; padding: .3rem .8rem; font-weight: 700; font-family: var(--display-font); }
 .row { display: flex; flex-wrap: wrap; gap: .8rem; }
 .row label { flex: 1 1 12rem; }
 .grid-3 { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }

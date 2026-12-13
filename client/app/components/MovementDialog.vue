@@ -128,7 +128,7 @@ function backdrop(e: MouseEvent) {
 
 <style scoped>
 .move-dialog {
-  padding: 0; border: 2px solid var(--frame); border-radius: 6px; background: var(--sheet); color: var(--ink);
+  padding: 0; border: 1px solid rgba(107, 68, 34, .4); border-radius: var(--radius); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lg);
   width: min(30rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem); box-shadow: 0 6px 24px rgba(0, 0, 0, .6);
 }
 .move-dialog::backdrop { background: rgba(20, 10, 0, .55); }
@@ -136,7 +136,7 @@ function backdrop(e: MouseEvent) {
 header { display: flex; align-items: center; gap: .5rem; padding: .35rem .7rem; }
 header h2 { font-size: 1.05rem; margin: 0; flex: 1; }
 .close { background: none; border: 0; box-shadow: none; text-shadow: none; color: inherit; padding: 0 .3rem; font-size: 1.1rem; }
-.facts, .travel { width: calc(100% - 1.4rem); margin: .6rem .7rem 0; border-collapse: collapse; background: var(--panel); }
+.facts, .travel { width: calc(100% - 1.4rem); margin: .6rem .7rem 0; border-collapse: separate; border-spacing: 0; background: var(--panel); }
 .facts th, .facts td, .travel td { padding: .25rem .45rem; border: 1px solid var(--line); text-align: left; vertical-align: middle; }
 .facts th { font-weight: 600; white-space: nowrap; }
 .countdown { font-variant-numeric: tabular-nums; font-weight: 700; }

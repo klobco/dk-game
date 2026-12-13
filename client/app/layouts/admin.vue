@@ -32,7 +32,7 @@ const links = [
 .admin-bar { flex-wrap: wrap; gap: .5rem 1.5rem; }
 .admin-nav { display: flex; flex-wrap: wrap; gap: .3rem; }
 .top-link {
-  color: #f7e6be; text-decoration: none; font-weight: 700; padding: .3rem .7rem; border-radius: 4px;
+  color: #f7e6be; text-decoration: none; font-weight: 700; padding: .35rem .8rem; border-radius: 9px;
   border: 1px solid transparent;
 }
 .top-link:hover { border-color: #c3913f; }

@@ -48,7 +48,7 @@ onMounted(load)
     </nav>
     <FormErrors :error="error" />
     <template v-if="tab === 'players' && ranking">
-      <p class="card me">{{ t('ranking.yourRank', { rank: ranking.me.rank, total: ranking.totalPlayers, points: ranking.me.points }) }}</p>
+      <p class="me">{{ t('ranking.yourRank', { rank: ranking.me.rank, total: ranking.totalPlayers, points: ranking.me.points }) }}</p>
       <table class="ranking">
         <thead>
           <tr><th>#</th><th>{{ t('ranking.player') }}</th><th>{{ t('ranking.points') }}</th><th>{{ t('ranking.villages') }}</th></tr>
@@ -64,7 +64,7 @@ onMounted(load)
       </table>
     </template>
     <template v-if="tab === 'tribes' && tribes">
-      <p v-if="tribes.mine" class="card me">{{ t('ranking.yourTribe', { rank: tribes.mine.rank, total: tribes.total, points: tribes.mine.points }) }}</p>
+      <p v-if="tribes.mine" class="me">{{ t('ranking.yourTribe', { rank: tribes.mine.rank, total: tribes.total, points: tribes.mine.points }) }}</p>
       <p v-if="!tribes.tribes.length" class="muted">{{ t('ranking.noTribes') }}</p>
       <table v-else class="ranking">
         <thead>
@@ -90,11 +90,9 @@ onMounted(load)
 </template>
 
 <style scoped>
-.ranking { width: 100%; border-collapse: collapse; background: var(--panel); }
-.ranking th, .ranking td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); }
-.ranking tr.mine { background: #f3e2b5; font-weight: 700; }
+.ranking { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); }
+.ranking th, .ranking td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
+.ranking tr.mine { background: #f7e7bd; font-weight: 700; box-shadow: inset 3px 0 0 var(--gold); }
+.me { margin: 0 0 .9rem; padding: .7rem 1rem; border-radius: var(--radius-sm); background: linear-gradient(90deg, #fbeccb, #fdf6e6); border: 1px solid #e9cf94; font-weight: 600; }
 .pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1rem; }
-.tabs { display: flex; gap: .2rem; margin-bottom: .8rem; border-bottom: 2px solid var(--line); }
-.tabs a { padding: .35rem .8rem; text-decoration: none; font-weight: 700; color: #3b2210; border-radius: 4px 4px 0 0; background: rgba(255, 250, 235, .5); }
-.tabs a.active { background: var(--accent); color: var(--accent-ink); }
 </style>

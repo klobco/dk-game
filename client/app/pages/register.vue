@@ -22,6 +22,7 @@ async function submit() {
 
 <template>
   <section class="card narrow">
+    <SceneBanner :buildings="['granary', 'keep', 'market']" />
     <h1>{{ t('auth.register') }}</h1>
     <p class="muted">{{ t('app.tagline') }}</p>
     <form @submit.prevent="submit">

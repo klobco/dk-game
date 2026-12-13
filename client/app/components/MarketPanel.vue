@@ -282,23 +282,20 @@ onMounted(load)
 <style scoped>
 .market h3 { margin: 1rem 0 .4rem; }
 .merchants { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.tabs { display: flex; gap: .3rem; border-bottom: 1px solid var(--line); margin: .5rem 0; }
-.tabs button { background: none; color: var(--ink); border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; padding: .4rem .8rem; }
-.tabs button.active { background: var(--panel); border-color: var(--line); font-weight: 600; }
 .filters, .row { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: flex-end; margin: .4rem 0; }
 .filters label, .row label { display: grid; gap: .2rem; font-size: .9rem; }
 .pair { display: flex; gap: .3rem; align-items: center; }
 .pair input { width: 7rem; }
 .coord { width: 5rem; }
 .lots-input { width: 4.5rem; }
-.table { width: 100%; border-collapse: collapse; margin-top: .4rem; }
-.table th, .table td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: .4rem; }
+.table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .amt { white-space: nowrap; }
 .act { text-align: right; white-space: nowrap; }
 .act input { margin-right: .3rem; }
 .small-btn { padding: .3rem .6rem; font-size: .85rem; }
 .short { color: var(--danger); }
 .trips { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
-.trips li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; border-left: 4px solid #b08a3a; padding-left: .6rem; }
-.badge { font-size: .8rem; padding: .05rem .4rem; border-radius: 4px; background: var(--line); }
+.trips li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; border-left: 4px solid #b08a3a; padding: .5rem .7rem; background: #fffdf7; border-radius: 8px; box-shadow: var(--shadow-sm); }
+.badge { font-size: .75rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--panel-2); color: #4a2c14; }
 </style>

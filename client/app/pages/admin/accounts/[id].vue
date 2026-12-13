@@ -127,7 +127,7 @@ const when = (iso: string) => new Date(iso).toLocaleString(locale.value, { dateS
 .banned { color: var(--danger); }
 .ok { color: var(--good); font-weight: 700; }
 .actions { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); margin-bottom: 1rem; }
-.box { display: grid; gap: .5rem; align-content: start; padding: .6rem .8rem; background: var(--panel); border: 1px solid var(--frame); border-radius: 4px; }
+.box { display: grid; gap: .5rem; align-content: start; padding: .8rem 1rem; }
 .box h3 { margin: 0; font-size: 1rem; }
 .box button { justify-self: start; }
 </style>

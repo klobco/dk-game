@@ -81,11 +81,11 @@ async function leave() {
 <style scoped>
 .overview { display: grid; gap: 1rem; }
 @media (min-width: 800px) { .overview { grid-template-columns: 3fr 2fr; align-items: start; } }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding-bottom: .5rem; }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
-.pad { padding: .5rem; }
-.events { width: 100%; border-collapse: collapse; }
-.events td { padding: .3rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.box { padding-bottom: .5rem; }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
+.pad { padding: .7rem .8rem; }
+.events { width: 100%; border-collapse: separate; border-spacing: 0; }
+.events td { padding: .5rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .when { white-space: nowrap; font-size: .85rem; color: var(--muted); width: 1%; }
 .more, .leave, .edit { margin: .5rem .5rem 0; }
 .row { display: flex; gap: .4rem; }

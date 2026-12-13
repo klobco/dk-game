@@ -76,11 +76,11 @@ async function dissolve() {
 <style scoped>
 .profile { display: grid; gap: 1rem; }
 @media (min-width: 800px) { .profile { grid-template-columns: 1fr 1fr; align-items: start; } }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding-bottom: .5rem; }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
-.pad { padding: .5rem; }
-.stats { width: 100%; border-collapse: collapse; }
-.stats th, .stats td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
+.box { padding-bottom: .5rem; }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
+.pad { padding: .7rem .8rem; }
+.stats { width: 100%; border-collapse: separate; border-spacing: 0; }
+.stats th, .stats td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
 .stats th { width: 45%; font-weight: 600; background: none; }
 .row { display: flex; gap: .6rem; align-items: center; }
 .danger-btn { margin: 0 .5rem; }

@@ -52,11 +52,14 @@ function when(iso: string) {
 <style scoped>
 .head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .head h1 { margin: 0; }
-.conv-list { list-style: none; padding: 0; display: grid; gap: .25rem; margin-top: .75rem; }
-.conv-row { display: flex; gap: .6rem; align-items: center; text-decoration: none; color: inherit; padding: .45rem .3rem; border-bottom: 1px solid var(--line); }
+.conv-list { list-style: none; padding: 0; display: grid; gap: 0; margin: .9rem 0 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); overflow: hidden; }
+.conv-row { display: flex; gap: .75rem; align-items: center; text-decoration: none; color: inherit; padding: .7rem .9rem; border-bottom: 1px solid var(--line); transition: background .12s; }
+.conv-list li:last-child .conv-row { border-bottom: 0; }
+.conv-row:hover { background: var(--tint); }
+.conv-row.is-unread { background: #fff8ea; }
 .main { flex: 1; min-width: 0; display: grid; }
 .subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conv-row.is-unread .subject { font-weight: 700; }
-.dot { width: .7rem; height: .7rem; border-radius: 50%; flex: none; background: var(--line); }
-.dot.on { background: var(--danger); }
+.dot { width: .6rem; height: .6rem; border-radius: 50%; flex: none; background: var(--line); }
+.dot.on { background: var(--danger); box-shadow: 0 0 0 3px rgba(176, 35, 26, .15); }
 </style>

@@ -85,13 +85,13 @@ onMounted(load)
 .forum { display: grid; gap: .7rem; }
 .forum > button { justify-self: start; }
 .crumbs { margin: 0; }
-.table { width: 100%; border-collapse: collapse; background: var(--panel); }
-.table th, .table td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); }
+.table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 tr.is-unread a { font-weight: 800; }
 .small { font-size: .85rem; }
 .flag { margin-right: .2rem; }
-.new-tag { margin-left: .4rem; font-size: .75rem; font-weight: 700; color: #fff; background: var(--danger); border-radius: 3px; padding: 0 .3rem; }
-.new { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .6rem; }
+.new-tag { margin-left: .4rem; font-size: .75rem; font-weight: 700; color: #fff; background: var(--danger); border-radius: 999px; padding: .05rem .45rem; }
+.new { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .8rem; }
 .row { display: flex; gap: .4rem; }
 .pager { display: flex; gap: .4rem; justify-content: center; }
 .pager a.current { font-weight: 800; text-decoration: none; color: var(--ink); }

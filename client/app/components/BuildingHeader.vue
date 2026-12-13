@@ -60,7 +60,7 @@ function upgrade() {
 <style scoped>
 .building-header { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
 .picture {
-  flex: none; width: 10.5rem; aspect-ratio: 240 / 170; border-radius: 8px; border: 2px solid var(--frame); overflow: hidden;
+  flex: none; width: 10.5rem; aspect-ratio: 240 / 170; border-radius: 12px; border: 1px solid rgba(107, 68, 34, .4); overflow: hidden;
   background: radial-gradient(ellipse at 50% 85%, #c8b582 0 30%, transparent 31%), radial-gradient(ellipse at 50% 30%, #a8c674, #7fa451);
   box-shadow: inset 0 0 18px rgba(30, 40, 10, .45), 0 2px 5px rgba(0, 0, 0, .35);
 }

@@ -84,15 +84,12 @@ function when(iso: string) {
 </template>
 
 <style scoped>
-.tabs { display: flex; gap: .3rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: .5rem 0 .75rem; }
-.tabs button { background: none; color: var(--ink); border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; padding: .35rem .7rem; }
-.tabs button.active { background: var(--panel); border-color: var(--line); font-weight: 600; }
-.report-table { width: 100%; border-collapse: collapse; border: 1px solid var(--frame); background: var(--panel); }
-.report-table th { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--frame); font-family: Georgia, serif; }
-.report-table td { padding: .45rem .6rem; border-bottom: 1px solid #d9c194; vertical-align: middle; }
-.report-table tbody tr:nth-child(even) { background: #f0e2c0; }
+.report-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); }
+.report-table th { text-align: left; padding: .5rem .7rem; }
+.report-table td { padding: .5rem .7rem; border-bottom: 1px solid #d9c194; vertical-align: middle; }
+
 .report-table tbody tr { cursor: pointer; }
-.report-table tbody tr:hover { background: #ead2a0; }
+.report-table tbody tr:hover { background: var(--tint); }
 .report-table tr.is-important { box-shadow: inset 3px 0 0 #c98a0b; }
 .col-star { width: 2.2rem; text-align: center !important; }
 .col-title { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
@@ -100,7 +97,7 @@ function when(iso: string) {
 .new { flex: none; }
 .title:hover { text-decoration: underline; color: var(--accent); }
 .is-unread .title { font-weight: 700; }
-.new { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; background: var(--accent); color: #fff2d2; border-radius: 3px; padding: 0 .3rem; }
+.new { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; background: var(--accent); color: #fff2d2; border-radius: 999px; padding: .05rem .45rem; }
 .col-date { width: 1%; white-space: nowrap; text-align: right !important; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
 .dot.good { background: #3f6a3a; }

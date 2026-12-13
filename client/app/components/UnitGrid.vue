@@ -34,7 +34,7 @@ const keys = computed(() => [...UNIT_ORDER, ...Object.keys(props.counts).filter(
 
 <style scoped>
 .grid-wrap { overflow-x: auto; }
-.unit-grid { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.unit-grid { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .unit-grid th, .unit-grid td { padding: .2rem .25rem; text-align: center; min-width: 1.9rem; }
 .unit-grid tbody th { text-align: left; font-weight: 500; white-space: nowrap; padding-right: .5rem; }
 .unit-grid :deep(img.off) { opacity: .3; filter: grayscale(1); }
