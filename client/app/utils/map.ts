@@ -54,17 +54,55 @@ export function villageKind(v: Pick<MapVillage, 'id' | 'own' | 'abandoned'> & { 
 }
 
 // Purely decorative scenery for empty tiles. Derived from the coordinates only, so every player sees the
-// same landscape; it has no effect on the game.
-export type Scenery = 'forest' | 'lake' | null
+// same landscape; it has no effect on the game. Forests follow a smooth noise so they grow in clumps that join
+// into woods; groves, lakes and rocks are scattered.
+export type Scenery = 'forest' | 'grove' | 'lake' | 'rocks' | null
 
-export function scenery(x: number, y: number): Scenery {
-  let h = (x * 374761393 + y * 668265263) | 0
+function hash(x: number, y: number, salt = 0): number {
+  let h = (x * 374761393 + y * 668265263 + salt * 2246822519) | 0
   h = Math.imul(h ^ (h >>> 13), 1274126177)
   h = (h ^ (h >>> 16)) >>> 0
-  const r = h % 1000
-  if (r < 110) return 'forest'
-  if (r < 125) return 'lake'
+  return h / 4294967296
+}
+
+// Value noise: random values on a coarse lattice, blended smoothly between its points.
+function noise(x: number, y: number, cell: number, salt: number): number {
+  const gx = Math.floor(x / cell)
+  const gy = Math.floor(y / cell)
+  const fx = x / cell - gx
+  const fy = y / cell - gy
+  const sx = fx * fx * (3 - 2 * fx)
+  const sy = fy * fy * (3 - 2 * fy)
+  const top = hash(gx, gy, salt) * (1 - sx) + hash(gx + 1, gy, salt) * sx
+  const bottom = hash(gx, gy + 1, salt) * (1 - sx) + hash(gx + 1, gy + 1, salt) * sx
+  return top * (1 - sy) + bottom * sy
+}
+
+export function scenery(x: number, y: number): Scenery {
+  const wood = noise(x, y, 7, 1) * 0.75 + noise(x, y, 3, 2) * 0.25
+  const r = hash(x, y)
+  if (wood > 0.66 && r < 0.85) return 'forest'
+  if (wood > 0.58 && r < 0.3) return 'grove'
+  if (r < 0.02) return 'grove'
+  if (r > 0.99) return 'lake'
+  if (r > 0.98) return 'rocks'
   return null
+}
+
+const SCENERY_VARIANTS: Record<Exclude<Scenery, null>, number> = { forest: 3, grove: 3, lake: 2, rocks: 2 }
+
+/** Skin key of the picture for a scenery tile; neighbours get different variants of the same kind. */
+export function sceneryIcon(kind: Exclude<Scenery, null>, x: number, y: number): string {
+  return `map.${kind}.${1 + Math.floor(hash(x, y, 3) * SCENERY_VARIANTS[kind])}`
+}
+
+// Villages look bigger on the map as they gain points: tier 1 below the first limit, tier 7 from the last.
+export const VILLAGE_TIERS = [300, 1000, 3000, 6000, 9000, 12000]
+
+export function villageTier(points: number): number {
+  let tier = 1
+  for (const limit of VILLAGE_TIERS) if (points >= limit) tier++
+  return tier
 }
 
 // The main map loads villages in square blocks so panning only fetches what comes into view.

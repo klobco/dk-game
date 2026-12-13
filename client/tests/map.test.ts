@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blocksFor, clampCoord, distance, scenery, villageKind, type MapVillage } from '../app/utils/map'
+import { blocksFor, clampCoord, distance, scenery, sceneryIcon, villageKind, villageTier, type MapVillage } from '../app/utils/map'
 
 const v: MapVillage = { id: 7, x: 10, y: 11, name: 'A', playerId: 1, playerName: 'P', own: true, abandoned: false, points: 60, protectedPlayer: false }
 
@@ -25,6 +25,32 @@ describe('map helpers', () => {
     for (let x = 0; x < 100; x++) for (let y = 0; y < 100; y++) if (scenery(x, y)) decorated++
     expect(decorated).toBeGreaterThan(500)
     expect(decorated).toBeLessThan(2500)
+  })
+
+  it('clumps forests together and picks a picture variant', () => {
+    let forest = 0
+    let forestNextToForest = 0
+    for (let x = 0; x < 100; x++) for (let y = 0; y < 100; y++) {
+      if (scenery(x, y) !== 'forest') continue
+      forest++
+      if (scenery(x + 1, y) === 'forest' || scenery(x, y + 1) === 'forest' || scenery(x - 1, y) === 'forest' || scenery(x, y - 1) === 'forest') forestNextToForest++
+    }
+    expect(forestNextToForest / forest).toBeGreaterThan(0.8)
+    expect(sceneryIcon('forest', 3, 4)).toMatch(/^map\.forest\.[123]$/)
+    expect(sceneryIcon('lake', 3, 4)).toMatch(/^map\.lake\.[12]$/)
+  })
+
+  it('grows the village picture at 300, 1000, 3000, 6000, 9000 and 12000 points', () => {
+    expect(villageTier(0)).toBe(1)
+    expect(villageTier(299)).toBe(1)
+    expect(villageTier(300)).toBe(2)
+    expect(villageTier(999)).toBe(2)
+    expect(villageTier(1000)).toBe(3)
+    expect(villageTier(3000)).toBe(4)
+    expect(villageTier(6000)).toBe(5)
+    expect(villageTier(9000)).toBe(6)
+    expect(villageTier(12000)).toBe(7)
+    expect(villageTier(50000)).toBe(7)
   })
 
   it('measures and clamps', () => {
