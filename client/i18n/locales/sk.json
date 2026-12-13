@@ -346,7 +346,16 @@
       "trade": "Poslať suroviny"
     },
     "bonusVillage": "Bonusová dedina",
-    "tribeLabel": "Kmeň:"
+    "tribeLabel": "Kmeň:",
+    "hover": {
+      "continent": "K{n}",
+      "points": "Body:",
+      "owner": "Majiteľ:",
+      "tribe": "Kmeň:",
+      "ownerTotals": "{points} bodov, dediny: {villages}",
+      "tribeTotals": "{points} bodov",
+      "barbarian": "nikto (barbari)"
+    }
   },
   "army": {
     "movements": "Vojsko na ceste",

@@ -10,6 +10,7 @@ import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -75,6 +76,42 @@ public class MapService {
         }
     }
 
+    /** Points of all villages and village count of each player. */
+    private Map<Long, long[]> playerTotals(Set<Long> playerIds) {
+        Map<Long, long[]> out = new HashMap<>();
+        if (playerIds.isEmpty()) {
+            return out;
+        }
+        List<Object[]> rows = em.createQuery("""
+                        select v.playerId, coalesce(sum(v.points), 0), count(v) from Village v
+                        where v.playerId in :ids group by v.playerId""", Object[].class)
+                .setParameter("ids", playerIds)
+                .getResultList();
+        for (Object[] r : rows) {
+            out.put((Long) r[0], new long[] {((Number) r[1]).longValue(), ((Number) r[2]).longValue()});
+        }
+        return out;
+    }
+
+    /** Points of all villages of each tribe's members. */
+    private Map<Long, Long> tribePoints(Set<Long> tribeIds) {
+        Map<Long, Long> out = new HashMap<>();
+        if (tribeIds.isEmpty()) {
+            return out;
+        }
+        @SuppressWarnings("unchecked")
+        List<Object[]> rows = em.createNativeQuery("""
+                        select m.tribe_id, coalesce(sum(v.points), 0) from tribe_members m
+                        join villages v on v.player_id = m.player_id
+                        where m.tribe_id in (:ids) group by m.tribe_id""")
+                .setParameter("ids", tribeIds)
+                .getResultList();
+        for (Object[] r : rows) {
+            out.put(((Number) r[0]).longValue(), ((Number) r[1]).longValue());
+        }
+        return out;
+    }
+
     private static Set<Long> playerIds(List<Object[]> rows, int column) {
         Set<Long> ids = new HashSet<>();
         for (Object[] r : rows) {
@@ -88,11 +125,13 @@ public class MapService {
     /**
      * {@code name} is empty for abandoned villages; the client shows a translated label instead. {@code bonus} is
      * the bonus key of a bonus village (owned or not), null otherwise. {@code relation} is how the owner stands
-     * to the looking player's tribe: "tribe" (same tribe), "ally", "nap", "enemy" or null.
+     * to the looking player's tribe: "tribe" (same tribe), "ally", "nap", "enemy" or null. Owner and tribe totals
+     * (points of all their villages, village count) are for the hover card; null for abandoned villages.
      */
     public record MapVillage(long id, int x, int y, String name, Long playerId, String playerName,
                              boolean own, boolean abandoned, long points, boolean protectedPlayer,
-                             String bonus, Long tribeId, String tribeTag, String relation) {
+                             String bonus, Long tribeId, String tribeTag, String relation,
+                             Long playerPoints, Long playerVillages, String tribeName, Long tribePoints) {
     }
 
     public record MapView(long worldId, int mapSize, int x, int y, int radius, List<MapVillage> villages) {
@@ -156,15 +195,25 @@ public class MapService {
                 .setParameter("x1", cx - radius).setParameter("x2", cx + radius)
                 .setParameter("y1", cy - radius).setParameter("y2", cy + radius)
                 .getResultList();
-        Relations relations = new Relations(me, playerIds(rows, 4));
+        Set<Long> owners = playerIds(rows, 4);
+        Relations relations = new Relations(me, owners);
+        Map<Long, long[]> playerTotals = playerTotals(owners);
+        Set<Long> tribeIds = new HashSet<>();
+        for (TribeService.TribeRef t : relations.tribeOf.values()) {
+            tribeIds.add(t.id());
+        }
+        Map<Long, Long> tribePoints = tribePoints(tribeIds);
         List<MapVillage> villages = rows.stream().map(r -> {
             Long playerId = (Long) r[4];
             Instant protectedUntil = (Instant) r[7];
             TribeService.TribeRef tribe = relations.tribe(playerId);
+            long[] totals = playerId == null ? null : playerTotals.get(playerId);
             return new MapVillage((Long) r[0], (Integer) r[1], (Integer) r[2], (String) r[3], playerId,
                     (String) r[5], me.getId().equals(playerId), playerId == null, (Long) r[6],
                     protectedUntil != null && protectedUntil.isAfter(now), (String) r[8],
-                    tribe == null ? null : tribe.id(), tribe == null ? null : tribe.tag(), relations.relation(playerId));
+                    tribe == null ? null : tribe.id(), tribe == null ? null : tribe.tag(), relations.relation(playerId),
+                    totals == null ? null : totals[0], totals == null ? null : totals[1],
+                    tribe == null ? null : tribe.name(), tribe == null ? null : tribePoints.get(tribe.id()));
         }).toList();
         return new MapView(worldId, size, cx, cy, radius, villages);
     }

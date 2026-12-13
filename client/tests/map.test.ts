@@ -95,3 +95,12 @@ describe('map pictures', () => {
     expect(tileWidthFor(390)).toBeLessThan(tileWidthFor(1000))
   })
 })
+
+import { continent } from '../app/utils/map'
+
+describe('continents', () => {
+  it('numbers 100 x 100 areas with the row first', () => {
+    expect(continent(537, 548)).toBe('55')
+    expect(continent(37, 248)).toBe('20')
+  })
+})

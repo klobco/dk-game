@@ -83,7 +83,11 @@ class TribeDiplomacyFlowTest {
         mvc.perform(get("/api/worlds/1/map?x=" + coord(b, "x") + "&y=" + coord(b, "y") + "&radius=1")
                         .session(aMember.session()))
                 .andExpect(jsonPath("$.villages[?(@.id == " + b.villageId() + ")].relation").value("ally"))
-                .andExpect(jsonPath("$.villages[?(@.id == " + b.villageId() + ")].tribeTag").value(tb.tag()));
+                .andExpect(jsonPath("$.villages[?(@.id == " + b.villageId() + ")].tribeTag").value(tb.tag()))
+                // totals for the hover card: the owner's points and villages, the tribe's points
+                .andExpect(jsonPath("$.villages[?(@.id == " + b.villageId() + ")].playerVillages").value(1))
+                .andExpect(jsonPath("$.villages[?(@.id == " + b.villageId() + ")].playerPoints").isNotEmpty())
+                .andExpect(jsonPath("$.villages[?(@.id == " + b.villageId() + ")].tribePoints").isNotEmpty());
 
         // An alliance must end before marking an enemy; enemies are invisible to the other side.
         call(a, post("/api/worlds/1/tribe/diplomacy"), "{\"tag\":\"" + tb.tag() + "\",\"kind\":\"ENEMY\"}")

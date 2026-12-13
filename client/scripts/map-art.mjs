@@ -28,8 +28,8 @@ const CX = 105, CY = 75
 const C = {
   outline: '#26180a',
   ground: '#5f731e', groundDark: '#53661a', groundLight: '#6c8125',
-  forestFloor: '#3f4f17',
-  pine: '#22432a', pineDark: '#132a19', pineLight: '#35603a',
+  forestFloor: '#4c5c1a',
+  pine: '#36592c', pineDark: '#264420', pineLight: '#4f7538',
   trunk: '#3d2a14',
   water: '#2c4f7c', waterDeep: '#213e66', waterLight: '#5d82ad', shore: '#8f8a4c',
   stone: '#a7a394', stoneSide: '#7c786b', stoneTop: '#c9c5b6', stoneDark: '#57544b',
@@ -45,12 +45,13 @@ const PALETTES = {
     stone: '#b8b2a2', stoneSide: '#8c8676', stoneTop: '#d8d3c4', stoneDark: '#615c50',
     field: '#c9a94a', fieldLine: '#9a7c2c', flag: '#e0b83a',
   },
+  // Light stone and pale earth with dark edges, so unowned villages stand out from the meadow too.
   barbarian: {
-    clearing: '#8f8f66', clearingEdge: '#6f704e', path: '#a3a27c',
-    roof: '#8d877c', roofDark: '#625d55', roofRed: '#857a70', roofRedDark: '#5a524b',
-    wall: '#c7c2b5', wallSide: '#9c978b',
-    timber: '#5f5a52', timberDark: '#3b3731', timberLight: '#7d776d',
-    stone: '#a29f96', stoneSide: '#7b7870', stoneTop: '#bfbcb2', stoneDark: '#55534d',
+    clearing: '#c4bc93', clearingEdge: '#4f4c36', path: '#d8d1ab',
+    roof: '#d2cdc2', roofDark: '#8f897d', roofRed: '#c4bcb0', roofRedDark: '#857d72',
+    wall: '#ece8de', wallSide: '#b3ad9f',
+    timber: '#6e685e', timberDark: '#2e2b26', timberLight: '#9a9488',
+    stone: '#c9c5ba', stoneSide: '#99948a', stoneTop: '#e4e0d6', stoneDark: '#57534b',
     field: '#9c9670', fieldLine: '#77724f', flag: '#8d877c',
   },
 }
@@ -122,7 +123,7 @@ function ground() {
 /** A small dark conifer seen from above at an angle; (x, y) is the foot of the trunk. */
 function pine(x, y, s) {
   const h = 22 * s, w = 7 * s
-  let out = `<ellipse cx="${f(x + 4 * s)}" cy="${f(y)}" rx="${f(6 * s)}" ry="${f(2.2 * s)}" fill="#0c1404" opacity=".45"/>`
+  let out = `<ellipse cx="${f(x + 4 * s)}" cy="${f(y)}" rx="${f(6 * s)}" ry="${f(2.2 * s)}" fill="#0c1404" opacity=".25"/>`
   out += `<rect x="${f(x - 0.9 * s)}" y="${f(y - 3 * s)}" width="${f(1.8 * s)}" height="${f(3 * s)}" fill="${C.trunk}"/>`
   for (let i = 0; i < 3; i++) {
     const top = y - h + i * h * 0.24
@@ -144,14 +145,14 @@ function forest(variant) {
   const rows = 5, cols = 8
   for (let r = 0; r < rows; r++) {
     for (let i = 0; i < cols; i++) {
-      if (rnd() < 0.1) continue
-      const x = 30 + (i + (r % 2) * 0.5) * (150 / cols) + (rnd() - 0.5) * 9
-      const y = 44 + r * 21 + (rnd() - 0.5) * 8
-      trees.push([x, y, 0.85 + rnd() * 0.35])
+      if (rnd() < 0.35) continue
+      const x = 30 + (i + (r % 2) * 0.5) * (150 / cols) + (rnd() - 0.5) * 12
+      const y = 44 + r * 21 + (rnd() - 0.5) * 10
+      trees.push([x, y, 0.75 + rnd() * 0.3])
     }
   }
   seed = 131 + variant * 19
-  let g = `<path d="${blob(CX, CY + 4, 78, 50, 0.18, 18)}" fill="${C.forestFloor}" opacity=".55" filter="url(#soft)"/>`
+  let g = `<path d="${blob(CX, CY + 4, 78, 50, 0.18, 18)}" fill="${C.forestFloor}" opacity=".3" filter="url(#soft)"/>`
   g += drawTrees(trees)
   return svg(g)
 }
@@ -307,7 +308,7 @@ function village(tier, P) {
   const T = TIERS[tier]
   const cx = CX, cy = CY + 4
   let g = `<ellipse cx="${cx + 3}" cy="${cy + 4}" rx="${T.clearing[0] + 6}" ry="${T.clearing[1] + 5}" fill="#0c1404" opacity=".3" filter="url(#soft)"/>`
-  g += `<path d="${blob(cx, cy, T.clearing[0], T.clearing[1], 0.12)}" fill="${P.clearing}" stroke="${P.clearingEdge}" stroke-width="1"/>`
+  g += `<path d="${blob(cx, cy, T.clearing[0], T.clearing[1], 0.12)}" fill="${P.clearing}" stroke="${P.clearingEdge}" stroke-width="1.6"/>`
   g += `<path d="M${cx} ${cy + T.clearing[1] + 2} q-3 ${-T.clearing[1] * 0.6} 0 ${-T.clearing[1] - 2}" stroke="${P.path}" stroke-width="3.5" fill="none" opacity=".85"/>`
   for (const [dx, dy] of T.fields ?? []) {
     g += `<g transform="translate(${cx + dx} ${cy + dy}) skewX(-18)"><rect x="-6" y="-4" width="12" height="8" fill="${P.field}" stroke="${P.fieldLine}" stroke-width=".6"/>` +
