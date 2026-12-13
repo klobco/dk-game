@@ -116,10 +116,9 @@ onMounted(() => send('GET'))
 
 <style scoped>
 .forums { display: grid; gap: .8rem; }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
-.table { width: 100%; border-collapse: collapse; background: var(--panel); }
-.table th, .table td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--line); }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); }
+.table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
 .forum-name { font-size: 1.05rem; }
 .small { font-size: .85rem; }
 tr.is-unread a { font-weight: 800; }

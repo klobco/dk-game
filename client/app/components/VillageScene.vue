@@ -121,7 +121,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.scene-box { border: 1px solid var(--frame); border-radius: 6px; overflow: hidden; background: var(--panel); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.scene-box { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
 .scene-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .6rem; border-bottom: 1px solid var(--frame); }
 .scene-head h2 { margin: 0; font-size: 1.05rem; }
 .names-toggle {

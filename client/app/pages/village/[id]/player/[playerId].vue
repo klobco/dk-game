@@ -144,11 +144,11 @@ function far(v: ProfileVillage) {
   .profile-grid { grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
 }
 .panel { display: grid; gap: .5rem; }
-.bar { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .3rem .5rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 2px solid var(--line); font-size: 1rem; }
+.bar { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .3rem .5rem; background: var(--head); border-bottom: 1px solid var(--line); font-size: 1rem; }
 .write, .invite { justify-self: start; }
 .dark-icon { filter: brightness(.3); }
-.table { width: 100%; border-collapse: collapse; }
-.table th, .table td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .stats th { width: 45%; font-weight: 600; }
 .acts { white-space: nowrap; text-align: right; }
 .act { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: #3a2a19; margin-left: .25rem; }

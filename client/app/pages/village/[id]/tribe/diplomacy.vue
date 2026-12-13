@@ -107,9 +107,8 @@ onMounted(() => send('GET'))
 <style scoped>
 .diplomacy { display: grid; gap: .8rem; }
 .intro { margin: 0; }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
 .offers { border-color: var(--accent); }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; display: flex; align-items: center; gap: .4rem; }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; display: flex; align-items: center; gap: .4rem; }
 .head-plain { margin: 0; width: 100%; font-size: 1.1rem; }
 .pad { padding: .4rem .5rem; margin: 0; }
 .list { list-style: none; margin: 0; padding: 0; }

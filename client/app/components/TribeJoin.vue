@@ -56,8 +56,7 @@ const tribeLink = (id: number) => `/village/${route.params.id}/tribes/${id}`
 .join h1 { margin-top: 0; }
 .cols { display: grid; gap: 1rem; }
 @media (min-width: 800px) { .cols { grid-template-columns: 1fr 1fr; align-items: start; } }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
 .pad { margin: .5rem; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; padding: .4rem .5rem; border-bottom: 1px solid var(--line); }

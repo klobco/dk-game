@@ -136,15 +136,15 @@ onMounted(() => load())
 .crumbs { margin: 0; }
 .title { margin: 0; font-style: normal; }
 .row { display: flex; gap: .4rem; }
-.post { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.post { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); overflow: hidden; }
 .post header { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: baseline; padding: .3rem .5rem; }
 .acts { margin-left: auto; display: flex; gap: .6rem; }
 .small { font-size: .85rem; }
 .pad { padding: .5rem .6rem; }
-.reply { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 0 .6rem; }
+.reply { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0 0 .7rem; box-shadow: var(--shadow-sm); overflow: hidden; }
 .reply > :not(.head) { margin: 0 .6rem; }
 .reply button { justify-self: start; }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
 .pager { display: flex; gap: .3rem; justify-content: center; }
 .pager .current { font-weight: 800; outline: 2px solid var(--accent); }
 </style>

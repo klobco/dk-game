@@ -64,8 +64,8 @@ function kindClass(m: MovementView) {
 </template>
 
 <style scoped>
-.moves { padding-bottom: .4rem; }
-.tabs { display: flex; margin: 0 -.7rem .35rem; background: linear-gradient(#e3cb98, #d4b57a); border-bottom: 1px solid var(--frame); }
+.moves { padding: .6rem .85rem .5rem; }
+.tabs { margin: 0 0 .5rem !important; }
 .tab {
   flex: 1; background: none; border: 0; border-right: 1px solid var(--frame); border-radius: 0; box-shadow: none; text-shadow: none;
   color: var(--ink); padding: .35rem .7rem; text-align: left;
@@ -75,9 +75,9 @@ function kindClass(m: MovementView) {
 .count { display: inline-block; min-width: 1.3rem; padding: 0 .3rem; border-radius: 1rem; background: var(--line); font-size: .8rem; text-align: center; }
 .tab.alarm .count { background: var(--danger); color: #fff; }
 .empty { margin: .3rem 0; }
-.moves-table { width: 100%; border-collapse: collapse; }
+.moves-table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .moves-table th { text-align: left; font-size: .85rem; padding: .15rem .3rem; border-bottom: 1px solid var(--line); }
-.moves-table td { padding: .25rem .3rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.moves-table td { padding: .5rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .moves-table tr:last-child td { border-bottom: 0; }
 .in { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .when { white-space: nowrap; font-variant-numeric: tabular-nums; }

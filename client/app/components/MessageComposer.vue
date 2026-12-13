@@ -59,7 +59,7 @@ defineExpose({ append })
 <style scoped>
 .composer { display: grid; gap: 0; }
 .toolbar { display: flex; flex-wrap: wrap; gap: .2rem; padding: .25rem; background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; }
-.tool { min-width: 2.1rem; height: 2.1rem; padding: 0 .45rem; background: #fffaf0; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font-size: .95rem; line-height: 1; }
+.tool { min-width: 2.1rem; height: 2.1rem; padding: 0 .45rem; background: #fffdf7; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; font-size: .95rem; line-height: 1; }
 .tool { text-shadow: none; box-shadow: none; font-weight: 600; }
 .tool:hover:not(:disabled) { background: #f3e4c1; }
 .tool-b { font-weight: 800; }

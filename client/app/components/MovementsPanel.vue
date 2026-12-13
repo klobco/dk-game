@@ -87,14 +87,14 @@ function unitList(units: Record<string, number> | null) {
 
 <style scoped>
 .movements ol, .stations ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
-.movement { border-left: 4px solid var(--line); padding-left: .6rem; display: grid; gap: .2rem; }
+.movement { border-left: 4px solid var(--line); padding: .5rem .7rem; display: grid; gap: .25rem; background: #fffdf7; border-radius: 8px; box-shadow: var(--shadow-sm); }
 .movement.incoming.attack { border-color: var(--danger); }
 .movement.outgoing.attack { border-color: var(--accent); }
 .movement.support { border-color: #3f6a3a; }
 .movement.returning { border-color: #3f5f8a; }
 .movement.trade, .movement.trade_return { border-color: #b08a3a; }
 .movement-head, .movement-body, .station { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.badge { font-size: .8rem; padding: .05rem .4rem; border-radius: 4px; background: var(--line); }
+.badge { font-size: .75rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--panel-2); color: #4a2c14; }
 .incoming.attack .badge { background: var(--danger); color: #fff; }
 .unit-chip { display: inline-flex; align-items: center; gap: .2rem; }
 </style>

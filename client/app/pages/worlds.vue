@@ -54,7 +54,8 @@ async function join(world: WorldSummary) {
     <h1>{{ t('worlds.title') }}</h1>
     <FormErrors :error="loadError" />
     <div class="grid">
-      <article v-for="world in worlds" :key="world.id" class="card">
+      <article v-for="world in worlds" :key="world.id" class="card world">
+        <SceneBanner :buildings="['sawmill', 'keep', 'granary']" />
         <h2>{{ world.name }}</h2>
         <p class="muted">{{ t('worlds.speed', { speed: world.speed }) }} · {{ t('worlds.mapSize', { size: world.mapSize }) }}</p>
         <button v-if="world.playerId" type="button" @click="play(world)">{{ t('worlds.play') }}</button>

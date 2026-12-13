@@ -93,11 +93,11 @@ const rank = (r: TribeRole) => TRIBE_ROLES.indexOf(r)
 <style scoped>
 .members { display: grid; gap: .6rem; }
 .scroll { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; background: var(--panel); }
-.table th, .table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); }
+.table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .table tbody th { background: none; }
 .table tr.me { background: #f3e2b5; }
-.head { margin: .6rem 0 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
+.head { margin: .6rem 0 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
 .mark { text-align: center !important; color: var(--muted); }
 .mark.yes { color: var(--good); font-weight: 700; }
 .rights thead th:not(:first-child) { text-align: center; white-space: normal; font-size: .85rem; }

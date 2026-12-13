@@ -44,8 +44,4 @@ function isActive(tab: { to: string; exact?: boolean }) {
 <style scoped>
 .tribe-page h1 { margin-top: 0; }
 .tag { font-size: .8em; color: var(--muted); }
-.tabs { display: flex; flex-wrap: wrap; gap: .2rem; margin-bottom: .8rem; border-bottom: 2px solid var(--line); }
-.tabs a { padding: .35rem .8rem; text-decoration: none; font-weight: 700; color: #3b2210; border-radius: 4px 4px 0 0; background: rgba(255, 250, 235, .5); }
-.tabs a:hover { background: rgba(255, 250, 235, .9); }
-.tabs a.active { background: var(--accent); color: var(--accent-ink); }
 </style>

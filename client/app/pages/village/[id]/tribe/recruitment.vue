@@ -61,8 +61,8 @@ async function invite() {
 <style scoped>
 .recruitment { display: grid; gap: 1rem; }
 @media (min-width: 800px) { .recruitment { grid-template-columns: 1fr 1fr; align-items: start; } }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding-bottom: .5rem; }
-.head { margin: 0; padding: .3rem .5rem; font-size: 1rem; font-style: normal; }
+.box { padding-bottom: .5rem; }
+.head { margin: 0; padding: .55rem .8rem; font-size: 1.02rem; font-style: normal; }
 .pad { padding: .5rem; margin: 0; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; padding: .4rem .5rem; border-bottom: 1px solid var(--line); }

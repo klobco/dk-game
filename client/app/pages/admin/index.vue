@@ -45,6 +45,6 @@ onMounted(async () => {
 
 <style scoped>
 .tiles { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); margin-bottom: 1.2rem; }
-.tile { display: grid; gap: .1rem; padding: .6rem .8rem; background: var(--panel); border: 1px solid var(--frame); border-radius: 4px; }
-.tile strong { font-size: 1.6rem; font-family: Georgia, serif; color: #4e1208; }
+.tile { display: grid; gap: .15rem; padding: .9rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); }
+.tile strong { font-size: 1.9rem; font-family: var(--display-font); color: #4e1208; }
 </style>

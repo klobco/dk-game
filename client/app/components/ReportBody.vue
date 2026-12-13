@@ -133,12 +133,12 @@ const winner = computed(() => {
 .forwarded { font-style: italic; color: var(--muted); margin: 0 0 .4rem; }
 .hidden-part { font-style: italic; }
 .headline { font-size: 1.25rem; line-height: 1.35; margin: 0 0 .3rem; }
-.when { font-style: italic; font-weight: 600; margin: 0 0 .5rem; }
-.outcome { font-weight: 700; font-size: 1.1rem; margin: 0 0 .75rem; }
-.outcome.won { color: #3f6a3a; }
-.outcome.lost { color: var(--danger); }
-.side { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .6rem; margin-bottom: .6rem; background: var(--panel); }
-.side-head { background: linear-gradient(#e2c894, #d3b273); margin: -.5rem -.6rem .4rem; padding: .35rem .6rem; border-radius: 6px 6px 0 0; }
+.when { color: var(--muted); font-weight: 600; margin: 0 0 .5rem; font-variant-numeric: tabular-nums; }
+.outcome { display: inline-block; font-weight: 700; font-size: 1rem; margin: 0 0 .85rem; padding: .2rem .7rem; border-radius: 999px; }
+.outcome.won { color: #2f5a28; background: #e3efd3; }
+.outcome.lost { color: var(--danger); background: #f8e0d8; }
+.side { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .6rem .8rem; margin-bottom: .75rem; background: var(--panel); box-shadow: var(--shadow-sm); }
+.side-head { background: var(--head); margin: -.6rem -.8rem .5rem; padding: .5rem .8rem; border-bottom: 1px solid var(--line); }
 .place { margin: .2rem 0 .4rem; }
 .alert { font-weight: 600; color: var(--danger); }
 .loot { display: flex; gap: .4rem 1rem; flex-wrap: wrap; align-items: center; }

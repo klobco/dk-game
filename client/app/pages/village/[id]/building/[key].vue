@@ -144,8 +144,8 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
 .building-row .name { font-weight: 600; }
 .queued { color: var(--accent); font-weight: 600; }
 .effect-now { font-size: 1.1rem; }
-.table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
-.table th, .table td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; margin: .5rem 0; }
+.table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .table.next th { width: 40%; }
 .costs { display: flex; flex-wrap: wrap; gap: .2rem .6rem; }
 </style>

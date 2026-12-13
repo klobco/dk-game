@@ -22,6 +22,7 @@ async function submit() {
 
 <template>
   <section class="card narrow">
+    <SceneBanner />
     <h1>{{ t('auth.login') }}</h1>
     <p class="muted">{{ t('app.tagline') }}</p>
     <form @submit.prevent="submit">

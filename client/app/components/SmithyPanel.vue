@@ -148,13 +148,13 @@ onMounted(load)
 <style scoped>
 .smithy h2 { margin-bottom: .25rem; }
 .active { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem; margin: .5rem 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
-.progress { flex-basis: 100%; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.progress span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
-.table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
-.table th, .table td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.progress { flex-basis: 100%; height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; border-radius: 999px; background: linear-gradient(90deg, #b83a20, #d9a441); }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: .5rem; }
+.table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .name { display: flex; align-items: center; gap: .4rem; font-weight: 600; }
 .pips { display: inline-flex; gap: 3px; }
-.pip { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--muted); }
+.pip { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); background: #fffdf7; }
 .pip.on { background: var(--accent); border-color: var(--accent); }
 .costs { display: flex; flex-wrap: wrap; gap: .2rem .6rem; }
 .short { color: var(--danger); }
