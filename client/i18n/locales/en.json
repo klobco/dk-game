@@ -334,7 +334,7 @@
       "nap": "Non-aggression pact",
       "enemy": "Enemies"
     },
-    "dragHint": "Hold the mouse button (or your finger) and drag to move the map. Click a tile for details.",
+    "dragHint": "Hold the mouse button (or your finger) and drag to move the map. Click a village for its actions.",
     "centreMap": "Centre map",
     "backHome": "Back to my village",
     "ownerLabel": "Owner:",
