@@ -494,7 +494,8 @@
     "serverTime": "Server time {time}",
     "movementsUnderWay": "{n} on the way",
     "menu": "Game menu",
-    "profile": "Profile"
+    "profile": "Profile",
+    "more": "More"
   },
   "effects": {
     "production_per_hour": "Production",
@@ -999,5 +1000,11 @@
     "sendTo": "Send troops to {village}",
     "allMovements": "All movements (Troops)",
     "close": "Close"
+  },
+  "scene": {
+    "names": "Building names",
+    "upgrading": "Upgrading to level {level}",
+    "canBuild": "Can be built in the Keep",
+    "open": "Click to open"
   }
 }

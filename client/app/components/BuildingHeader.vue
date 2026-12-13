@@ -9,6 +9,7 @@ const props = defineProps<{ building: Building; upgradable?: boolean }>()
 const { t } = useI18n()
 const { village, current, busy, act } = useVillageState()
 const b = computed(() => props.building)
+const { icon } = useSkin()
 
 const canUpgrade = computed(() =>
   !busy.value && !b.value.blockedBy && !!b.value.nextCost && !!current.value && canAfford(current.value, b.value.nextCost))
@@ -20,7 +21,9 @@ function upgrade() {
 
 <template>
   <header class="building-header">
-    <GameIcon :name="`building.${b.key}`" :size="64" />
+    <div class="picture" aria-hidden="true">
+      <img :src="icon(b.level > 0 ? `scene.${b.key}` : 'scene.site')" alt="">
+    </div>
     <div class="body">
       <h1>
         {{ t(`buildings.${b.key}.name`) }}
@@ -56,6 +59,17 @@ function upgrade() {
 
 <style scoped>
 .building-header { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
+.picture {
+  flex: none; width: 10.5rem; aspect-ratio: 240 / 170; border-radius: 8px; border: 2px solid var(--frame); overflow: hidden;
+  background: radial-gradient(ellipse at 50% 85%, #c8b582 0 30%, transparent 31%), radial-gradient(ellipse at 50% 30%, #a8c674, #7fa451);
+  box-shadow: inset 0 0 18px rgba(30, 40, 10, .45), 0 2px 5px rgba(0, 0, 0, .35);
+}
+.picture img { width: 100%; display: block; margin-top: -4%; }
+@media (max-width: 600px) {
+  .building-header { gap: .6rem; }
+  .picture { width: 6.5rem; }
+  .body h1 { font-size: 1.25rem; }
+}
 .body { flex: 1; min-width: 0; }
 .body h1 { font-size: 1.5rem; }
 .body p { margin: .25rem 0; }

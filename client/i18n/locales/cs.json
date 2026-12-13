@@ -494,7 +494,8 @@
     "serverTime": "Serverový čas {time}",
     "movementsUnderWay": "Na cestě: {n}",
     "menu": "Herní menu",
-    "profile": "Profil"
+    "profile": "Profil",
+    "more": "Více"
   },
   "effects": {
     "production_per_hour": "Produkce",
@@ -999,5 +1000,11 @@
     "sendTo": "Poslat vojsko do {village}",
     "allMovements": "Všechny pohyby (Vojsko)",
     "close": "Zavřít"
+  },
+  "scene": {
+    "names": "Názvy budov",
+    "upgrading": "Staví se úroveň {level}",
+    "canBuild": "Lze postavit v Pevnosti",
+    "open": "Kliknutím otevřeš"
   }
 }

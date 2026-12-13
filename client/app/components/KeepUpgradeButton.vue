@@ -31,5 +31,7 @@ const canUpgrade = computed(() =>
 
 <style scoped>
 .small { font-size: .85rem; }
+.cost { margin-left: auto; gap: .2rem .7rem; justify-content: flex-end; }
+.cost > span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .small-btn { padding: .3rem .6rem; font-size: .85rem; }
 </style>
