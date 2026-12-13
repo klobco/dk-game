@@ -35,7 +35,7 @@ async function send() {
     <h1>{{ t('messages.new') }}</h1>
     <form class="form" @submit.prevent="send">
       <label>{{ t('messages.to') }}
-        <input v-model="to" type="text" maxlength="500" :placeholder="t('messages.toHint')" required>
+        <NameSuggest v-model="to" kind="player" multiple :maxlength="500" :placeholder="t('messages.toHint')" required />
       </label>
       <label>{{ t('messages.subject') }}
         <input v-model="subject" type="text" maxlength="100" required>

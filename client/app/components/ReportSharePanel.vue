@@ -73,7 +73,7 @@ async function forward() {
     </div>
 
     <form class="row" @submit.prevent="forward">
-      <input v-model="playerName" type="text" required :placeholder="t('reports.share.playerName')" :aria-label="t('reports.share.playerName')">
+      <NameSuggest v-model="playerName" kind="player" required :placeholder="t('reports.share.playerName')" :aria-label="t('reports.share.playerName')" />
       <button type="submit" :disabled="working || !playerName.trim()">{{ t('reports.share.forward') }}</button>
     </form>
     <p v-if="forwarded" class="ok">{{ t('reports.share.forwarded', { name: forwarded }) }}</p>

@@ -91,7 +91,7 @@ onMounted(() => send('GET'))
 
       <form v-if="view.canEdit" class="add" @submit.prevent="add">
         <h2 class="head-plain">{{ t('tribe.diplomacy.add') }}</h2>
-        <label>{{ t('tribe.diplomacy.tag') }} <input v-model="tag" maxlength="6" required /></label>
+        <label>{{ t('tribe.diplomacy.tag') }} <NameSuggest v-model="tag" kind="tribe" :min-chars="2" :maxlength="6" required /></label>
         <label>{{ t('tribe.diplomacy.kind') }}
           <select v-model="kind">
             <option v-for="k in RELATION_KINDS" :key="k" :value="k">{{ t(`tribe.relation.${k}`) }}</option>
