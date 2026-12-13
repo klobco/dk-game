@@ -44,11 +44,26 @@ export function levelScale(level: number, maxLevel: number): number {
   return 0.82 + 0.18 * Math.min(1, (level - 1) / Math.max(1, top - 1))
 }
 
-/** The wall around the village follows the Rampart: none, a wooden palisade, then stone from level 8. */
-export const STONE_WALL_LEVEL = 8
+/** The wall around the village follows the Rampart: none, a wooden palisade, then stone from level 10 (stage 3). */
+export const STONE_WALL_LEVEL = 10
 export function wallKind(rampartLevel: number): 'none' | 'palisade' | 'stone' {
   if (rampartLevel <= 0) return 'none'
   return rampartLevel >= STONE_WALL_LEVEL ? 'stone' : 'palisade'
+}
+
+/** A building gets a new picture every STAGE_LEVELS levels: levels 1-4 = stage 1, 5-9 = stage 2, ... */
+export const STAGE_LEVELS = 5
+export const MAX_STAGE = 6
+/** How many pictures a building has: one per started block of 5 levels of its top level, at most MAX_STAGE. */
+export function stageCount(maxLevel: number): number {
+  return Math.max(1, Math.min(MAX_STAGE, 1 + Math.floor(maxLevel / STAGE_LEVELS)))
+}
+export function sceneStage(level: number, maxLevel: number): number {
+  return Math.max(1, Math.min(stageCount(maxLevel), 1 + Math.floor(level / STAGE_LEVELS)))
+}
+/** Skin key of a building's picture: its stage picture, or the empty plot before it is built. */
+export function sceneKey(key: string, level: number, maxLevel: number): string {
+  return level > 0 ? `scene.${key}.${sceneStage(level, maxLevel)}` : 'scene.site'
 }
 
 /** Position and size of a building picture in percent of the scene, ready for CSS. */

@@ -977,10 +977,6 @@
       "incoming": "Incoming",
       "own": "My commands"
     },
-    "empty": {
-      "incoming": "No armies are on their way here.",
-      "own": "None of your armies are on the way."
-    },
     "command": "Command",
     "arrival": "Arrival",
     "in": "Arrives in",

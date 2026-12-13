@@ -175,8 +175,9 @@ a.game-link:hover { text-decoration: underline; }
   .building { flex-direction: column; }
 }
 .queue { margin-bottom: 1rem; }
-.queue ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
-.queue-item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.queue ol { list-style: none; padding: 0; margin: 0; display: grid; }
+.queue-item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .4rem 0; }
+.queue-item + .queue-item { border-top: 1px solid var(--line); }
 .village-meta { margin: .2rem 0 0; display: flex; gap: .75rem; flex-wrap: wrap; }
 .protection { color: var(--info); }
 

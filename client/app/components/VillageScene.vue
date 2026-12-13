@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatDuration } from '~/utils/format'
 import { secondsUntil } from '~/utils/time'
-import { SCENE_HEIGHT, SCENE_WIDTH, spriteBox, wallKind } from '~/utils/scene'
+import { SCENE_HEIGHT, SCENE_WIDTH, sceneKey, spriteBox, wallKind } from '~/utils/scene'
 import type { Building } from '~/utils/village'
 
 // The village as a picture: every building stands on its spot, grows with its level and opens its screen when
@@ -86,7 +86,7 @@ onMounted(() => {
           @blur="hovered = null"
           :aria-label="`${t(`buildings.${s.b.key}.name`)}, ${s.b.level > 0 ? t('village.level', { level: s.b.level }) : t('village.notBuilt')}. ${s.status}`"
         >
-          <img class="sprite" :src="icon(s.b.level > 0 ? `scene.${s.b.key}` : 'scene.site')" alt="" draggable="false">
+          <img class="sprite" :src="icon(sceneKey(s.b.key, s.b.level, s.b.maxLevel))" alt="" draggable="false">
           <img v-if="s.upgrading" class="sprite scaffold" :src="icon('scene.scaffold')" alt="" draggable="false">
           <span class="hit" @mouseenter="hovered = s.b.key" @mouseleave="hovered = null" />
         </NuxtLink>

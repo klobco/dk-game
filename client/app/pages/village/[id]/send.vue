@@ -110,9 +110,11 @@ async function send() {
 .target legend { padding: 0; margin-bottom: .3rem; font-weight: 600; }
 .target input { width: 5rem; }
 .siege-target { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .5rem 0; }
-.send-units { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
-.send-units li { display: flex; align-items: center; gap: .5rem; }
+.send-units { list-style: none; padding: 0; margin: 0; display: grid; }
+.send-units li { display: flex; align-items: center; gap: .5rem; padding: .35rem 0; }
+.send-units li + li { border-top: 1px solid var(--line); }
 .send-units .name { flex: 1; }
 .send-units input { width: 5.5rem; }
+.send-units .link { min-width: 3.4rem; text-align: right; }
 .travel { margin: 0; font-weight: 600; }
 </style>
