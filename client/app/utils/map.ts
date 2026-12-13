@@ -79,7 +79,7 @@ function noise(x: number, y: number, cell: number, salt: number): number {
 }
 
 export function scenery(x: number, y: number): Scenery {
-  const wood = noise(x, y, 7, 1) * 0.75 + noise(x, y, 3, 2) * 0.25
+  const wood = noise(x, y, 5, 1) * 0.65 + noise(x, y, 2, 2) * 0.35
   const r = hash(x, y)
   if (wood > 0.66 && r < 0.85) return 'forest'
   if (wood > 0.58 && r < 0.3) return 'grove'
@@ -103,6 +103,21 @@ export function villageTier(points: number): number {
   let tier = 1
   for (const limit of VILLAGE_TIERS) if (points >= limit) tier++
   return tier
+}
+
+/** Skin key of a village's picture: grows with points; unowned villages have a weathered look. */
+export function villagePicture(v: Pick<MapVillage, 'points' | 'abandoned'>): string {
+  return `map.${v.abandoned ? 'barbarian' : 'village'}.${villageTier(v.points)}`
+}
+
+// Map tiles are wider than tall, like a landscape seen at a slight angle. Map pictures (scripts/map-art.mjs)
+// cover 1.5 x 1.5 tiles centred on their tile, so trees and walls can reach a little over the edges.
+export const MAP_TILE_RATIO = 1.4
+export const PICTURE_SCALE = 1.5
+
+/** Tile width for a map viewport of this width (CSS pixels). */
+export function tileWidthFor(viewportWidth: number): number {
+  return viewportWidth < 500 ? 48 : 56
 }
 
 // The main map loads villages in square blocks so panning only fetches what comes into view.

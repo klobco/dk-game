@@ -81,3 +81,17 @@ describe('report rows', () => {
     expect(unitRows({ marauder: 3, catapult: 2 }, { catapult: 1 }, ['marauder']).map(r => r.key)).toEqual(['marauder', 'catapult'])
   })
 })
+
+import { tileWidthFor, villagePicture } from '../app/utils/map'
+
+describe('map pictures', () => {
+  it('picks a village picture by points, grey for unowned villages', () => {
+    expect(villagePicture({ points: 60, abandoned: false })).toBe('map.village.1')
+    expect(villagePicture({ points: 3000, abandoned: false })).toBe('map.village.4')
+    expect(villagePicture({ points: 12000, abandoned: true })).toBe('map.barbarian.7')
+  })
+
+  it('uses smaller tiles on phones', () => {
+    expect(tileWidthFor(390)).toBeLessThan(tileWidthFor(1000))
+  })
+})
