@@ -30,19 +30,21 @@ const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value)
     </form>
     <FormErrors :error="error" />
     <div class="scroll">
-      <table class="admin-table">
-        <thead><tr><th>#</th><th>{{ t('admin.account.email') }}</th><th>{{ t('admin.account.players') }}</th><th>{{ t('admin.account.role') }}</th><th>{{ t('admin.account.created') }}</th><th>{{ t('admin.account.status') }}</th></tr></thead>
-        <tbody>
-          <tr v-for="a in rows" :key="a.id">
-            <td>{{ a.id }}</td>
-            <td><NuxtLink :to="`/admin/accounts/${a.id}`">{{ a.email }}</NuxtLink></td>
-            <td>{{ a.playerNames.join(', ') || '—' }}</td>
-            <td><span :class="{ admin: a.role === 'ADMIN' }">{{ t(`admin.role.${a.role}`) }}</span></td>
-            <td>{{ date(a.createdAt) }}</td>
-            <td><span v-if="a.banned" class="banned">{{ t('admin.account.banned') }}</span><span v-else class="muted">{{ t('admin.account.active') }}</span></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>{{ t('admin.account.email') }}</th><th>{{ t('admin.account.players') }}</th><th>{{ t('admin.account.role') }}</th><th>{{ t('admin.account.created') }}</th><th>{{ t('admin.account.status') }}</th></tr></thead>
+          <tbody>
+            <tr v-for="a in rows" :key="a.id">
+              <td>{{ a.id }}</td>
+              <td><NuxtLink :to="`/admin/accounts/${a.id}`">{{ a.email }}</NuxtLink></td>
+              <td>{{ a.playerNames.join(', ') || '—' }}</td>
+              <td><span :class="{ admin: a.role === 'ADMIN' }">{{ t(`admin.role.${a.role}`) }}</span></td>
+              <td>{{ date(a.createdAt) }}</td>
+              <td><span v-if="a.banned" class="banned">{{ t('admin.account.banned') }}</span><span v-else class="muted">{{ t('admin.account.active') }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <div class="pager">
       <button type="button" class="secondary" :disabled="page === 0" @click="search(page - 1)">← {{ t('admin.prev') }}</button>

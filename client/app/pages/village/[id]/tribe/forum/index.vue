@@ -4,6 +4,7 @@ import { TRIBE_ROLES, type ForumInfo, type ForumList, type TribeRole } from '~/u
 // The tribe's forums the player may read, the newest threads, and for leaders: add, rename, remove forums.
 const route = useRoute()
 const { t, locale } = useI18n()
+const confirm = useConfirm()
 const { worldId } = useTribe()
 const forumName = useForumName()
 const list = ref<ForumList | null>(null)
@@ -42,7 +43,7 @@ async function save() {
 }
 
 async function remove(f: ForumInfo) {
-  if (window.confirm(t('tribe.forum.deleteConfirm', { name: forumName(f) }))) await send('DELETE', `/${f.id}`)
+  if ((await confirm({ text: t('tribe.forum.deleteConfirm', { name: forumName(f) }), danger: true }))) await send('DELETE', `/${f.id}`)
 }
 
 onMounted(() => send('GET'))
@@ -54,52 +55,56 @@ onMounted(() => send('GET'))
     <template v-if="list">
       <div v-if="list.latest.length" class="box">
         <h2 class="bar-head head">{{ t('tribe.forum.latest') }}</h2>
+        <div class="table-scroll">
+          <table class="table">
+            <tbody>
+              <tr v-for="th in list.latest" :key="th.id" :class="{ 'is-unread': th.unread }">
+                <td><NuxtLink :to="`${base}/thread/${th.id}?page=-1`" class="game-link">{{ th.title }}</NuxtLink></td>
+                <td class="muted small">{{ forumName(list.forums.find(f => f.id === th.forumId) ?? { name: '', defaultKey: null }) }}</td>
+                <td class="small">{{ th.lastAuthor }} · {{ when(th.lastPostAt) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-scroll">
         <table class="table">
+          <thead>
+            <tr><th>{{ t('tribe.forum.forum') }}</th><th>{{ t('tribe.forum.access') }}</th><th>{{ t('tribe.forum.threads') }}</th><th>{{ t('tribe.forum.lastPost') }}</th><th v-if="list.canManage" /></tr>
+          </thead>
           <tbody>
-            <tr v-for="th in list.latest" :key="th.id" :class="{ 'is-unread': th.unread }">
-              <td><NuxtLink :to="`${base}/thread/${th.id}?page=-1`" class="game-link">{{ th.title }}</NuxtLink></td>
-              <td class="muted small">{{ forumName(list.forums.find(f => f.id === th.forumId) ?? { name: '', defaultKey: null }) }}</td>
-              <td class="small">{{ th.lastAuthor }} · {{ when(th.lastPostAt) }}</td>
+            <tr v-for="f in list.forums" :key="f.id">
+              <template v-if="editing?.id === f.id">
+                <td><input v-model="editing.name" maxlength="40" :aria-label="t('tribe.forum.name')" /></td>
+                <td>
+                  <select v-model="editing.minRole" :aria-label="t('tribe.forum.access')">
+                    <option v-for="r in TRIBE_ROLES" :key="r" :value="r">{{ t('tribe.forum.from', { role: t(`tribe.role.${r}`) }) }}</option>
+                  </select>
+                </td>
+                <td colspan="2" />
+                <td class="acts">
+                  <button type="button" :disabled="busy" @click="save">{{ t('tribe.save') }}</button>
+                  <button type="button" class="secondary" @click="editing = null">{{ t('tribe.cancel') }}</button>
+                </td>
+              </template>
+              <template v-else>
+                <td>
+                  <NuxtLink :to="`${base}/${f.id}`" class="game-link forum-name">{{ forumName(f) }}</NuxtLink>
+                  <span v-if="f.unread" class="unread" :title="t('tribe.forum.unread')">{{ f.unread }}</span>
+                </td>
+                <td class="small">{{ t('tribe.forum.from', { role: t(`tribe.role.${f.minRole}`) }) }}</td>
+                <td>{{ f.threads }}</td>
+                <td class="small">{{ f.lastAuthor ? `${f.lastAuthor} · ${when(f.lastPostAt)}` : '---' }}</td>
+                <td v-if="list.canManage" class="acts">
+                  <button type="button" class="secondary" @click="edit(f)">{{ t('tribe.edit') }}</button>
+                  <button type="button" class="secondary" :disabled="busy" @click="remove(f)">{{ t('tribe.forum.delete') }}</button>
+                </td>
+              </template>
             </tr>
           </tbody>
         </table>
       </div>
-
-      <table class="table">
-        <thead>
-          <tr><th>{{ t('tribe.forum.forum') }}</th><th>{{ t('tribe.forum.access') }}</th><th>{{ t('tribe.forum.threads') }}</th><th>{{ t('tribe.forum.lastPost') }}</th><th v-if="list.canManage" /></tr>
-        </thead>
-        <tbody>
-          <tr v-for="f in list.forums" :key="f.id">
-            <template v-if="editing?.id === f.id">
-              <td><input v-model="editing.name" maxlength="40" :aria-label="t('tribe.forum.name')" /></td>
-              <td>
-                <select v-model="editing.minRole" :aria-label="t('tribe.forum.access')">
-                  <option v-for="r in TRIBE_ROLES" :key="r" :value="r">{{ t('tribe.forum.from', { role: t(`tribe.role.${r}`) }) }}</option>
-                </select>
-              </td>
-              <td colspan="2" />
-              <td class="acts">
-                <button type="button" :disabled="busy" @click="save">{{ t('tribe.save') }}</button>
-                <button type="button" class="secondary" @click="editing = null">{{ t('tribe.cancel') }}</button>
-              </td>
-            </template>
-            <template v-else>
-              <td>
-                <NuxtLink :to="`${base}/${f.id}`" class="game-link forum-name">{{ forumName(f) }}</NuxtLink>
-                <span v-if="f.unread" class="unread" :title="t('tribe.forum.unread')">{{ f.unread }}</span>
-              </td>
-              <td class="small">{{ t('tribe.forum.from', { role: t(`tribe.role.${f.minRole}`) }) }}</td>
-              <td>{{ f.threads }}</td>
-              <td class="small">{{ f.lastAuthor ? `${f.lastAuthor} · ${when(f.lastPostAt)}` : '---' }}</td>
-              <td v-if="list.canManage" class="acts">
-                <button type="button" class="secondary" @click="edit(f)">{{ t('tribe.edit') }}</button>
-                <button type="button" class="secondary" :disabled="busy" @click="remove(f)">{{ t('tribe.forum.delete') }}</button>
-              </td>
-            </template>
-          </tr>
-        </tbody>
-      </table>
 
       <form v-if="list.canManage" class="add" @submit.prevent="add">
         <label>{{ t('tribe.forum.name') }} <input v-model="adding.name" maxlength="40" required /></label>

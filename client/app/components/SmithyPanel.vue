@@ -106,42 +106,44 @@ onMounted(load)
     </div>
     <p v-else-if="view" class="muted">{{ t('smithy.none') }}</p>
 
-    <table v-if="view" class="table">
-      <thead>
-        <tr><th>{{ t('smithy.unit') }}</th><th>{{ t('smithy.level') }}</th><th>{{ t('village.nextCost') }}</th><th /></tr>
-      </thead>
-      <tbody>
-        <tr v-for="u in view.units" :key="u.unit">
-          <td class="name">
-            <GameIcon :name="`unit.${u.unit}`" :size="28" />
-            {{ t(`units.${u.unit}.name`) }}
-          </td>
-          <td>
-            <span v-if="u.level === 0" class="muted">{{ t('smithy.notResearched') }}</span>
-            <span v-else class="pips" :title="`${u.level} / ${u.maxLevel}`">
-              <span v-for="i in u.maxLevel" :key="i" class="pip" :class="{ on: i <= u.level }" />
-            </span>
-          </td>
-          <td>
-            <span v-if="!u.nextLevel" class="muted">{{ t('smithy.maxed') }}</span>
-            <div v-else class="costs">
-              <span v-for="r in RESOURCE_KEYS" :key="r" :class="{ short: current && u.nextCost && current[r] < u.nextCost[r] }">
-                <GameIcon :name="`resource.${r}`" :size="20" /> {{ u.nextCost![r] }}
+    <div class="table-scroll" v-if="view">
+      <table class="table">
+        <thead>
+          <tr><th>{{ t('smithy.unit') }}</th><th>{{ t('smithy.level') }}</th><th>{{ t('village.nextCost') }}</th><th /></tr>
+        </thead>
+        <tbody>
+          <tr v-for="u in view.units" :key="u.unit">
+            <td class="name">
+              <GameIcon :name="`unit.${u.unit}`" :size="28" />
+              {{ t(`units.${u.unit}.name`) }}
+            </td>
+            <td>
+              <span v-if="u.level === 0" class="muted">{{ t('smithy.notResearched') }}</span>
+              <span v-else class="pips" :title="`${u.level} / ${u.maxLevel}`">
+                <span v-for="i in u.maxLevel" :key="i" class="pip" :class="{ on: i <= u.level }" />
               </span>
-              <span>⏱ {{ formatDuration(u.nextSeconds ?? 0) }}</span>
-            </div>
-          </td>
-          <td class="act">
-            <template v-if="u.nextLevel">
-              <small v-if="u.blockedBy === 'smithy_too_low'" class="muted">{{ t('smithy.needsSmithy', { level: u.smithyLevelNeeded }) }}</small>
-              <button v-else type="button" class="small-btn" :disabled="!canOrder(u)" @click="research(u.unit)">
-                {{ u.nextLevel === 1 ? t('smithy.research') : t('smithy.upgrade', { level: u.nextLevel }) }}
-              </button>
-            </template>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            </td>
+            <td>
+              <span v-if="!u.nextLevel" class="muted">{{ t('smithy.maxed') }}</span>
+              <div v-else class="costs">
+                <span v-for="r in RESOURCE_KEYS" :key="r" :class="{ short: current && u.nextCost && current[r] < u.nextCost[r] }">
+                  <GameIcon :name="`resource.${r}`" :size="20" /> {{ $n(u.nextCost![r]) }}
+                </span>
+                <span>⏱ {{ formatDuration(u.nextSeconds ?? 0) }}</span>
+              </div>
+            </td>
+            <td class="act">
+              <template v-if="u.nextLevel">
+                <small v-if="u.blockedBy === 'smithy_too_low'" class="muted">{{ t('smithy.needsSmithy', { level: u.smithyLevelNeeded }) }}</small>
+                <button v-else type="button" class="small-btn" :disabled="!canOrder(u)" @click="research(u.unit)">
+                  {{ u.nextLevel === 1 ? t('smithy.research') : t('smithy.upgrade', { level: u.nextLevel }) }}
+                </button>
+              </template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </template>
 

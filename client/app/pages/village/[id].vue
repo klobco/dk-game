@@ -14,6 +14,17 @@ provide(VILLAGE_STATE, state)
 const { village, current, error, actionError, now, offset, serverNow } = state
 
 onMounted(state.start)
+
+// On phones the building menu is one row that scrolls sideways: keep the open building in view.
+const buildingMenu = ref<HTMLElement | null>(null)
+function revealActiveBuilding() {
+  const nav = buildingMenu.value
+  const a = nav?.querySelector<HTMLElement>('a.active')
+  if (!nav || !a || nav.scrollWidth <= nav.clientWidth) return
+  nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2
+}
+watch(() => route.path, () => nextTick(revealActiveBuilding))
+onMounted(() => setTimeout(revealActiveBuilding, 300))
 onBeforeUnmount(state.stop)
 watch(() => route.params.id, () => state.load())
 
@@ -89,7 +100,7 @@ function protectionEnd(iso: string) {
     </nav>
 
     <div class="game-frame">
-      <nav class="building-menu">
+      <nav ref="buildingMenu" class="building-menu">
         <NuxtLink v-for="b in builtBuildings" :key="b.key" :to="`${base}/building/${b.key}`" active-class="active">
           <GameIcon :name="`building.${b.key}`" :size="24" /> {{ t(`buildings.${b.key}.name`) }}
         </NuxtLink>
@@ -178,7 +189,7 @@ function protectionEnd(iso: string) {
 .top-btn.alert { border-color: rgba(255, 138, 106, .7); }
 .count { min-width: 1.3rem; padding: 0 .38rem; border-radius: 1rem; background: var(--gold); color: #3a1206; font-size: .76rem; line-height: 1.3rem; text-align: center; text-shadow: none; font-weight: 800; }
 .alert .count { background: #e5452f; color: #fff; }
-.game-frame { width: 100%; max-width: 1200px; margin: 0 auto; padding: .25rem .75rem 1.25rem; display: grid; gap: .7rem; align-content: start; }
+.game-frame { width: 100%; max-width: 1200px; margin: 0 auto; padding: .25rem .75rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; align-content: start; }
 .building-menu, .village-bar, .notice {
   background: rgba(252, 245, 230, .96); border: 1px solid rgba(107, 68, 34, .35); border-radius: 12px;
   box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(0, 0, 0, .28);
@@ -244,10 +255,20 @@ function protectionEnd(iso: string) {
   .sheet-enter-active, .sheet-leave-active { transition: opacity .15s; }
   .sheet-enter-from, .sheet-leave-to { opacity: 0; }
 
-  .building-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.9rem, 1fr)); gap: .1rem; padding: .15rem; }
-  .building-menu a { display: grid; justify-items: center; gap: 0; padding: .2rem .05rem; font-size: .6rem; white-space: normal; text-align: center; line-height: 1.05; }
+  /* one row that scrolls sideways, so the screen starts higher up */
+  .building-menu {
+    position: relative; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: .1rem; padding: .15rem; scrollbar-width: none;
+    scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent);
+  }
+  .building-menu::-webkit-scrollbar { display: none; }
+  .building-menu a {
+    flex: none; width: 4.1rem; display: grid; justify-items: center; gap: .05rem; padding: .25rem .05rem; font-size: .62rem;
+    white-space: normal; text-align: center; line-height: 1.05; scroll-snap-align: start;
+  }
   .building-menu a :deep(img) { width: 22px; height: 22px; }
   .village-bar { padding: .35rem .4rem; }
+  .notice { padding: .4rem .6rem; font-size: .85rem; gap: .2rem .5rem; }
   .village-name { font-size: .95rem; }
   .resource-strip { display: grid; grid-template-columns: repeat(3, 1fr) auto; width: 100%; gap: .25rem; }
   .res { font-size: .85rem; padding: .1rem .3rem .2rem .15rem; gap: .2rem; justify-content: center; }

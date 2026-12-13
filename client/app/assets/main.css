@@ -72,7 +72,7 @@ h3 { font-size: 1.08rem; }
 .game-footer .brand-small { font-family: var(--display-font); font-weight: 800; color: #f7e6be; }
 .game-footer select { padding: .15rem .4rem; font-size: .82rem; background: rgba(255, 245, 225, .1); color: #f3e2bd; border-color: rgba(255, 220, 160, .25); }
 .game-footer select option { color: var(--ink); }
-.content { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1rem; }
+.content { width: 100%; min-width: 0; max-width: 1100px; margin: 0 auto; padding: 1.25rem 1rem; }
 
 /* Surfaces: a screen sits on a card; boxes inside it are panels. */
 .card {
@@ -207,3 +207,31 @@ a.game-link:hover { text-decoration: underline; }
 .card :is(.table, .ranking, .report-table, .stats, .events) tbody th { background: none; }
 /* A card inside a screen is a lighter panel. */
 .card .card { background: var(--panel); border-color: var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); padding: .9rem 1rem; }
+
+/* Modal dialogs (<dialog class="game-dialog">): a parchment sheet over a dimmed, blurred game. */
+.game-dialog {
+  padding: 0; border: 1px solid rgba(107, 68, 34, .45); border-radius: var(--radius); background: var(--sheet); color: var(--ink);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .5) inset, 0 24px 60px rgba(0, 0, 0, .55); max-height: calc(100dvh - 2rem); overflow: auto;
+}
+.game-dialog[open] { animation: dialog-in .18s ease-out; }
+.game-dialog::backdrop { background: rgba(20, 10, 0, .55); backdrop-filter: blur(3px); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.dialog-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: .5rem;
+  padding: .65rem .6rem .65rem 1rem; background: var(--head); border-bottom: 1px solid var(--line);
+}
+.dialog-head h2 { flex: 1; margin: 0; font-size: 1.12rem; }
+.dialog-close {
+  display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border-radius: 50%; font-size: 1rem; line-height: 1;
+  background: transparent; border: 1px solid transparent; color: var(--muted); box-shadow: none; text-shadow: none;
+}
+.dialog-close:hover:not(:disabled) { background: rgba(255, 255, 255, .6); border-color: var(--line); color: var(--accent); box-shadow: none; }
+.dialog-body { padding: 1rem 1.1rem .4rem; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; padding: .8rem 1.1rem 1rem; }
+button.danger { background: linear-gradient(#c0392b, #8e1c12); border-color: #6b130b; }
+button.danger:hover:not(:disabled) { background: linear-gradient(#d4432f, #a02417); }
+@media (prefers-reduced-motion: reduce) { .game-dialog[open] { animation: none; } }
+
+/* A wide table scrolls sideways on its own instead of widening the whole page on phones. */
+.table-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.table-scroll > table { min-width: 100%; }

@@ -108,7 +108,7 @@ function finishClock(order: QueuedRecruit) {
           </p>
           <div v-if="current" class="cost">
             <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < u.cost[key] }">
-              <GameIcon :name="`resource.${key}`" :size="22" :label="t(`resources.${key}`)" /> {{ u.cost[key] }}
+              <GameIcon :name="`resource.${key}`" :size="22" :label="t(`resources.${key}`)" /> {{ $n(u.cost[key]) }}
             </span>
             <span><GameIcon name="resource.population" :size="22" :label="t('village.population')" /> {{ u.population }}</span>
             <span>⏱ {{ formatDuration(Math.round((u.recruitMillis ?? 0) / 1000)) }}</span>

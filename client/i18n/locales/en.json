@@ -1008,5 +1008,10 @@
   "target": {
     "search": "Player, village or x{'|'}y",
     "noVillage": "No village at these coordinates"
+  },
+  "dialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close"
   }
 }

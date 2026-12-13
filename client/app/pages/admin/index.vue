@@ -28,18 +28,20 @@ onMounted(async () => {
       </div>
     </div>
     <h2>{{ t('admin.nav.worlds') }}</h2>
-    <table class="admin-table">
-      <thead><tr><th>{{ t('admin.world.name') }}</th><th>{{ t('admin.world.m.speed') }}</th><th>{{ t('admin.world.players') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('admin.world.status') }}</th></tr></thead>
-      <tbody>
-        <tr v-for="w in worlds" :key="w.id">
-          <td><NuxtLink :to="`/admin/worlds/${w.id}`">{{ w.settings.name }}</NuxtLink></td>
-          <td>{{ w.settings.speed }}×</td>
-          <td>{{ w.stats.players }}</td>
-          <td>{{ w.stats.villages }}</td>
-          <td>{{ w.settings.openForJoin ? t('admin.world.open') : t('admin.world.closed') }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>{{ t('admin.world.name') }}</th><th>{{ t('admin.world.m.speed') }}</th><th>{{ t('admin.world.players') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('admin.world.status') }}</th></tr></thead>
+        <tbody>
+          <tr v-for="w in worlds" :key="w.id">
+            <td><NuxtLink :to="`/admin/worlds/${w.id}`">{{ w.settings.name }}</NuxtLink></td>
+            <td>{{ w.settings.speed }}×</td>
+            <td>{{ w.stats.players }}</td>
+            <td>{{ w.stats.villages }}</td>
+            <td>{{ w.settings.openForJoin ? t('admin.world.open') : t('admin.world.closed') }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 

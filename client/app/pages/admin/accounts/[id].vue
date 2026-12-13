@@ -57,39 +57,43 @@ const when = (iso: string) => new Date(iso).toLocaleString(locale.value, { dateS
     <p v-if="done" class="ok">✓ {{ t(`admin.done.${done}`) }}</p>
     <template v-if="detail">
       <h1>{{ detail.account.email }}</h1>
-      <table class="admin-table facts">
-        <tbody>
-          <tr><th>#</th><td>{{ detail.account.id }}</td></tr>
-          <tr><th>{{ t('admin.account.role') }}</th><td>{{ t(`admin.role.${detail.account.role}`) }}</td></tr>
-          <tr><th>{{ t('admin.account.created') }}</th><td>{{ when(detail.account.createdAt) }}</td></tr>
-          <tr><th>{{ t('admin.account.language') }}</th><td>{{ detail.account.locale }}</td></tr>
-          <tr>
-            <th>{{ t('admin.account.status') }}</th>
-            <td>
-              <template v-if="detail.account.banned">
-                <strong class="banned">{{ t('admin.account.banned') }}</strong>
-                · {{ detail.account.bannedUntil ? t('admin.account.until', { date: when(detail.account.bannedUntil) }) : t('admin.account.forever') }}
-                · {{ detail.account.banReason }}
-              </template>
-              <span v-else>{{ t('admin.account.active') }}</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="admin-table facts">
+          <tbody>
+            <tr><th>#</th><td>{{ detail.account.id }}</td></tr>
+            <tr><th>{{ t('admin.account.role') }}</th><td>{{ t(`admin.role.${detail.account.role}`) }}</td></tr>
+            <tr><th>{{ t('admin.account.created') }}</th><td>{{ when(detail.account.createdAt) }}</td></tr>
+            <tr><th>{{ t('admin.account.language') }}</th><td>{{ detail.account.locale }}</td></tr>
+            <tr>
+              <th>{{ t('admin.account.status') }}</th>
+              <td>
+                <template v-if="detail.account.banned">
+                  <strong class="banned">{{ t('admin.account.banned') }}</strong>
+                  · {{ detail.account.bannedUntil ? t('admin.account.until', { date: when(detail.account.bannedUntil) }) : t('admin.account.forever') }}
+                  · {{ detail.account.banReason }}
+                </template>
+                <span v-else>{{ t('admin.account.active') }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2>{{ t('admin.account.players') }}</h2>
       <p v-if="!detail.players.length" class="muted">—</p>
-      <table v-else class="admin-table">
-        <thead><tr><th>{{ t('admin.player.name') }}</th><th>{{ t('admin.player.world') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('profile.points') }}</th></tr></thead>
-        <tbody>
-          <tr v-for="p in detail.players" :key="p.id">
-            <td>{{ p.name }}</td>
-            <td><NuxtLink :to="`/admin/worlds/${p.worldId}`">{{ p.worldName }}</NuxtLink></td>
-            <td>{{ p.villages }}</td>
-            <td>{{ p.points.toLocaleString() }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll" v-else>
+        <table class="admin-table">
+          <thead><tr><th>{{ t('admin.player.name') }}</th><th>{{ t('admin.player.world') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('profile.points') }}</th></tr></thead>
+          <tbody>
+            <tr v-for="p in detail.players" :key="p.id">
+              <td>{{ p.name }}</td>
+              <td><NuxtLink :to="`/admin/worlds/${p.worldId}`">{{ p.worldName }}</NuxtLink></td>
+              <td>{{ p.villages }}</td>
+              <td>{{ p.points.toLocaleString() }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2>{{ t('admin.account.actions') }}</h2>
       <p v-if="self" class="muted">{{ t('admin.account.selfHint') }}</p>

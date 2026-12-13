@@ -6,6 +6,7 @@ import { MAP_COLOURS } from '~/utils/map'
 // never sees it. Members see everything here, diplomats and up change it.
 const route = useRoute()
 const { t, locale } = useI18n()
+const confirm = useConfirm()
 const { worldId } = useTribe()
 const view = ref<Diplomacy | null>(null)
 const error = ref<unknown>(null)
@@ -38,7 +39,7 @@ async function add() {
 
 async function end(r: TribeRelation) {
   const key = r.kind === 'ENEMY' ? 'tribe.diplomacy.clearConfirm' : 'tribe.diplomacy.endConfirm'
-  if (window.confirm(t(key, { tag: r.tribe.tag }))) await send('DELETE', `/relations/${r.tribe.id}`)
+  if ((await confirm({ text: t(key, { tag: r.tribe.tag }), danger: true }))) await send('DELETE', `/relations/${r.tribe.id}`)
 }
 
 onMounted(() => send('GET'))

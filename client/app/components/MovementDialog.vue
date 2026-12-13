@@ -45,11 +45,12 @@ function backdrop(e: MouseEvent) {
 </script>
 
 <template>
-  <dialog ref="dialog" class="move-dialog" @close="emit('close')" @click="backdrop">
+  <dialog ref="dialog" class="game-dialog move-dialog" :class="[m.direction, m.kind]" @close="emit('close')" @click="backdrop">
     <div class="inner">
-      <header class="bar-head">
+      <header class="dialog-head">
+        <span class="kind-dot" aria-hidden="true" />
         <h2>{{ label(m) }}</h2>
-        <button type="button" class="close" :aria-label="t('movement.close')" @click="dialog?.close()">✕</button>
+        <button type="button" class="dialog-close" :aria-label="t('movement.close')" @click="dialog?.close()">✕</button>
       </header>
       <table class="facts">
         <tbody>
@@ -116,39 +117,48 @@ function backdrop(e: MouseEvent) {
 
       <nav class="links">
         <template v-if="m.direction === 'incoming' && m.kind === 'attack'">
-          <NuxtLink :to="supportRequest">» {{ t('movement.requestSupport') }}</NuxtLink>
-          <NuxtLink :to="`${base}/building/rampart`">» {{ t('buildings.rampart.name') }}</NuxtLink>
+          <NuxtLink :to="supportRequest">{{ t('movement.requestSupport') }}</NuxtLink>
+          <NuxtLink :to="`${base}/building/rampart`">{{ t('buildings.rampart.name') }}</NuxtLink>
         </template>
-        <NuxtLink v-if="m.direction === 'incoming'" :to="{ path: `${base}/send`, query: { x: m.from.x, y: m.from.y } }">» {{ t('movement.sendTo', { village: villageName(m.from) }) }}</NuxtLink>
-        <NuxtLink :to="`${base}/troops`">» {{ t('movement.allMovements') }}</NuxtLink>
+        <NuxtLink v-if="m.direction === 'incoming'" :to="{ path: `${base}/send`, query: { x: m.from.x, y: m.from.y } }">{{ t('movement.sendTo', { village: villageName(m.from) }) }}</NuxtLink>
+        <NuxtLink :to="`${base}/troops`">{{ t('movement.allMovements') }}</NuxtLink>
       </nav>
     </div>
   </dialog>
 </template>
 
 <style scoped>
-.move-dialog {
-  padding: 0; border: 1px solid rgba(107, 68, 34, .4); border-radius: var(--radius); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lg);
-  width: min(30rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem); box-shadow: 0 6px 24px rgba(0, 0, 0, .6);
+.move-dialog { width: min(32rem, calc(100vw - 1.5rem)); }
+.inner { padding: 0 0 1rem; }
+.kind-dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(255, 255, 255, .6); }
+.incoming.attack .kind-dot { background: var(--danger); }
+.support .kind-dot { background: #3f6a3a; }
+.returning .kind-dot { background: #3f5f8a; }
+.facts, .travel {
+  width: calc(100% - 2rem); margin: 1rem 1rem 0; border-collapse: separate; border-spacing: 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-sm);
 }
-.move-dialog::backdrop { background: rgba(20, 10, 0, .55); }
-.inner { padding: 0 0 .7rem; }
-header { display: flex; align-items: center; gap: .5rem; padding: .35rem .7rem; }
-header h2 { font-size: 1.05rem; margin: 0; flex: 1; }
-.close { background: none; border: 0; box-shadow: none; text-shadow: none; color: inherit; padding: 0 .3rem; font-size: 1.1rem; }
-.facts, .travel { width: calc(100% - 1.4rem); margin: .6rem .7rem 0; border-collapse: separate; border-spacing: 0; background: var(--panel); }
-.facts th, .facts td, .travel td { padding: .25rem .45rem; border: 1px solid var(--line); text-align: left; vertical-align: middle; }
-.facts th { font-weight: 600; white-space: nowrap; }
+.facts th, .facts td, .travel td { padding: .45rem .7rem; border: 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.facts tr:last-child > *, .travel tr:last-child > * { border-bottom: 0; }
+.facts th { font-weight: 700; white-space: nowrap; background: rgba(239, 225, 191, .45); border-right: 1px solid var(--line); }
+.facts td:first-of-type:not(:last-child) { color: var(--muted); font-size: .9rem; }
 .countdown { font-variant-numeric: tabular-nums; font-weight: 700; }
-.block { margin: .7rem .7rem 0; }
-.block h3 { font-size: .95rem; margin: 0 0 .25rem; }
+.block { margin: 1rem 1rem 0; }
+.block h3 { font-size: .98rem; margin: 0 0 .4rem; }
 .block .travel { width: 100%; margin: 0; }
-.hint { margin: 0 0 .3rem; font-size: .85rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .2rem 0; }
-.chip { display: inline-flex; align-items: center; gap: .2rem; }
+.hint { margin: 0 0 .4rem; font-size: .88rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .25rem 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .55rem .15rem .3rem; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line); font-weight: 700; font-variant-numeric: tabular-nums;
+}
 .travel tr.match { background: #f3dfa6; font-weight: 700; }
 .travel .unit { display: inline-flex; align-items: center; gap: .3rem; }
 .mark { color: var(--danger); }
-.links { display: grid; gap: .2rem; margin: .7rem .7rem 0; }
-.links a { font-weight: 600; text-decoration: none; }
+.links { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1rem 1rem 0; }
+.links a {
+  font-weight: 600; text-decoration: none; padding: .35rem .75rem; border-radius: 999px; background: var(--panel);
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm); font-size: .92rem;
+}
+.links a:hover { border-color: var(--line-strong); background: #fffaf0; }
 </style>
