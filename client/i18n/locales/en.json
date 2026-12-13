@@ -346,7 +346,16 @@
       "trade": "Send resources"
     },
     "bonusVillage": "Bonus village",
-    "tribeLabel": "Tribe:"
+    "tribeLabel": "Tribe:",
+    "hover": {
+      "continent": "C{n}",
+      "points": "Points:",
+      "owner": "Owner:",
+      "tribe": "Tribe:",
+      "ownerTotals": "{points} points, villages: {villages}",
+      "tribeTotals": "{points} points",
+      "barbarian": "nobody (barbarians)"
+    }
   },
   "army": {
     "movements": "Troops on the way",

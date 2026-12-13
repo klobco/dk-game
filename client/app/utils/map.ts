@@ -15,6 +15,16 @@ export interface MapVillage {
   tribeId: number | null
   tribeTag: string | null
   relation: 'tribe' | 'ally' | 'nap' | 'enemy' | null
+  // Totals for the hover card; null for unowned villages (and missing from older servers).
+  playerPoints?: number | null
+  playerVillages?: number | null
+  tribeName?: string | null
+  tribePoints?: number | null
+}
+
+/** Continent number of a tile: 100 x 100 areas, row digit first (tile 537|548 is on 55, 37|248 on 20). */
+export function continent(x: number, y: number): string {
+  return `${Math.floor(y / 100)}${Math.floor(x / 100)}`
 }
 
 // Same formula as dk.game.rules.MapRules.distance on the server.
@@ -81,7 +91,7 @@ function noise(x: number, y: number, cell: number, salt: number): number {
 export function scenery(x: number, y: number): Scenery {
   const wood = noise(x, y, 5, 1) * 0.65 + noise(x, y, 2, 2) * 0.35
   const r = hash(x, y)
-  if (wood > 0.66 && r < 0.85) return 'forest'
+  if (wood > 0.68 && r < 0.85) return 'forest'
   if (wood > 0.58 && r < 0.3) return 'grove'
   if (r < 0.02) return 'grove'
   if (r > 0.99) return 'lake'

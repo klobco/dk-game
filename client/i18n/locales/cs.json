@@ -346,7 +346,16 @@
       "trade": "Poslat suroviny"
     },
     "bonusVillage": "Bonusová vesnice",
-    "tribeLabel": "Kmen:"
+    "tribeLabel": "Kmen:",
+    "hover": {
+      "continent": "K{n}",
+      "points": "Body:",
+      "owner": "Majitel:",
+      "tribe": "Kmen:",
+      "ownerTotals": "{points} bodů, vesnice: {villages}",
+      "tribeTotals": "{points} bodů",
+      "barbarian": "nikdo (barbaři)"
+    }
   },
   "army": {
     "movements": "Vojsko na cestě",

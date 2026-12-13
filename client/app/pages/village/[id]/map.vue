@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  BLOCK, MAP_COLOURS, blockKey, blocksFor, clampCoord, distance, tileWidthFor, MAP_TILE_RATIO,
+  BLOCK, MAP_COLOURS, blockKey, blocksFor, clampCoord, continent, distance, tileWidthFor, MAP_TILE_RATIO,
   type MapVillage, type VillageKind,
 } from '~/utils/map'
 import { MapRenderer } from '~/utils/mapCanvas'
@@ -15,7 +15,7 @@ interface MapView {
 }
 
 const route = useRoute()
-const { t } = useI18n()
+const { t, n } = useI18n()
 const displayName = useVillageName()
 const { icon } = useSkin()
 const { village: home } = useVillageState()
@@ -220,8 +220,10 @@ function onKey(e: KeyboardEvent) {
   glideTo(Math.round(camera.x) + m[0], Math.round(camera.y) + m[1], 120)
 }
 
-// Only villages react to the pointer: the cursor and a light ring show which one is under it.
+// Only villages react to the pointer: the cursor, a light ring and a card with its owner and points show
+// which one is under it. The card only changes when the pointer moves to another village.
 let hovered = ''
+const hoverCard = shallowRef<{ v: MapVillage; left: boolean; up: boolean } | null>(null)
 function setHover(v: MapVillage | null) {
   const key = v ? `${v.x}:${v.y}` : ''
   if (key === hovered) return
@@ -230,11 +232,16 @@ function setHover(v: MapVillage | null) {
     renderer.hover = v ? { x: v.x, y: v.y } : null
     renderer.request()
   }
-  const el = viewport.value
-  if (el) {
-    el.style.cursor = v ? 'pointer' : ''
-    el.title = v ? villageLabel(v) : ''
+  if (viewport.value) viewport.value.style.cursor = v ? 'pointer' : ''
+  if (!v || !renderer) {
+    hoverCard.value = null
+    return
   }
+  // Keep the card inside the map: open it to the left near the right edge, above the village near the bottom.
+  const { ox, oy } = renderer.offset()
+  const sx = ox + (v.x + 0.5) * tileW.value
+  const sy = oy + (v.y + 1) * tileH.value
+  hoverCard.value = { v, left: sx > vw.value - 170, up: sy > vh.value - 130 }
 }
 
 function villageAt(e: PointerEvent) {
@@ -304,10 +311,6 @@ function actionStyle(i: number, n: number) {
   return { transform: `translate(${Math.round(Math.cos(a) * r)}px, ${Math.round(Math.sin(a) * r)}px)` }
 }
 
-function villageLabel(v: MapVillage) {
-  return `${displayName(v.name, v.bonus)} ${t('village.coords', { x: v.x, y: v.y })}`
-}
-
 // ---- Size and painting ----
 let observer: ResizeObserver | null = null
 function measure() {
@@ -365,6 +368,11 @@ onBeforeUnmount(() => {
   renderer = null
 })
 
+const showHover = computed(() => {
+  const h = hoverCard.value
+  return h && !dragging.value && !(menu.value && menu.value.x === h.v.x && menu.value.y === h.v.y) ? h : null
+})
+
 const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy', 'other', 'abandoned']
 </script>
 
@@ -392,11 +400,47 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
             @pointermove="onMove"
             @pointerup="onUp"
             @pointercancel="onCancel"
+            @pointerleave="setHover(null)"
             @keydown="onKey"
             @dragstart.prevent
           >
             <canvas ref="canvas" class="map-canvas" />
             <div ref="ringLayer" class="ring-layer" :style="{ '--tw': `${tileW}px`, '--th': `${tileH}px` }">
+              <div
+                v-if="showHover"
+                class="hover-card"
+                :class="{ left: showHover.left, up: showHover.up }"
+                :style="{ transform: `translate(${(showHover.v.x + 0.5) * tileW}px, ${(showHover.up ? showHover.v.y : showHover.v.y + 1) * tileH}px)` }"
+                aria-hidden="true"
+              >
+                <div class="hover-inner">
+                  <div class="hover-head">
+                    {{ displayName(showHover.v.name, showHover.v.bonus) }} {{ t('village.coords', { x: showHover.v.x, y: showHover.v.y }) }}
+                    {{ t('map.hover.continent', { n: continent(showHover.v.x, showHover.v.y) }) }}
+                  </div>
+                  <dl>
+                    <dt>{{ t('map.hover.points') }}</dt>
+                    <dd>{{ n(showHover.v.points) }}</dd>
+                    <dt>{{ t('map.hover.owner') }}</dt>
+                    <dd v-if="showHover.v.playerName">
+                      <strong>{{ showHover.v.playerName }}</strong>
+                      <template v-if="showHover.v.playerPoints != null">
+                        ({{ t('map.hover.ownerTotals', { points: n(showHover.v.playerPoints), villages: n(showHover.v.playerVillages ?? 1) }) }})
+                      </template>
+                    </dd>
+                    <dd v-else>{{ t('map.hover.barbarian') }}</dd>
+                    <template v-if="showHover.v.tribeTag">
+                      <dt>{{ t('map.hover.tribe') }}</dt>
+                      <dd>
+                        <strong>{{ showHover.v.tribeName ?? showHover.v.tribeTag }}</strong> [{{ showHover.v.tribeTag }}]
+                        <template v-if="showHover.v.tribePoints != null">({{ t('map.hover.tribeTotals', { points: n(showHover.v.tribePoints) }) }})</template>
+                      </dd>
+                    </template>
+                  </dl>
+                  <p v-if="showHover.v.bonus" class="bonus-line">★ {{ bonusText(showHover.v.bonus) }}</p>
+                  <p v-if="showHover.v.protectedPlayer" class="hover-note">🛡 {{ t('map.protected') }}</p>
+                </div>
+              </div>
               <div
                 v-if="menu && menuVillage"
                 class="ring"
@@ -529,6 +573,29 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
 }
 .ring-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; z-index: 2; }
 .bonus-line { color: #7a5200; font-weight: 700; }
+/* Card under a hovered village: name, coordinates, points, owner and tribe. */
+.hover-card { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; }
+.hover-inner {
+  position: absolute;
+  left: -40px;
+  top: 4px;
+  font-size: .82rem;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid #b89a5e;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+  overflow: hidden;
+}
+.hover-card.left .hover-inner { left: auto; right: -40px; }
+.hover-card.up .hover-inner { top: auto; bottom: 4px; }
+.hover-head { padding: .3rem .6rem; font-weight: 700; background: var(--head); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.hover-inner dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem .7rem; margin: 0; padding: .4rem .6rem; }
+.hover-inner dt { color: var(--muted); }
+.hover-inner dd { margin: 0; white-space: nowrap; }
+.hover-inner p { margin: 0; padding: 0 .6rem .4rem; }
+.hover-note { color: var(--muted); }
 .rel { font-weight: 700; text-shadow: 0 0 1px #000; }
 
 /* Ring of actions around a clicked village */

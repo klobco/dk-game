@@ -241,16 +241,13 @@ export class MapRenderer {
         const px = (x - x0) * tw
         const py = (y - y0) * th
         const kind = villageKind(v, this.currentId)
-        // Unowned villages need no dot: their grey look already tells them apart.
-        if (kind !== 'abandoned') {
-          ctx.beginPath()
-          ctx.arc(px + r + 3, py + r + 2, r, 0, Math.PI * 2)
-          ctx.fillStyle = MAP_COLOURS[kind]
-          ctx.fill()
-          ctx.lineWidth = 1.2
-          ctx.strokeStyle = 'rgba(10, 8, 4, .9)'
-          ctx.stroke()
-        }
+        ctx.beginPath()
+        ctx.arc(px + r + 3, py + r + 2, r, 0, Math.PI * 2)
+        ctx.fillStyle = MAP_COLOURS[kind]
+        ctx.fill()
+        ctx.lineWidth = 1.2
+        ctx.strokeStyle = 'rgba(10, 8, 4, .9)'
+        ctx.stroke()
         if (v.bonus) {
           ctx.font = `700 ${Math.round(th * 0.4)}px sans-serif`
           ctx.textAlign = 'right'
