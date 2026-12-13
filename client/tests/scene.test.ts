@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDING_ORDER } from '../app/utils/village'
-import { SCENE_SPOTS, levelScale, spriteBox, wallKind } from '../app/utils/scene'
+import { readFileSync } from 'node:fs'
+import { SCENE_SPOTS, levelScale, sceneKey, sceneStage, spriteBox, stageCount, wallKind } from '../app/utils/scene'
 
 describe('village scene', () => {
   it('has a spot for every building', () => {
@@ -19,8 +20,8 @@ describe('village scene', () => {
   it('picks the wall from the rampart level', () => {
     expect(wallKind(0)).toBe('none')
     expect(wallKind(1)).toBe('palisade')
-    expect(wallKind(7)).toBe('palisade')
-    expect(wallKind(8)).toBe('stone')
+    expect(wallKind(9)).toBe('palisade')
+    expect(wallKind(10)).toBe('stone')
   })
 
   it('places pictures in percent of the scene', () => {
@@ -28,5 +29,26 @@ describe('village scene', () => {
     expect(box.left).toBe(50)
     expect(box.width).toBeCloseTo((200 * 1.3 / 1200) * 100)
     expect(spriteBox('unknown', 1, 1).left).toBe(50)
+  })
+
+  it('changes the picture every 5 levels', () => {
+    expect(sceneStage(1, 30)).toBe(1)
+    expect(sceneStage(4, 30)).toBe(1)
+    expect(sceneStage(5, 30)).toBe(2)
+    expect(sceneStage(14, 30)).toBe(3)
+    expect(sceneStage(25, 30)).toBe(6)
+    expect(sceneStage(30, 30)).toBe(6)
+    expect(sceneStage(15, 15)).toBe(4)
+    expect(sceneStage(1, 1)).toBe(1)
+    expect(sceneKey('keep', 0, 30)).toBe('scene.site')
+    expect(sceneKey('keep', 12, 30)).toBe('scene.keep.3')
+  })
+
+  it('has a picture for every stage in the default skin', () => {
+    const manifest = JSON.parse(readFileSync(new URL('../public/skins/default/manifest.json', import.meta.url), 'utf8'))
+    const balance = JSON.parse(readFileSync(new URL('../../server/rules/src/main/resources/balance/default.json', import.meta.url), 'utf8'))
+    for (const [key, b] of Object.entries<{ maxLevel: number }>(balance.buildings)) {
+      for (let s = 1; s <= stageCount(b.maxLevel); s++) expect(manifest.icons[`scene.${key}.${s}`], `${key} ${s}`).toBeDefined()
+    }
   })
 })

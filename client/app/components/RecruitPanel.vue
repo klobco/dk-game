@@ -154,7 +154,9 @@ function finishClock(order: QueuedRecruit) {
 .recruit-form { display: flex; gap: .5rem; align-items: center; grid-template-columns: none; }
 .recruit-form input { width: 6rem; }
 .recruit-form .link { color: var(--accent); font-weight: 600; }
-.locked ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.locked ul { list-style: none; padding: 0; margin: 0; display: grid; }
+.locked li { padding: .4rem 0; }
+.locked li + li { border-top: 1px solid var(--line); }
 .locked li { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; opacity: .85; }
 section + section { margin-top: 1.25rem; }
 </style>

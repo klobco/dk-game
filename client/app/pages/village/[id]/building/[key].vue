@@ -133,7 +133,7 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
 <style scoped>
 .spaced { margin-top: 1.25rem; }
 .buildings { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
-.buildings li { display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; padding: .4rem .6rem; border-bottom: 1px solid rgba(191, 159, 106, .55); }
+.buildings li { display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
 .buildings li:last-child { border-bottom: 0; }
 .buildings li:nth-child(even) { background: rgba(227, 203, 152, .22); }
 .buildings li:hover { background: rgba(240, 200, 115, .22); }

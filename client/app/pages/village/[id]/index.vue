@@ -75,7 +75,9 @@ const queue = computed(() => village.value?.buildQueue ?? [])
 .panels { display: grid; gap: .6rem; }
 .panel { padding: 0 .85rem .6rem; }
 .panel h3 { font-size: 1.02rem; margin: 0 -.85rem .45rem; padding: .5rem .85rem; background: var(--head); border-bottom: 1px solid var(--line); }
-.panel p { margin: .2rem 0; }
+.panel p { margin: 0; padding: .32rem 0; }
+.panel .row + .row, .panel .row + .bonus-line { border-top: 1px solid var(--line); }
+.panel > a { display: inline-block; margin-top: .3rem; }
 .row { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .row strong { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 </style>

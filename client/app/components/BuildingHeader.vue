@@ -2,6 +2,7 @@
 import { RESOURCE_KEYS, canAfford } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
 import type { Building } from '~/utils/village'
+import { sceneKey } from '~/utils/scene'
 
 // Top of every building screen: picture, name, level and what it does. Buildings are built and upgraded
 // only from the Keep, so only the Keep screen passes `upgradable` and shows cost and button.
@@ -22,7 +23,7 @@ function upgrade() {
 <template>
   <header class="building-header">
     <div class="picture" aria-hidden="true">
-      <img :src="icon(b.level > 0 ? `scene.${b.key}` : 'scene.site')" alt="">
+      <img :src="icon(sceneKey(b.key, b.level, b.maxLevel))" alt="">
     </div>
     <div class="body">
       <h1>

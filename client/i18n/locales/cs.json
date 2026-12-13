@@ -977,10 +977,6 @@
       "incoming": "Přicházející",
       "own": "Moje rozkazy"
     },
-    "empty": {
-      "incoming": "K této vesnici nemíří žádné vojsko.",
-      "own": "Žádné tvoje vojsko není na cestě."
-    },
     "command": "Rozkaz",
     "arrival": "Příchod",
     "in": "Dorazí za",
