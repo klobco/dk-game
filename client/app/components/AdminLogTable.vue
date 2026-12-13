@@ -10,18 +10,20 @@ const link = (e: LogEntry) => e.targetType === 'world' ? `/admin/worlds/${e.targ
 <template>
   <p v-if="!entries.length" class="muted">{{ t('admin.logEmpty') }}</p>
   <div v-else class="scroll">
-    <table class="admin-table">
-      <thead><tr><th>{{ t('admin.logWhen') }}</th><th>{{ t('admin.logWho') }}</th><th>{{ t('admin.logWhat') }}</th><th>{{ t('admin.logTarget') }}</th><th>{{ t('admin.logDetails') }}</th></tr></thead>
-      <tbody>
-        <tr v-for="e in entries" :key="e.id">
-          <td class="nowrap">{{ when(e.at) }}</td>
-          <td>{{ e.adminEmail }}</td>
-          <td>{{ te(`admin.action.${e.action}`) ? t(`admin.action.${e.action}`) : e.action }}</td>
-          <td><NuxtLink v-if="link(e)" :to="link(e)!">{{ e.targetType }} #{{ e.targetId }}</NuxtLink><span v-else>{{ e.targetType }} #{{ e.targetId }}</span></td>
-          <td><code class="details">{{ e.details }}</code></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>{{ t('admin.logWhen') }}</th><th>{{ t('admin.logWho') }}</th><th>{{ t('admin.logWhat') }}</th><th>{{ t('admin.logTarget') }}</th><th>{{ t('admin.logDetails') }}</th></tr></thead>
+        <tbody>
+          <tr v-for="e in entries" :key="e.id">
+            <td class="nowrap">{{ when(e.at) }}</td>
+            <td>{{ e.adminEmail }}</td>
+            <td>{{ te(`admin.action.${e.action}`) ? t(`admin.action.${e.action}`) : e.action }}</td>
+            <td><NuxtLink v-if="link(e)" :to="link(e)!">{{ e.targetType }} #{{ e.targetId }}</NuxtLink><span v-else>{{ e.targetType }} #{{ e.targetId }}</span></td>
+            <td><code class="details">{{ e.details }}</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 

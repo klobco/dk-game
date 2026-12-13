@@ -112,26 +112,28 @@ const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value)
       </form>
       <FormErrors :error="playerError" />
       <div class="scroll">
-        <table class="admin-table">
-          <thead><tr><th>{{ t('admin.player.name') }}</th><th>{{ t('admin.account.email') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('profile.points') }}</th><th>{{ t('admin.player.joined') }}</th><th /></tr></thead>
-          <tbody>
-            <tr v-for="p in players" :key="p.id">
-              <td>
-                <form v-if="renaming[p.id] !== undefined" class="inline" @submit.prevent="rename(p)">
-                  <input v-model="renaming[p.id]" type="text" maxlength="24" required>
-                  <button type="submit">{{ t('admin.save') }}</button>
-                  <button type="button" class="secondary" @click="delete renaming[p.id]">{{ t('admin.cancel') }}</button>
-                </form>
-                <span v-else>{{ p.name }}</span>
-              </td>
-              <td><NuxtLink :to="`/admin/accounts/${p.accountId}`">{{ p.accountEmail }}</NuxtLink></td>
-              <td>{{ p.villages }}</td>
-              <td>{{ p.points.toLocaleString() }}</td>
-              <td>{{ date(p.createdAt) }}</td>
-              <td><button v-if="renaming[p.id] === undefined" type="button" class="secondary" @click="renaming[p.id] = p.name">{{ t('admin.player.rename') }}</button></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>{{ t('admin.player.name') }}</th><th>{{ t('admin.account.email') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('profile.points') }}</th><th>{{ t('admin.player.joined') }}</th><th /></tr></thead>
+            <tbody>
+              <tr v-for="p in players" :key="p.id">
+                <td>
+                  <form v-if="renaming[p.id] !== undefined" class="inline" @submit.prevent="rename(p)">
+                    <input v-model="renaming[p.id]" type="text" maxlength="24" required>
+                    <button type="submit">{{ t('admin.save') }}</button>
+                    <button type="button" class="secondary" @click="delete renaming[p.id]">{{ t('admin.cancel') }}</button>
+                  </form>
+                  <span v-else>{{ p.name }}</span>
+                </td>
+                <td><NuxtLink :to="`/admin/accounts/${p.accountId}`">{{ p.accountEmail }}</NuxtLink></td>
+                <td>{{ p.villages }}</td>
+                <td>{{ p.points.toLocaleString() }}</td>
+                <td>{{ date(p.createdAt) }}</td>
+                <td><button v-if="renaming[p.id] === undefined" type="button" class="secondary" @click="renaming[p.id] = p.name">{{ t('admin.player.rename') }}</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </template>
   </div>

@@ -269,7 +269,7 @@ onMounted(load)
           <strong>{{ formatDuration(secondsUntil(trip.arrivesAt, now, offset)) }}</strong>
           <small class="muted">{{ t('market.merchantsCount', { count: trip.merchants }) }}</small>
           <template v-if="trip.kind === 'trade'">
-            <span v-for="r in RESOURCE_KEYS" v-show="trip.goods[r] > 0" :key="r" class="amt"><GameIcon :name="`resource.${r}`" :size="20" /> {{ trip.goods[r] }}</span>
+            <span v-for="r in RESOURCE_KEYS" v-show="trip.goods[r] > 0" :key="r" class="amt"><GameIcon :name="`resource.${r}`" :size="20" /> {{ $n(trip.goods[r]) }}</span>
           </template>
         </li>
       </ul>

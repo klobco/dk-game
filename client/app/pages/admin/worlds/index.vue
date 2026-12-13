@@ -24,26 +24,28 @@ const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value)
     </div>
     <FormErrors :error="error" />
     <div class="scroll">
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>#</th><th>{{ t('admin.world.name') }}</th><th>{{ t('admin.world.m.speed') }}</th><th>{{ t('admin.world.mapSize') }}</th>
-            <th>{{ t('admin.world.players') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('admin.world.startsAt') }}</th><th>{{ t('admin.world.status') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="w in worlds" :key="w.id">
-            <td>{{ w.id }}</td>
-            <td><NuxtLink :to="`/admin/worlds/${w.id}`">{{ w.settings.name }}</NuxtLink></td>
-            <td>{{ w.settings.speed }}×</td>
-            <td>{{ w.settings.mapSize }}</td>
-            <td>{{ w.stats.players }}</td>
-            <td>{{ w.stats.villages }} <small class="muted">({{ w.stats.abandoned }} {{ t('admin.world.abandonedShort') }})</small></td>
-            <td>{{ date(w.settings.startsAt) }}</td>
-            <td>{{ w.settings.openForJoin ? t('admin.world.open') : t('admin.world.closed') }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>#</th><th>{{ t('admin.world.name') }}</th><th>{{ t('admin.world.m.speed') }}</th><th>{{ t('admin.world.mapSize') }}</th>
+              <th>{{ t('admin.world.players') }}</th><th>{{ t('admin.world.villages') }}</th><th>{{ t('admin.world.startsAt') }}</th><th>{{ t('admin.world.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="w in worlds" :key="w.id">
+              <td>{{ w.id }}</td>
+              <td><NuxtLink :to="`/admin/worlds/${w.id}`">{{ w.settings.name }}</NuxtLink></td>
+              <td>{{ w.settings.speed }}×</td>
+              <td>{{ w.settings.mapSize }}</td>
+              <td>{{ w.stats.players }}</td>
+              <td>{{ w.stats.villages }} <small class="muted">({{ w.stats.abandoned }} {{ t('admin.world.abandonedShort') }})</small></td>
+              <td>{{ date(w.settings.startsAt) }}</td>
+              <td>{{ w.settings.openForJoin ? t('admin.world.open') : t('admin.world.closed') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>

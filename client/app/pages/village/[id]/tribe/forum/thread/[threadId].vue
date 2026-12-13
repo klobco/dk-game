@@ -6,6 +6,7 @@ import { POSTS_PAGE, type ForumPost, type ThreadPage } from '~/utils/tribe'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const confirm = useConfirm()
 const { worldId } = useTribe()
 const forumName = useForumName()
 const { tags, resolve } = useTagResolver(() => worldId.value)
@@ -58,7 +59,7 @@ async function saveEdit() {
 }
 
 async function removePost(p: ForumPost, first: boolean) {
-  if (!window.confirm(t(first ? 'tribe.forum.deleteThreadConfirm' : 'tribe.forum.deletePostConfirm'))) return
+  if (!(await confirm({ text: t(first ? 'tribe.forum.deleteThreadConfirm' : 'tribe.forum.deletePostConfirm'), danger: true }))) return
   if (await call('DELETE', `/posts/${p.id}`)) {
     if (first) await router.push(`${forumBase.value}/${view.value?.forumId}`)
     else await load(view.value?.page ?? 0)

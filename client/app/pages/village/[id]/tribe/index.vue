@@ -3,6 +3,7 @@ import type { TribeEvent } from '~/utils/tribe'
 
 // Tribe overview: what happened lately, and the announcement for members.
 const { t, locale } = useI18n()
+const confirm = useConfirm()
 const { home, worldId, busy, act, can } = useTribe()
 const older = ref<TribeEvent[]>([])
 const more = ref<boolean | null>(null)
@@ -36,7 +37,7 @@ async function save() {
 }
 
 async function leave() {
-  if (!window.confirm(t('tribe.leaveConfirm'))) return
+  if (!(await confirm({ text: t('tribe.leaveConfirm'), danger: true }))) return
   await act('POST', '/tribe/leave')
 }
 </script>

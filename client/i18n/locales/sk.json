@@ -1008,5 +1008,10 @@
   "target": {
     "search": "Hráč, dedina alebo x{'|'}y",
     "noVillage": "Na týchto súradniciach nie je dedina"
+  },
+  "dialog": {
+    "confirm": "Potvrdiť",
+    "cancel": "Zrušiť",
+    "close": "Zavrieť"
   }
 }

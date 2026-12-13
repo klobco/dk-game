@@ -1008,5 +1008,10 @@
   "target": {
     "search": "Hráč, vesnice nebo x{'|'}y",
     "noVillage": "Na těchto souřadnicích není vesnice"
+  },
+  "dialog": {
+    "confirm": "Potvrdit",
+    "cancel": "Zrušit",
+    "close": "Zavřít"
   }
 }

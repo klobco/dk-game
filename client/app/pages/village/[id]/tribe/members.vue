@@ -4,6 +4,7 @@ import { TRIBE_PERMISSIONS, TRIBE_ROLES, assignableRoles, roleCan, type TribeMem
 // Members with their roles; leaders change roles and remove members below them. The table at the bottom shows
 // what every role may do.
 const { t, locale } = useI18n()
+const confirm = useConfirm()
 const { home, busy, act } = useTribe()
 const { village } = useVillageState()
 const myRole = computed(() => home.value?.role ?? 'RECRUIT')
@@ -16,7 +17,7 @@ function options(m: TribeMember): TribeRole[] {
 
 async function setRole(m: TribeMember, role: string) {
   if (role === m.role) return
-  if (role === 'FOUNDER' && !window.confirm(t('tribe.members.handOverConfirm', { name: m.name }))) {
+  if (role === 'FOUNDER' && !(await confirm({ text: t('tribe.members.handOverConfirm', { name: m.name }), danger: true }))) {
     await act('PUT', `/tribe/members/${m.playerId}/role`, { role: m.role })
     return
   }
@@ -24,7 +25,7 @@ async function setRole(m: TribeMember, role: string) {
 }
 
 async function kick(m: TribeMember) {
-  if (!window.confirm(t('tribe.members.kickConfirm', { name: m.name }))) return
+  if (!(await confirm({ text: t('tribe.members.kickConfirm', { name: m.name }), danger: true }))) return
   await act('DELETE', `/tribe/members/${m.playerId}`)
 }
 

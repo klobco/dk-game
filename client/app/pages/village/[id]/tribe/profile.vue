@@ -2,6 +2,7 @@
 // Tribe properties: numbers everyone sees, name, tag and description for leaders, dissolving for the founder.
 const route = useRoute()
 const { t, locale } = useI18n()
+const confirm = useConfirm()
 const { home, worldId, busy, act, can } = useTribe()
 const editing = ref(false)
 const form = reactive({ name: '', tag: '', description: '' })
@@ -20,7 +21,7 @@ async function save() {
 }
 
 async function dissolve() {
-  if (!window.confirm(t('tribe.dissolveConfirm'))) return
+  if (!(await confirm({ text: t('tribe.dissolveConfirm'), danger: true }))) return
   await act('DELETE', '/tribe')
 }
 </script>
