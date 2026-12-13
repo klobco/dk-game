@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/alegreya':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@nuxtjs/i18n':
         specifier: ^10.8.0
         version: 10.8.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.161.0)(@vue/compiler-dom@3.5.47)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3))
@@ -355,6 +358,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/alegreya@5.3.1':
+    resolution: {integrity: sha512-1aL3S6FZfgg6ITpoqMmYz726j9AbE/ShtDuDsMCWYqPasdKIjMZ8dAQCI3rHHL0K8dMxyUNBWXUarbXkCmhqDQ==}
 
   '@intlify/bundle-utils@11.2.9':
     resolution: {integrity: sha512-az3B7BoZHjekNbOrf3IB3CjS17YDW3zbiRhYI7wHOTogrr2kdG4OptJSQ30rIhnWcEnSScPUznK0y2Q+ta43AQ==}
@@ -3604,6 +3610,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/alegreya@5.3.1': {}
 
   '@intlify/bundle-utils@11.2.9(vue-i18n@11.4.27(vue@3.5.47(typescript@5.9.3)))':
     dependencies:

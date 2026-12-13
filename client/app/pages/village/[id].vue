@@ -35,6 +35,41 @@ const firstAttackIn = computed(() => {
   return first ? secondsUntil(first.arrivesAt, now.value, offset.value) : 0
 })
 
+// The main menu, shared by the top bar (desktop) and the bottom tab bar (phone).
+const menu = computed(() => {
+  const v = village.value
+  return [
+    { key: 'overview', to: base.value, icon: 'village.default', label: t('game.overview'), exact: true, count: 0 },
+    { key: 'map', to: `${base.value}/map`, icon: 'nav.map', label: t('village.map'), count: 0 },
+    { key: 'troops', to: `${base.value}/troops`, icon: 'nav.troops', label: t('village.troops'), count: incomingAttacks.value.length },
+    { key: 'reports', to: `${base.value}/reports`, icon: 'nav.reports', label: t('reports.title'), count: v?.unreadReports ?? 0 },
+    { key: 'messages', to: `${base.value}/messages`, icon: 'nav.messages', label: t('messages.title'), count: v?.unreadMessages ?? 0 },
+    { key: 'tribe', to: `${base.value}/tribe`, icon: 'nav.tribe', label: t('tribe.title'), count: v?.tribeNotices ?? 0 },
+    { key: 'ranking', to: `${base.value}/ranking`, icon: 'nav.ranking', label: t('ranking.title'), count: 0 },
+    ...(v?.playerId ? [{ key: 'profile', to: `${base.value}/player/${v.playerId}`, icon: 'action.player', label: t('game.profile'), count: 0 }] : []),
+  ]
+})
+// On a phone the first four items sit in the tab bar; the rest open from "More".
+const PHONE_TABS = 4
+const phoneTabs = computed(() => menu.value.slice(0, PHONE_TABS))
+const phoneMore = computed(() => menu.value.slice(PHONE_TABS))
+const moreCount = computed(() => phoneMore.value.reduce((s, m) => s + m.count, 0))
+const moreOpen = ref(false)
+const moreActive = computed(() => phoneMore.value.some(m => route.path.startsWith(m.to)))
+watch(() => route.fullPath, () => { moreOpen.value = false })
+
+function isActive(m: { to: string; exact?: boolean }) {
+  return m.exact ? route.path === m.to || route.path === `${m.to}/` : route.path.startsWith(m.to)
+}
+
+/** How full the storehouse is for one resource, 0 to 100. */
+function fill(key: 'timber' | 'stone' | 'ore') {
+  const v = village.value
+  const c = current.value
+  if (!v || !c || v.storageCapacity <= 0) return 0
+  return Math.min(100, (c[key] / v.storageCapacity) * 100)
+}
+
 const serverClock = computed(() => new Date(serverNow.value).toLocaleTimeString(locale.value))
 
 function protectionEnd(iso: string) {
@@ -47,23 +82,8 @@ function protectionEnd(iso: string) {
   <div v-if="village && current" class="game">
     <nav class="top-bar" :aria-label="t('game.menu')">
       <div class="top-buttons">
-        <NuxtLink :to="base" exact-active-class="active" class="top-btn">
-          <GameIcon name="village.default" :size="22" /> <span>{{ t('game.overview') }}</span>
-        </NuxtLink>
-        <NuxtLink :to="`${base}/map`" active-class="active" class="top-btn"><span class="glyph">🗺</span> <span>{{ t('village.map') }}</span></NuxtLink>
-        <NuxtLink :to="`${base}/troops`" active-class="active" class="top-btn"><span class="glyph">⚔</span> <span>{{ t('village.troops') }}</span></NuxtLink>
-        <NuxtLink :to="`${base}/reports`" active-class="active" class="top-btn">
-          <span class="glyph">📜</span> <span>{{ t('reports.title') }}</span><span v-if="village.unreadReports" class="count">{{ village.unreadReports }}</span>
-        </NuxtLink>
-        <NuxtLink :to="`${base}/messages`" active-class="active" class="top-btn">
-          <span class="glyph">✉</span> <span>{{ t('messages.title') }}</span><span v-if="village.unreadMessages" class="count">{{ village.unreadMessages }}</span>
-        </NuxtLink>
-        <NuxtLink :to="`${base}/tribe`" active-class="active" class="top-btn">
-          <span class="glyph">🛡</span> <span>{{ t('tribe.title') }}</span><span v-if="village.tribeNotices" class="count">{{ village.tribeNotices }}</span>
-        </NuxtLink>
-        <NuxtLink :to="`${base}/ranking`" active-class="active" class="top-btn"><span class="glyph">🏆</span> <span>{{ t('ranking.title') }}</span></NuxtLink>
-        <NuxtLink v-if="village.playerId" :to="`${base}/player/${village.playerId}`" active-class="active" class="top-btn">
-          <GameIcon name="action.player" :size="20" /> <span>{{ t('game.profile') }}</span>
+        <NuxtLink v-for="m in menu" :key="m.key" :to="m.to" class="top-btn" :class="{ active: isActive(m), alert: m.key === 'troops' && m.count }">
+          <GameIcon :name="m.icon" :size="22" /> <span>{{ m.label }}</span><span v-if="m.count" class="count">{{ m.count }}</span>
         </NuxtLink>
       </div>
     </nav>
@@ -79,18 +99,22 @@ function protectionEnd(iso: string) {
         <NuxtLink :to="base" class="village-name">
           <strong>{{ village.name }}</strong> <span class="coords">{{ t('village.coords', { x: village.x, y: village.y }) }}</span>
           <small class="muted">{{ t('map.points', { points: village.points }) }}</small>
+          <small class="cap-phone muted">{{ t('village.capacity', { amount: village.storageCapacity.toLocaleString(locale) }) }}</small>
           <small v-if="village.allegiance < 100" class="allegiance" :title="t('village.allegiance')">⚑ {{ village.allegiance }}</small>
         </NuxtLink>
         <div class="resource-strip">
           <span v-for="key in RESOURCE_KEYS" :key="key" class="res" :class="{ full: current[key] >= village.storageCapacity }"
-                :title="`${t(`resources.${key}`)} · ${t('village.perHour', { amount: Math.round(village.productionPerHour[key]) })}`">
-            <GameIcon :name="`resource.${key}`" :size="26" :label="t(`resources.${key}`)" /> {{ Math.floor(current[key]) }}
+                :title="`${t(`resources.${key}`)} · ${t('village.perHour', { amount: Math.round(village.productionPerHour[key]) })} · ${t('village.inStore', { amount: Math.floor(current[key]), capacity: village.storageCapacity })}`">
+            <GameIcon :name="`resource.${key}`" :size="24" :label="t(`resources.${key}`)" />
+            <span class="res-num">{{ Math.floor(current[key]).toLocaleString(locale) }}</span>
+            <span class="res-fill" :style="{ width: `${fill(key)}%` }" aria-hidden="true" />
           </span>
-          <span class="res" :title="t('village.capacity', { amount: village.storageCapacity })">
-            <GameIcon name="building.storehouse" :size="26" /> {{ village.storageCapacity }}
+          <span class="res store" :title="t('village.capacity', { amount: village.storageCapacity })">
+            <GameIcon name="building.storehouse" :size="24" /> <span class="res-num">{{ village.storageCapacity.toLocaleString(locale) }}</span>
           </span>
-          <span class="res" :title="t('village.population')">
-            <GameIcon name="resource.population" :size="26" :label="t('village.population')" /> {{ village.population.used }}/{{ village.population.cap }}
+          <span class="res pop" :class="{ full: village.population.used >= village.population.cap }" :title="t('village.population')">
+            <GameIcon name="resource.population" :size="24" :label="t('village.population')" />
+            <span class="res-num">{{ village.population.used }}/{{ village.population.cap }}</span>
           </span>
         </div>
       </div>
@@ -108,58 +132,127 @@ function protectionEnd(iso: string) {
       </section>
       <p class="server-time">{{ t('game.serverTime', { time: serverClock }) }}</p>
     </div>
+
+    <nav class="tab-bar" :aria-label="t('game.menu')">
+      <NuxtLink v-for="m in phoneTabs" :key="m.key" :to="m.to" class="tab" :class="{ active: isActive(m) && !moreOpen }">
+        <GameIcon :name="m.icon" :size="26" /><span>{{ m.label }}</span><span v-if="m.count" class="count">{{ m.count }}</span>
+      </NuxtLink>
+      <button type="button" class="tab" :class="{ active: moreOpen || moreActive }" :aria-expanded="moreOpen" @click="moreOpen = !moreOpen">
+        <GameIcon name="nav.more" :size="26" /><span>{{ t('game.more') }}</span><span v-if="moreCount" class="count">{{ moreCount }}</span>
+      </button>
+    </nav>
+    <Transition name="sheet">
+      <div v-if="moreOpen" class="more-sheet" @click.self="moreOpen = false">
+        <div class="more-panel">
+          <NuxtLink v-for="m in phoneMore" :key="m.key" :to="m.to" class="more-item" :class="{ active: isActive(m) }">
+            <GameIcon :name="m.icon" :size="30" /><span>{{ m.label }}</span><span v-if="m.count" class="count">{{ m.count }}</span>
+          </NuxtLink>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
 <style scoped>
 .game { display: grid; gap: .6rem; align-content: start; }
 .top-bar {
-  background: linear-gradient(#7c1f10, #4e1208 70%, #3a0d05);
-  border-top: 2px solid #b0782e; border-bottom: 3px solid #1c0a03;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, .55);
-  overflow-x: auto; scrollbar-width: none;
+  position: sticky; top: 0; z-index: 3000;
+  background: linear-gradient(#8a2412, #561409 70%, #3a0d05);
+  border-top: 2px solid #c08a3a; border-bottom: 3px solid #1c0a03;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .55);
 }
-.top-bar::-webkit-scrollbar { display: none; }
-.top-buttons { display: flex; gap: .35rem; justify-content: center; padding: .45rem .6rem; width: max-content; min-width: 100%; }
+.top-buttons { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; padding: .4rem .6rem; }
 .top-btn {
-  display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .75rem; flex: none;
+  position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .8rem .32rem .55rem; flex: none;
   color: #f7e6be; text-decoration: none; font-weight: 700; font-size: .92rem; letter-spacing: .01em;
-  background: linear-gradient(#5b2914, #2c1208); border: 1px solid #c3913f; border-radius: 5px;
+  background: linear-gradient(#5b2914, #2c1208); border: 1px solid #a87a3a; border-radius: 6px;
   box-shadow: inset 0 1px 0 rgba(255, 230, 180, .25), 0 2px 3px rgba(0, 0, 0, .6);
-  text-shadow: 0 1px 1px #000;
+  text-shadow: 0 1px 1px #000; transition: background .15s, border-color .15s, transform .1s;
 }
-.top-btn:hover { background: linear-gradient(#743619, #3a180a); }
-.top-btn.active { background: linear-gradient(#9a5a22, #5a2a10); border-color: #f0c873; color: #fff4d6; }
-.glyph { font-size: 1.05rem; line-height: 1; }
-.count { min-width: 1.35rem; padding: 0 .35rem; border-radius: 1rem; background: #f0c873; color: #4e1208; font-size: .8rem; text-align: center; text-shadow: none; }
+.top-btn:hover { background: linear-gradient(#7a3a1a, #3e1a0a); border-color: #e0b060; }
+.top-btn:active { transform: translateY(1px); }
+.top-btn.active { background: linear-gradient(#b0702a, #6a3410); border-color: #f5d68a; color: #fff8e4; box-shadow: inset 0 1px 0 rgba(255, 240, 200, .45), 0 0 0 1px rgba(245, 214, 138, .35), 0 2px 4px rgba(0, 0, 0, .6); }
+.top-btn.alert { border-color: #ff8a6a; }
+.count { min-width: 1.3rem; padding: 0 .35rem; border-radius: 1rem; background: #f0c873; color: #4e1208; font-size: .78rem; line-height: 1.3rem; text-align: center; text-shadow: none; font-weight: 800; }
+.alert .count { background: #e5452f; color: #fff; }
 .game-frame { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 .6rem 1rem; display: grid; gap: .55rem; align-content: start; }
 .building-menu {
   display: flex; flex-wrap: wrap; gap: .15rem; white-space: nowrap;
-  background: linear-gradient(#ead6ab, #d9bf8b); border: 1px solid var(--frame); border-radius: 6px; padding: .25rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  background: linear-gradient(#f0dfb6, #dcc292); border: 1px solid var(--frame); border-radius: 6px; padding: .25rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 4px rgba(0, 0, 0, .35);
 }
 .building-menu a {
-  display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border-radius: 4px;
-  text-decoration: none; font-weight: 700; flex: none; color: #3b2210; font-size: .92rem;
+  display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .6rem .28rem .4rem; border-radius: 5px;
+  text-decoration: none; font-weight: 700; flex: none; color: #3b2210; font-size: .9rem; transition: background .12s;
 }
-.building-menu a:hover { background: rgba(90, 40, 10, .12); }
-.building-menu a.active { background: #7c1f10; color: #fff2d2; }
+.building-menu a:hover { background: rgba(124, 31, 16, .12); }
+.building-menu a.active { background: linear-gradient(#9a2c16, #6a180b); color: #fff2d2; box-shadow: inset 0 1px 0 rgba(255, 220, 180, .3); }
 .village-bar {
   display: flex; flex-wrap: wrap; gap: .4rem .8rem; justify-content: space-between; align-items: center;
-  background: linear-gradient(#f3e4c1, #e6cf9e); border: 1px solid var(--frame); border-radius: 6px; padding: .35rem .6rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  background: linear-gradient(#f6e9c9, #e6cf9e); border: 1px solid var(--frame); border-radius: 6px; padding: .35rem .6rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 4px rgba(0, 0, 0, .35);
 }
 .village-name { color: var(--ink); text-decoration: none; display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; font-size: 1.05rem; }
+.village-name strong { font-family: var(--display-font); font-size: 1.2rem; }
 .coords { font-weight: 700; }
 .resource-strip { display: flex; flex-wrap: wrap; gap: .3rem; }
 .res {
-  display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1rem;
-  background: rgba(255, 250, 235, .7); border: 1px solid #c9ab76; border-radius: 4px; padding: .1rem .45rem .1rem .2rem;
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-variant-numeric: tabular-nums; font-size: .98rem;
+  background: rgba(255, 250, 235, .75); border: 1px solid #c9ab76; border-radius: 5px; padding: .15rem .5rem .25rem .25rem;
 }
+.res-fill { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #6f9a3c, #9cc45a); transition: width .6s; }
 .res.full { color: var(--danger); border-color: var(--danger); }
+.res.full .res-fill { background: var(--danger); }
 .notice { margin: 0; background: #f3e4c1; border: 1px solid var(--frame); border-radius: 6px; padding: .45rem .7rem; box-shadow: 0 2px 4px rgba(0, 0, 0, .3); }
 .notice.danger { border-color: var(--danger); background: #f6d9cc; color: var(--danger); font-weight: 700; }
 .screen { min-height: 12rem; }
 .server-time { text-align: right; font-size: .8rem; margin: 0; color: #e8d3a8; }
 .allegiance { color: var(--danger); font-weight: 700; margin-left: .3rem; }
+.cap-phone { display: none; }
+
+/* Phone: a tab bar at the bottom instead of the top menu, and a compact resource row. */
+.tab-bar, .more-sheet { display: none; }
+@media (max-width: 700px) {
+  .top-bar { display: none; }
+  .game { padding-top: .5rem; }
+  .game-frame { padding: 0 .4rem .6rem; gap: .45rem; }
+  .tab-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 3000; display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: .25rem .2rem calc(.25rem + env(safe-area-inset-bottom));
+    background: linear-gradient(#6a1b0c, #3a0d05); border-top: 2px solid #c08a3a; box-shadow: 0 -3px 10px rgba(0, 0, 0, .5);
+  }
+  .tab {
+    position: relative; display: grid; justify-items: center; gap: .1rem; padding: .25rem 0; min-height: 3.2rem;
+    color: #f0dcae; text-decoration: none; font-size: .68rem; font-weight: 700; text-shadow: 0 1px 1px #000;
+    background: none; border: 0; border-radius: 8px; box-shadow: none; cursor: pointer;
+  }
+  .tab:hover:not(:disabled) { background: rgba(255, 220, 160, .08); }
+  .tab.active { background: linear-gradient(rgba(240, 200, 115, .3), rgba(240, 200, 115, .12)); color: #fff6dc; }
+  .tab span:not(.count) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .15rem; }
+  .tab .count { position: absolute; top: .05rem; left: 55%; font-size: .68rem; min-width: 1.1rem; line-height: 1.1rem; }
+  .more-sheet { display: block; position: fixed; inset: 0; z-index: 2900; background: rgba(20, 10, 4, .45); }
+  .more-panel {
+    position: absolute; left: .5rem; right: .5rem; bottom: calc(4.4rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(2, 1fr); gap: .4rem;
+    padding: .6rem; background: var(--sheet); border: 2px solid var(--frame); border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .55);
+  }
+  .more-item {
+    display: flex; align-items: center; gap: .5rem; padding: .6rem .7rem; border-radius: 8px; text-decoration: none; font-weight: 700;
+    color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  }
+  .more-item.active { border-color: var(--accent); background: #f6e2c4; }
+  .more-item .count { margin-left: auto; }
+  .sheet-enter-active, .sheet-leave-active { transition: opacity .15s; }
+  .sheet-enter-from, .sheet-leave-to { opacity: 0; }
+
+  .building-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.9rem, 1fr)); gap: .1rem; padding: .15rem; }
+  .building-menu a { display: grid; justify-items: center; gap: 0; padding: .2rem .05rem; font-size: .6rem; white-space: normal; text-align: center; line-height: 1.05; }
+  .building-menu a :deep(img) { width: 22px; height: 22px; }
+  .village-bar { padding: .35rem .4rem; }
+  .village-name { font-size: .95rem; }
+  .resource-strip { display: grid; grid-template-columns: repeat(3, 1fr) auto; width: 100%; gap: .25rem; }
+  .res { font-size: .85rem; padding: .1rem .3rem .2rem .15rem; gap: .2rem; justify-content: center; }
+  .res :deep(img) { width: 20px; height: 20px; }
+  .res.store { display: none; }
+  .cap-phone { display: inline; }
+}
 </style>

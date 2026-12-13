@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   ssr: false,
   devtools: { enabled: false },
   modules: ['@nuxtjs/i18n'],
-  css: ['~/assets/main.css'],
+  css: ['@fontsource-variable/alegreya/wght.css', '@fontsource-variable/alegreya/wght-italic.css', '~/assets/main.css'],
   app: {
     head: {
       title: 'DK game',

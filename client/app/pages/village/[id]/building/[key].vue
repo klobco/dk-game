@@ -51,9 +51,11 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
         <li v-for="b in village.buildings" :key="b.key">
           <NuxtLink :to="`/village/${village.id}/building/${b.key}`" class="building-row" :class="{ unbuilt: b.level === 0 }">
             <GameIcon :name="`building.${b.key}`" :size="36" />
-            <span class="name">{{ t(`buildings.${b.key}.name`) }}</span>
-            <small class="muted">{{ b.level > 0 ? t('village.level', { level: b.level }) : t('village.notBuilt') }}</small>
-            <small v-if="b.queuedLevel > b.level" class="queued">→ {{ b.queuedLevel }}</small>
+            <span class="name-block">
+              <span class="name">{{ t(`buildings.${b.key}.name`) }}</span>
+              <small class="muted">{{ b.level > 0 ? t('village.level', { level: b.level }) : t('village.notBuilt') }}
+                <span v-if="b.queuedLevel > b.level" class="queued">→ {{ b.queuedLevel }}</span></small>
+            </span>
           </NuxtLink>
           <KeepUpgradeButton :building="b" />
         </li>
@@ -130,8 +132,13 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
 
 <style scoped>
 .spaced { margin-top: 1.25rem; }
-.buildings { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
-.buildings li { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+.buildings { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.buildings li { display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; padding: .4rem .6rem; border-bottom: 1px solid rgba(191, 159, 106, .55); }
+.buildings li:last-child { border-bottom: 0; }
+.buildings li:nth-child(even) { background: rgba(227, 203, 152, .22); }
+.buildings li:hover { background: rgba(240, 200, 115, .22); }
+.name-block { display: grid; line-height: 1.2; }
+.name-block .name { font-size: 1.02rem; }
 .building-row { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 12rem; color: var(--ink); text-decoration: none; }
 .building-row.unbuilt img { opacity: .5; }
 .building-row .name { font-weight: 600; }
