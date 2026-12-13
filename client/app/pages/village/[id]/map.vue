@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  BLOCK, MAP_COLOURS, blockKey, blocksFor, clampCoord, distance, scenery, villageKind,
+  BLOCK, MAP_COLOURS, blockKey, blocksFor, clampCoord, distance, scenery, sceneryIcon, villageKind, villageTier,
   type MapVillage, type VillageKind,
 } from '~/utils/map'
 
@@ -16,6 +16,7 @@ interface MapView {
 const route = useRoute()
 const { t } = useI18n()
 const displayName = useVillageName()
+const { icon } = useSkin()
 const { village: home } = useVillageState()
 const worldId = computed(() => home.value?.worldId ?? 1)
 const { bonusText } = useBonuses(() => home.value?.worldId)
@@ -90,17 +91,17 @@ watch(rangeKey, () => {
   }, 60)
 }, { immediate: true })
 
-interface Item { x: number; y: number; village: MapVillage | null; kind: VillageKind | null; scenery: 'forest' | 'lake' | null }
+interface Item { x: number; y: number; village: MapVillage | null; kind: VillageKind | null; picture: string }
 const items = computed<Item[]>(() => {
   const r = range.value
   const out: Item[] = []
   for (let y = r.y1; y <= r.y2; y++) {
     for (let x = r.x1; x <= r.x2; x++) {
       const v = villages.value.get(`${x}:${y}`) ?? null
-      if (v) out.push({ x, y, village: v, kind: villageKind(v, fromVillage.value), scenery: null })
+      if (v) out.push({ x, y, village: v, kind: villageKind(v, fromVillage.value), picture: `map.village.${villageTier(v.points)}` })
       else {
         const s = scenery(x, y)
-        if (s) out.push({ x, y, village: null, kind: null, scenery: s })
+        if (s) out.push({ x, y, village: null, kind: null, picture: sceneryIcon(s, x, y) })
       }
     }
   }
@@ -116,9 +117,12 @@ const layerStyle = computed(() => ({
   height: `${mapSize.value * tile.value}px`,
   transform: `translate3d(${offsetX.value}px, ${offsetY.value}px, 0)`,
   '--tile': `${tile.value}px`,
+  // Grass texture from the skin; one picture covers 4 x 4 tiles. No grid lines: coordinates are on the edges.
+  backgroundImage: `url(${icon('map.ground')})`,
+  backgroundSize: `${tile.value * 4}px ${tile.value * 4}px`,
 }))
-const iconSize = computed(() => Math.round(tile.value * 0.72))
-const sceneryIconSize = computed(() => Math.round(tile.value * 0.9))
+// Pictures are a bit larger than a tile so forests join and big villages fill their tile.
+const pictureSize = computed(() => Math.round(tile.value * 1.08))
 
 const xLabels = computed(() => {
   const out: number[] = []
@@ -371,12 +375,11 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
                 :style="{ transform: `translate(${item.x * tile}px, ${item.y * tile}px)` }"
                 :title="item.village ? itemLabel(item) : undefined"
               >
+                <GameIcon :name="item.picture" :size="pictureSize" />
                 <template v-if="item.village">
-                  <GameIcon name="village.default" :size="iconSize" />
-                  <span class="flag" :style="{ background: MAP_COLOURS[item.kind!] }" />
+                  <span class="flag" :style="{ '--flag': MAP_COLOURS[item.kind!] }" />
                   <span v-if="item.village.bonus" class="bonus-star" aria-hidden="true">★</span>
                 </template>
-                <GameIcon v-else :name="`map.${item.scenery}`" :size="sceneryIconSize" />
               </div>
 
               <div v-if="pickedEmpty" class="tile picked-empty" :style="{ transform: `translate(${pickedEmpty.x * tile}px, ${pickedEmpty.y * tile}px)` }">
@@ -489,9 +492,10 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
   overflow: hidden;
   height: min(62vh, 540px);
   min-height: 300px;
-  background: #3b3326;
+  background: #2b3a1c;
   border: 3px solid #6b4a2b;
-  border-radius: 4px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, .25);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -508,13 +512,18 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
   top: 0;
   will-change: transform;
   backface-visibility: hidden;
-  background-color: #5d8a2f;
-  background-image:
-    linear-gradient(to right, rgba(0, 0, 0, .35) 2px, transparent 2px),
-    linear-gradient(to bottom, rgba(0, 0, 0, .35) 2px, transparent 2px),
-    linear-gradient(to right, rgba(0, 0, 0, .08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, .08) 1px, transparent 1px);
-  background-size: calc(var(--tile) * 10) calc(var(--tile) * 10), calc(var(--tile) * 10) calc(var(--tile) * 10), var(--tile) var(--tile), var(--tile) var(--tile);
+  background-color: #62902f;
+  background-repeat: repeat;
+  /* the world's edge */
+  box-shadow: 0 0 0 4px rgba(20, 28, 10, .6), 0 0 30px 10px rgba(0, 0, 0, .45);
+}
+/* Soft darker corners over the map, like an old painting. */
+.viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(20, 16, 6, .28) 100%);
 }
 .tile {
   position: absolute;
@@ -527,21 +536,49 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
   justify-content: center;
   pointer-events: none;
 }
-.tile.current { background: radial-gradient(circle, rgba(255, 255, 255, .35) 40%, transparent 70%); }
-.tile.picked { background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 2px #fff; }
-.tile.picked-empty { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
-.tile :deep(img) { pointer-events: none; -webkit-user-drag: none; }
+.tile.current::before {
+  content: '';
+  position: absolute;
+  inset: 8% 0 -4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 250, 220, .55), rgba(255, 250, 220, 0));
+}
+.tile.picked::before {
+  content: '';
+  position: absolute;
+  inset: 12% -2% -2%;
+  border-radius: 50%;
+  border: 2px solid #fff6d0;
+  box-shadow: 0 0 8px rgba(255, 246, 208, .8);
+}
+.tile.picked-empty { border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7); }
+.tile :deep(img) { position: relative; flex: none; pointer-events: none; -webkit-user-drag: none; }
+/* Unowned villages look weathered. */
+.tile.abandoned :deep(img) { filter: saturate(.25) brightness(.92); }
 .bonus-star { position: absolute; top: -2px; right: 0; color: #ffd75a; font-size: 1.05rem; line-height: 1; text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none; }
 .bonus-line { color: #7a5200; font-weight: 700; }
 .rel { font-weight: 700; text-shadow: 0 0 1px #000; }
+/* A small banner on a pole in the owner's colour (see the legend). */
 .flag {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, .7);
+  top: 10%;
+  left: 12%;
+  width: 2px;
+  height: 18px;
+  z-index: 1;
+  background: #3a2614;
+  border-radius: 1px;
+}
+.flag::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0;
+  width: 12px;
+  height: 9px;
+  background: var(--flag);
+  clip-path: polygon(0 0, 100% 15%, 72% 50%, 100% 85%, 0 100%);
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9));
 }
 .coords-tag {
   position: absolute;
@@ -633,15 +670,15 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
 }
 .info-card.flip { left: auto; right: calc(var(--tile) * 1.5); }
 
-.axis { position: absolute; pointer-events: none; color: #fff; font-size: .75rem; text-shadow: 0 0 2px #000, 0 0 2px #000; }
-.axis-y { left: 0; top: 0; bottom: 0; width: 2rem; }
+.axis { position: absolute; pointer-events: none; color: #fff8e4; font-size: .72rem; font-weight: 600; text-shadow: 0 0 2px #000, 0 0 3px #000; z-index: 6; }
+.axis-y { left: 0; top: 0; bottom: 1.2rem; overflow: hidden; width: 1.9rem; background: linear-gradient(to right, rgba(30, 22, 10, .45), transparent); }
 .axis-y span { position: absolute; left: 3px; top: 0; display: flex; align-items: center; }
-.axis-x { left: 0; right: 0; bottom: 0; height: 1.2rem; }
+.axis-x { left: 0; right: 0; bottom: 0; height: 1.2rem; background: linear-gradient(to top, rgba(30, 22, 10, .45), transparent); }
 .axis-x span { position: absolute; left: 0; bottom: 2px; text-align: center; }
 .hint { font-size: .85rem; margin: .35rem 0; text-align: center; }
 .legend-star { color: #ffd75a; text-shadow: 0 0 2px #000; }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: .5rem .75rem; margin: .5rem 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: .9rem; }
-.swatch { display: inline-block; width: .9rem; height: .9rem; border: 1px solid rgba(0, 0, 0, .5); vertical-align: middle; }
+.swatch { display: inline-block; width: .9rem; height: .9rem; border: 1px solid rgba(0, 0, 0, .5); border-radius: 2px; vertical-align: middle; }
 .side-col { display: grid; gap: .5rem; align-content: start; }
 .bar { margin: .5rem 0 0; padding: .25rem .5rem; background: var(--head); border-bottom: 1px solid var(--line); font-size: 1rem; }
 .jump { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
