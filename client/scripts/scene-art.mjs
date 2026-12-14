@@ -36,10 +36,13 @@ const C = {
   window: '#2c2118', glow: '#ffb54a',
 }
 
+// The pictures are still: an animated SVG inside <img> is drawn again on every frame, which made phones stutter
+// and scroll unevenly. The <animate> parts below stay as a record of the motion and are taken out here.
+const still = body => body.replace(/<animate(Transform)?\b[^>]*\/>/g, '')
 const svg = (w, h, body, defs = '') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">` +
   `<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>${defs}</defs>` +
-  `${body}</svg>\n`
+  `${still(body)}</svg>\n`
 
 function shadow(cx, cy, rx, ry, opacity = 0.28) {
   return `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="#1d2a0f" opacity="${opacity}" filter="url(#blur)"/>`
@@ -152,13 +155,10 @@ function fence(x1, y1, x2, y2, posts = 6) {
   return out
 }
 function smoke(x, y) {
+  // three puffs frozen at different heights, rising and fading to the right
   let out = ''
-  for (let i = 0; i < 3; i++) {
-    out += `<circle cx="${x}" cy="${y}" r="4" fill="#d8d4cc" opacity="0">` +
-      `<animate attributeName="cy" from="${y}" to="${y - 40}" dur="4.5s" begin="${i * 1.5}s" repeatCount="indefinite"/>` +
-      `<animate attributeName="cx" from="${x}" to="${x + 12}" dur="4.5s" begin="${i * 1.5}s" repeatCount="indefinite"/>` +
-      `<animate attributeName="r" from="3" to="10" dur="4.5s" begin="${i * 1.5}s" repeatCount="indefinite"/>` +
-      `<animate attributeName="opacity" values="0;.75;0" dur="4.5s" begin="${i * 1.5}s" repeatCount="indefinite"/></circle>`
+  for (const p of [0.2, 0.5, 0.8]) {
+    out += `<circle cx="${f(x + 12 * p)}" cy="${f(y - 40 * p)}" r="${f(3 + 7 * p)}" fill="#d8d4cc" opacity="${f(0.75 * (p < 0.5 ? 2 * p : 2 * (1 - p)) + 0.1)}"/>`
   }
   return out
 }

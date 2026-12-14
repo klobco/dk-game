@@ -44,7 +44,7 @@ function cancel(order: QueuedBuild) {
         <button v-if="i === village.buildQueue.length - 1" type="button" class="secondary" :disabled="busy" @click="cancel(order)">
           {{ t('village.cancel') }}
         </button>
-        <div v-if="i === 0" class="progress"><span :style="{ width: `${progress(order)}%` }" /></div>
+        <div v-if="i === 0" class="progress"><span :style="{ transform: `scaleX(${progress(order) / 100})` }" /></div>
       </li>
     </ol>
   </section>
@@ -52,5 +52,5 @@ function cancel(order: QueuedBuild) {
 
 <style scoped>
 .progress { flex-basis: 100%; height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
-.progress span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; border-radius: 999px; background: linear-gradient(90deg, #b83a20, #d9a441); }
+.progress span { display: block; height: 100%; width: 100%; transform-origin: left; transition: transform 1s linear; border-radius: 999px; background: linear-gradient(90deg, #b83a20, #d9a441); }
 </style>

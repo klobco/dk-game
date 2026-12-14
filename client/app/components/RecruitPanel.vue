@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { RESOURCE_KEYS, type Resources } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
-import { maxRecruitable, secondsToNextUnit, unitsReady, type QueuedRecruit } from '~/utils/recruit'
+import { maxRecruitable, unitsReady } from '~/utils/recruit'
+import { stableComputed } from '~/utils/stable'
 
 export interface Unit {
   key: string
@@ -24,15 +25,14 @@ export interface Unit {
 
 // Training in one building (Barracks or Stables): its queue, the units it can train and those it can't yet.
 const props = defineProps<{ building: string }>()
-const { t, locale } = useI18n()
-const { village, current, serverNow, offset, busy, act } = useVillageState()
+const { t } = useI18n()
+const { village, current, serverNow, busy, act } = useVillageState()
 
 const counts = reactive<Record<string, number | null>>({})
 
 const units = computed(() => (village.value?.units ?? []).filter(u => u.building === props.building))
 const available = computed(() => units.value.filter(u => !u.blockedBy))
 const locked = computed(() => units.value.filter(u => u.blockedBy))
-const queue = computed(() => (village.value?.recruitQueue ?? []).filter(o => o.building === props.building))
 const freePopulation = computed(() => (village.value ? village.value.population.cap - village.value.population.used : 0))
 
 // Units that finished since the last server response are already usable; count them as at home right away.
@@ -50,42 +50,28 @@ function max(u: Unit) {
   return current.value ? maxRecruitable(current.value, u.cost, freePopulation.value, u.population) : 0
 }
 
+// The clock ticks every second; these change only when a unit finishes or the stock crosses a cost.
+const homes = stableComputed(() => Object.fromEntries(units.value.map(u => [u.key, homeNow(u)])))
+const maxes = stableComputed(() => Object.fromEntries(available.value.map(u => [u.key, max(u)])))
+const shorts = stableComputed(() => {
+  const c = current.value
+  return Object.fromEntries(available.value.map(u => [u.key, c ? RESOURCE_KEYS.filter(k => c[k] < u.cost[k]) : []]))
+})
+const hasStock = computed(() => !!current.value)
+
 function canRecruit(u: Unit) {
   const n = counts[u.key] ?? 0
-  return !busy.value && n >= 1 && n <= max(u)
+  return !busy.value && n >= 1 && n <= (maxes.value[u.key] ?? 0)
 }
 
 async function recruit(u: Unit) {
   const n = counts[u.key] ?? 0
   if (await act('/recruit', { method: 'POST', body: { unit: u.key, count: n } })) counts[u.key] = null
 }
-
-function cancel(order: QueuedRecruit) {
-  return act(`/recruit/${order.id}`, { method: 'DELETE' })
-}
-
-function isLast(order: QueuedRecruit) {
-  return !queue.value.some(o => Date.parse(o.finishesAt) > Date.parse(order.finishesAt))
-}
-
-function finishClock(order: QueuedRecruit) {
-  return new Date(Date.parse(order.finishesAt) - offset.value).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
-}
 </script>
 
 <template>
-  <section v-if="queue.length" class="queue">
-    <h2>{{ t('village.recruitQueue') }}</h2>
-    <ol>
-      <li v-for="order in queue" :key="order.id" class="queue-item">
-        <GameIcon :name="`unit.${order.unit}`" :size="24" />
-        <span>{{ t(`units.${order.unit}.name`) }} · {{ t('village.readyOf', { done: unitsReady(order, serverNow), count: order.count }) }}</span>
-        <strong v-if="unitsReady(order, serverNow) < order.count">{{ t('village.nextUnit', { time: formatDuration(secondsToNextUnit(order, serverNow)) }) }}</strong>
-        <small class="muted">{{ t('village.finishesAt', { time: finishClock(order) }) }}</small>
-        <button v-if="isLast(order)" type="button" class="secondary" :disabled="busy" @click="cancel(order)">{{ t('village.cancel') }}</button>
-      </li>
-    </ol>
-  </section>
+  <RecruitQueue :building="building" />
 
   <section v-if="available.length" class="recruit">
     <h2>{{ t('village.recruit') }}</h2>
@@ -95,7 +81,7 @@ function finishClock(order: QueuedRecruit) {
         <div class="unit-body">
           <h3>
             {{ t(`units.${u.key}.name`) }}
-            <small class="muted">{{ t('village.homeTotal', { home: homeNow(u), total: totalNow(u) }) }}</small>
+            <small class="muted">{{ t('village.homeTotal', { home: homes[u.key], total: totalNow(u) }) }}</small>
             <small v-if="u.techLevel > 1" class="tech">{{ t('village.techLevel', { level: u.techLevel }) }}</small>
           </h3>
           <p class="muted desc">{{ t(`units.${u.key}.description`) }}</p>
@@ -106,16 +92,16 @@ function finishClock(order: QueuedRecruit) {
             <span :title="t('village.stats.speed')">👣 {{ Math.round(u.minutesPerTile * 10) / 10 }}</span>
             <span :title="t('village.stats.carry')">🎒 {{ u.carry }}</span>
           </p>
-          <div v-if="current" class="cost">
-            <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < u.cost[key] }">
+          <div v-if="hasStock" class="cost">
+            <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: shorts[u.key]?.includes(key) }">
               <GameIcon :name="`resource.${key}`" :size="22" :label="t(`resources.${key}`)" /> {{ $n(u.cost[key]) }}
             </span>
             <span><GameIcon name="resource.population" :size="22" :label="t('village.population')" /> {{ u.population }}</span>
             <span>⏱ {{ formatDuration(Math.round((u.recruitMillis ?? 0) / 1000)) }}</span>
           </div>
           <form class="recruit-form" @submit.prevent="canRecruit(u) && recruit(u)">
-            <input v-model.number="counts[u.key]" type="number" min="1" :max="max(u)" inputmode="numeric" :aria-label="t(`units.${u.key}.name`)" />
-            <button type="button" class="link" :disabled="max(u) === 0" @click="counts[u.key] = max(u)">({{ max(u) }})</button>
+            <input v-model.number="counts[u.key]" type="number" min="1" :max="maxes[u.key] ?? 0" inputmode="numeric" :aria-label="t(`units.${u.key}.name`)" />
+            <button type="button" class="link" :disabled="!maxes[u.key]" @click="counts[u.key] = maxes[u.key] ?? 0">({{ maxes[u.key] ?? 0 }})</button>
             <button type="submit" :disabled="!canRecruit(u)">{{ t('village.recruit') }}</button>
           </form>
         </div>

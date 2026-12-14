@@ -33,7 +33,6 @@
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 * { box-sizing: border-box; }
 body {
@@ -42,7 +41,15 @@ body {
     radial-gradient(1200px 600px at 50% -10%, rgba(176, 102, 44, .35), transparent 70%),
     radial-gradient(900px 500px at 50% 110%, rgba(0, 0, 0, .55), transparent 70%),
     linear-gradient(#2c1d12, #1b120b);
-  background-attachment: fixed;
+}
+/* The backdrop stays put while the page scrolls. A fixed layer of its own instead of background-attachment: fixed,
+   which makes phones repaint the whole page on every scrolled frame. */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(176, 102, 44, .35), transparent 70%),
+    radial-gradient(900px 500px at 50% 110%, rgba(0, 0, 0, .55), transparent 70%),
+    linear-gradient(#2c1d12, #1b120b);
 }
 a { color: var(--accent); text-underline-offset: 2px; text-decoration-thickness: 1px; }
 a:hover { color: #b0361c; }
@@ -176,7 +183,7 @@ a.game-link:hover { text-decoration: underline; }
 }
 .queue { margin-bottom: 1rem; }
 .queue ol { list-style: none; padding: 0; margin: 0; display: grid; }
-.queue-item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .4rem 0; }
+.queue-item { font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .4rem 0; }
 .queue-item + .queue-item { border-top: 1px solid var(--line); }
 .village-meta { margin: .2rem 0 0; display: flex; gap: .75rem; flex-wrap: wrap; }
 .protection { color: var(--info); }
@@ -215,6 +222,8 @@ a.game-link:hover { text-decoration: underline; }
 }
 .game-dialog[open] { animation: dialog-in .18s ease-out; }
 .game-dialog::backdrop { background: rgba(20, 10, 0, .55); backdrop-filter: blur(3px); }
+/* Blurring the whole game behind a dialog is too heavy for phones: dim it only. */
+@media (max-width: 700px) { .game-dialog::backdrop { backdrop-filter: none; background: rgba(20, 10, 0, .62); } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 .dialog-head {
   position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: .5rem;

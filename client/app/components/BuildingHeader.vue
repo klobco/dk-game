@@ -3,6 +3,7 @@ import { RESOURCE_KEYS, canAfford } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
 import type { Building } from '~/utils/village'
 import { sceneKey } from '~/utils/scene'
+import { stableComputed } from '~/utils/stable'
 
 // Top of every building screen: picture, name, level and what it does. Buildings are built and upgraded
 // only from the Keep, so only the Keep screen passes `upgradable` and shows cost and button.
@@ -14,6 +15,14 @@ const { icon } = useSkin()
 
 const canUpgrade = computed(() =>
   !busy.value && !b.value.blockedBy && !!b.value.nextCost && !!current.value && canAfford(current.value, b.value.nextCost))
+
+// The stock grows every second; these change only when it crosses a cost, so the row does not re-render each tick.
+const short = stableComputed(() => {
+  const c = current.value
+  const cost = b.value.nextCost
+  return c && cost ? RESOURCE_KEYS.filter(k => c[k] < cost[k]) : []
+})
+const hasStock = computed(() => !!current.value)
 
 function upgrade() {
   return act('/build', { method: 'POST', body: { building: b.value.key } })
@@ -44,8 +53,8 @@ function upgrade() {
           </template>
         </i18n-t>
       </p>
-      <div v-else-if="current" class="cost">
-        <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: current[key] < b.nextCost[key] }">
+      <div v-else-if="hasStock" class="cost">
+        <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: short.includes(key) }">
           <GameIcon :name="`resource.${key}`" :size="22" :label="t(`resources.${key}`)" /> {{ $n(b.nextCost[key]) }}
         </span>
         <span>⏱ {{ formatDuration(b.nextBuildSeconds ?? 0) }}</span>
