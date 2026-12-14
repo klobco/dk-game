@@ -102,7 +102,7 @@ onMounted(load)
       <strong>{{ formatDuration(remaining) }}</strong>
       <small class="muted">{{ t('smithy.finishesAt', { time: finishClock(view.active.finishesAt) }) }}</small>
       <button type="button" class="secondary" :disabled="working" @click="cancel(view.active.id)">{{ t('smithy.cancel') }}</button>
-      <div class="progress"><span :style="{ width: `${progress}%` }" /></div>
+      <div class="progress"><span :style="{ transform: `scaleX(${progress / 100})` }" /></div>
     </div>
     <p v-else-if="view" class="muted">{{ t('smithy.none') }}</p>
 
@@ -151,7 +151,7 @@ onMounted(load)
 .smithy h2 { margin-bottom: .25rem; }
 .active { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem; margin: .5rem 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 .progress { flex-basis: 100%; height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
-.progress span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; border-radius: 999px; background: linear-gradient(90deg, #b83a20, #d9a441); }
+.progress span { display: block; height: 100%; width: 100%; transform-origin: left; transition: transform 1s linear; border-radius: 999px; background: linear-gradient(90deg, #b83a20, #d9a441); }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: .5rem; }
 .table th, .table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .name { display: flex; align-items: center; gap: .4rem; font-weight: 600; }

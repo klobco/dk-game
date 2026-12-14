@@ -118,7 +118,7 @@ function protectionEnd(iso: string) {
                 :title="`${t(`resources.${key}`)} · ${t('village.perHour', { amount: Math.round(village.productionPerHour[key]) })} · ${t('village.inStore', { amount: Math.floor(current[key]), capacity: village.storageCapacity })}`">
             <GameIcon :name="`resource.${key}`" :size="24" :label="t(`resources.${key}`)" />
             <span class="res-num">{{ Math.floor(current[key]).toLocaleString(locale) }}</span>
-            <span class="res-fill" :style="{ width: `${fill(key)}%` }" aria-hidden="true" />
+            <span class="res-fill" :style="{ transform: `scaleX(${fill(key) / 100})` }" aria-hidden="true" />
           </span>
           <span class="res store" :title="t('village.capacity', { amount: village.storageCapacity })">
             <GameIcon name="building.storehouse" :size="24" /> <span class="res-num">{{ village.storageCapacity.toLocaleString(locale) }}</span>
@@ -171,7 +171,6 @@ function protectionEnd(iso: string) {
   background: linear-gradient(rgba(138, 36, 18, .97), rgba(78, 18, 8, .97));
   border-bottom: 1px solid rgba(0, 0, 0, .55);
   box-shadow: inset 0 -1px 0 rgba(255, 210, 140, .16), 0 6px 18px rgba(0, 0, 0, .4);
-  backdrop-filter: blur(8px);
 }
 .top-buttons { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; padding: .45rem .6rem; }
 .top-btn {
@@ -211,7 +210,7 @@ function protectionEnd(iso: string) {
   position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1rem;
   background: #fffdf7; border: 1px solid var(--line); border-radius: 9px; padding: .2rem .6rem .3rem .3rem; box-shadow: var(--shadow-sm);
 }
-.res-fill { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #6f9a3c, #9cc45a); transition: width .6s; }
+.res-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; transform-origin: left; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #6f9a3c, #9cc45a); transition: transform .6s; }
 .res.full { color: var(--danger); border-color: rgba(176, 35, 26, .5); background: #fff6f2; }
 .res.full .res-fill { background: var(--danger); }
 .notice { margin: 0; padding: .55rem .85rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
@@ -230,7 +229,7 @@ function protectionEnd(iso: string) {
   .tab-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 3000; display: grid; grid-template-columns: repeat(5, 1fr);
     padding: .25rem .2rem calc(.25rem + env(safe-area-inset-bottom));
-    background: linear-gradient(rgba(110, 28, 12, .97), rgba(58, 13, 5, .98)); border-top: 1px solid rgba(255, 210, 140, .25); box-shadow: 0 -6px 18px rgba(0, 0, 0, .4); backdrop-filter: blur(8px);
+    background: linear-gradient(#6e1c0c, #3a0d05); border-top: 1px solid rgba(255, 210, 140, .25); box-shadow: 0 -6px 18px rgba(0, 0, 0, .4);
   }
   .tab {
     position: relative; display: grid; justify-items: center; gap: .1rem; padding: .25rem 0; min-height: 3.2rem;

@@ -7,6 +7,13 @@
 		reverse_proxy app:8080
 	}
 
+	# Built scripts and styles have a hash in their name: phones keep them. Skin pictures keep their names, so
+	# they are kept for an hour and then checked again.
+	@hashed path /_nuxt/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@skins path /skins/*
+	header @skins Cache-Control "public, max-age=3600"
+
 	handle {
 		root * /srv
 		try_files {path} /index.html

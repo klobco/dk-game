@@ -32,17 +32,18 @@ interface Spot {
   box: ReturnType<typeof spriteBox>
   state: 'built' | 'buildable' | 'locked'
   upgrading: boolean
-  countdown: string | null
   status: string
 }
+
+// The countdown ticks every second on its own, so the spots are not rebuilt with every tick.
+const countdown = computed(() =>
+  firstBuild.value ? formatDuration(secondsUntil(firstBuild.value.finishesAt, now.value, offset.value)) : null)
 
 const spots = computed<Spot[]>(() => {
   const v = village.value
   if (!v) return []
   return v.buildings.map((b) => {
     const upgrading = b.queuedLevel > b.level
-    const first = firstBuild.value?.building === b.key ? firstBuild.value : null
-    const countdown = first ? formatDuration(secondsUntil(first.finishesAt, now.value, offset.value)) : null
     const state: Spot['state'] = b.level > 0 ? 'built' : b.missingRequirements.length ? 'locked' : 'buildable'
     let status: string
     if (upgrading) status = t('scene.upgrading', { level: b.queuedLevel })
@@ -51,7 +52,7 @@ const spots = computed<Spot[]>(() => {
     else if (state === 'buildable') status = t('scene.canBuild')
     else if (!b.nextCost) status = t('village.maxed')
     else status = t('scene.open')
-    return { b, box: spriteBox(b.key, b.level, b.maxLevel), state, upgrading, countdown, status }
+    return { b, box: spriteBox(b.key, b.level, b.maxLevel), state, upgrading, status }
   }).sort((a, c) => a.box.z - c.box.z)
 })
 
@@ -105,7 +106,7 @@ onMounted(() => {
               </template>
               <template v-else-if="s.state === 'buildable' && !s.upgrading">+</template>
               <template v-else>{{ s.b.level }}<small v-if="s.upgrading">›{{ s.b.queuedLevel }}</small></template>
-              <span v-if="s.countdown" class="timer">{{ s.countdown }}</span>
+              <span v-if="countdown && firstBuild?.building === s.b.key" class="timer">{{ countdown }}</span>
             </span>
             <span class="name">{{ t(`buildings.${s.b.key}.name`) }}</span>
             <span class="tip" role="tooltip">
