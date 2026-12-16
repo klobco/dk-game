@@ -1,3 +1,4 @@
+import { takeEarly } from '~/utils/early'
 import { DEFAULT_SKIN, resolveIcon, type SkinManifest } from '~/utils/skin'
 
 /** Loads the player's skin manifest (and the default one as fallback) and resolves image keys to URLs. */
@@ -10,10 +11,12 @@ export function useSkin() {
     if (name in skins.value) return
     skins.value = { ...skins.value, [name]: undefined }
     try {
-      const manifest = await $fetch<SkinManifest>(`/skins/${name}/manifest.json`)
+      const url = `/skins/${name}/manifest.json`
+      const manifest = await (takeEarly<SkinManifest>(url) ?? $fetch<SkinManifest>(url))
       skins.value = { ...skins.value, [name]: manifest }
     } catch {
-      // A broken skin must never break the game: keys fall back to the default skin.
+      // A broken skin must never break the game: keys fall back to the default skin (or the "missing" picture).
+      skins.value = { ...skins.value, [name]: { name, icons: {} } }
     }
   }
 
@@ -26,5 +29,8 @@ export function useSkin() {
     return resolveIcon(key, skinName.value, skins.value)
   }
 
-  return { icon }
+  /** False until the manifests are in, so icons don't flash the "missing" picture (one extra request) first. */
+  const ready = computed(() => skins.value[DEFAULT_SKIN] !== undefined && skins.value[skinName.value] !== undefined)
+
+  return { icon, ready }
 }

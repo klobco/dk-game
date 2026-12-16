@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RESOURCE_KEYS } from '~/utils/resources'
 import { unitsReady } from '~/utils/recruit'
+import { stableComputed } from '~/utils/stable'
 
 // Village overview, laid out like the classic games: the village picture with armies on the way below it on the
 // left; production, units, active effects, tribe and notes in narrow boxes on the right. Every box folds away.
@@ -14,7 +15,8 @@ const tribe = computed(() => home.value?.tribe ?? null)
 
 const base = computed(() => `/village/${village.value?.id}`)
 
-const troops = computed(() => (village.value?.units ?? [])
+// Units finished in a recruit batch count at once; stable so the overview doesn't re-render every second.
+const troops = stableComputed(() => (village.value?.units ?? [])
   .map(u => ({
     key: u.key,
     count: u.home + (village.value?.recruitQueue ?? [])

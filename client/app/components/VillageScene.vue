@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { formatDuration } from '~/utils/format'
-import { secondsUntil } from '~/utils/time'
 import { SCENE_HEIGHT, SCENE_WIDTH, sceneKey, spriteBox, wallKind } from '~/utils/scene'
 import type { Building } from '~/utils/village'
 
 // The village as a picture: every building stands on its spot, grows with its level and opens its screen when
 // clicked. Level badges, scaffolding and a countdown show what is being built. All art comes from the skin.
 const { t } = useI18n()
-const { icon } = useSkin()
-const { village, now, offset } = useVillageState()
+const { icon: skinIcon, ready } = useSkin()
+// No picture until the skin is known, instead of the "missing" picture for a moment.
+const icon = (key: string) => (ready.value ? skinIcon(key) : undefined)
+const { village } = useVillageState()
 
 const base = computed(() => `/village/${village.value?.id}`)
 
@@ -35,9 +35,6 @@ interface Spot {
   status: string
 }
 
-// The countdown ticks every second on its own, so the spots are not rebuilt with every tick.
-const countdown = computed(() =>
-  firstBuild.value ? formatDuration(secondsUntil(firstBuild.value.finishesAt, now.value, offset.value)) : null)
 
 const spots = computed<Spot[]>(() => {
   const v = village.value
@@ -105,7 +102,7 @@ onMounted(() => {
               </template>
               <template v-else-if="s.state === 'buildable' && !s.upgrading">+</template>
               <template v-else>{{ s.b.level }}<small v-if="s.upgrading">›{{ s.b.queuedLevel }}</small></template>
-              <span v-if="countdown && firstBuild?.building === s.b.key" class="timer">{{ countdown }}</span>
+              <span v-if="firstBuild?.building === s.b.key" class="timer"><Countdown :to="firstBuild.finishesAt" /></span>
             </span>
             <span class="name">{{ t(`buildings.${s.b.key}.name`) }}</span>
             <span class="tip" role="tooltip">
