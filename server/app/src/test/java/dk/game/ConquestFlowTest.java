@@ -80,6 +80,14 @@ class ConquestFlowTest {
         give(a, UnitType.MARAUDER, 200);
         jdbc.update("update players set crowns_minted = 15 where id = ?", a.playerId());
         tx.executeWithoutResult(s -> villages.findById(b.villageId()).orElseThrow().addUnits(UnitType.SHIELDBEARER, 5));
+        // Buildings that need more people than its Granary feeds (as barbarian villages used to grow).
+        tx.executeWithoutResult(s -> {
+            Village v = villages.findById(b.villageId()).orElseThrow();
+            v.setLevel(BuildingType.GRANARY, 1);
+            v.setLevel(BuildingType.SAWMILL, 20);
+            v.setLevel(BuildingType.QUARRY, 20);
+            v.setLevel(BuildingType.MINE, 20);
+        });
         jdbc.update("insert into market_offers (world_id, village_id, sell_resource, sell_amount, buy_resource, "
                 + "buy_amount, lots, merchants_each) values (1, ?, 'TIMBER', 1000, 'STONE', 1000, 2, 1)", b.villageId());
 
@@ -92,6 +100,10 @@ class ConquestFlowTest {
         mvc.perform(get("/api/villages/" + b.villageId()).session(a.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.allegiance").value(25));
+        // The Granary was raised so the new owner starts within the population cap.
+        String taken = village(a, b.villageId());
+        assertThat(((Number) JsonPath.read(taken, "$.population.used")).longValue())
+                .isLessThanOrEqualTo(((Number) JsonPath.read(taken, "$.population.cap")).longValue());
         mvc.perform(get("/api/villages/" + b.villageId()).session(b.session())).andExpect(status().isNotFound());
         // B lost its only village: opening the world founds a new one.
         String me = mvc.perform(get("/api/worlds/1/me").session(b.session())).andExpect(status().isOk())
@@ -128,6 +140,11 @@ class ConquestFlowTest {
                         .content("{\"kind\":\"attack\",\"x\":" + x + ",\"y\":" + a.y() + ",\"units\":{\"envoy\":1}}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("envoy_too_far"));
+    }
+
+    private String village(P owner, long villageId) throws Exception {
+        return mvc.perform(get("/api/villages/" + villageId).session(owner.session())).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
     }
 
     private void give(P p, UnitType type, long count) {

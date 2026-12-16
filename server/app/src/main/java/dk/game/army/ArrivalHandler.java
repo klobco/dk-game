@@ -11,6 +11,7 @@ import dk.game.rules.ConquestRules;
 import dk.game.rules.GameConfig;
 import dk.game.rules.LootRules;
 import dk.game.rules.MapRules;
+import dk.game.rules.NpcRules;
 import dk.game.rules.Resources;
 import dk.game.rules.SiegeRules;
 import dk.game.rules.UnitType;
@@ -251,6 +252,7 @@ public class ArrivalHandler {
                 survivors.merge(UnitType.ENVOY, -1L, Long::sum);
                 survivors.values().removeIf(c -> c <= 0);
                 closeOffers(target);
+                fitGranary(target, config);
             } else {
                 target.setAllegiance(after, at);
             }
@@ -294,6 +296,19 @@ public class ArrivalHandler {
                     at, full);
         }
         return conquest != null && conquest.conquered();
+    }
+
+    /**
+     * A conquered village (barbarian ones grew at random) may hold more buildings than its Granary feeds: raise
+     * the Granary so the new owner starts within the population cap.
+     */
+    private static void fitGranary(Village village, GameConfig config) {
+        int granary = NpcRules.granaryToFit(config, village.getBuildings(), village.bonusDef(config),
+                config.populationOfUnits(village.getUnits()));
+        if (granary > village.level(BuildingType.GRANARY)) {
+            village.setLevel(BuildingType.GRANARY, granary);
+            village.setPoints(config.villagePoints(village.getBuildings()));
+        }
     }
 
     /** A conquered village's open offers close; their goods stay in the village for the new owner. */

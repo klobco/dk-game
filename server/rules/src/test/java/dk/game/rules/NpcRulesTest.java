@@ -25,6 +25,51 @@ class NpcRulesTest {
     }
 
     @Test
+    void neverGrowsBeyondWhatTheGranaryFeeds() {
+        for (long village = 1; village <= 20; village++) {
+            Map<BuildingType, Integer> levels = new HashMap<>(config.npc().buildings());
+            for (int step = 0; step < 300; step++) {
+                var grows = NpcRules.nextGrowth(config, levels, BonusDef.NONE, village * 7919L + step);
+                if (grows.isEmpty()) {
+                    break;
+                }
+                levels.merge(grows.get(), 1, Integer::sum);
+                assertThat(config.populationUsed(levels)).isLessThanOrEqualTo(config.populationCap(levels));
+            }
+        }
+    }
+
+    @Test
+    void growsTheGranaryFirstWhenAVillageIsAlreadyOverItsCap() {
+        Map<BuildingType, Integer> levels = new HashMap<>(config.npc().buildings());
+        levels.put(BuildingType.GRANARY, 1);
+        levels.put(BuildingType.SAWMILL, 20);
+        levels.put(BuildingType.QUARRY, 20);
+        levels.put(BuildingType.MINE, 20);
+        assertThat(config.populationUsed(levels)).isGreaterThan(config.populationCap(levels));
+        for (long seed = 0; seed < 50; seed++) {
+            assertThat(NpcRules.nextGrowth(config, levels, BonusDef.NONE, seed)).contains(BuildingType.GRANARY);
+        }
+    }
+
+    @Test
+    void granaryToFitRaisesTheGranaryOnlyAsFarAsNeeded() {
+        Map<BuildingType, Integer> levels = new HashMap<>(config.npc().buildings());
+        levels.put(BuildingType.GRANARY, 1);
+        levels.put(BuildingType.SAWMILL, 20);
+        levels.put(BuildingType.QUARRY, 20);
+        levels.put(BuildingType.MINE, 20);
+        int fit = NpcRules.granaryToFit(config, levels, BonusDef.NONE, 0);
+        assertThat(fit).isGreaterThan(1);
+        levels.put(BuildingType.GRANARY, fit);
+        assertThat(config.populationUsed(levels)).isLessThanOrEqualTo(config.populationCap(levels));
+        levels.put(BuildingType.GRANARY, fit - 1);
+        assertThat(config.populationUsed(levels)).isGreaterThan(config.populationCap(levels));
+        levels.put(BuildingType.GRANARY, fit + 3);
+        assertThat(NpcRules.granaryToFit(config, levels, BonusDef.NONE, 0)).isEqualTo(fit + 3);
+    }
+
+    @Test
     void stopsWhenEverythingIsAtMaximum() {
         Map<BuildingType, Integer> levels = new EnumMap<>(BuildingType.class);
         for (BuildingType b : BuildingType.values()) {

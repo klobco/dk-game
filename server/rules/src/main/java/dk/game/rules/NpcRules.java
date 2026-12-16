@@ -1,6 +1,7 @@
 package dk.game.rules;
 
 import java.time.Duration;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SplittableRandom;
@@ -16,9 +17,47 @@ public final class NpcRules {
      * random but repeatable: the same village at the same step always picks the same building.
      */
     public static Optional<BuildingType> nextGrowth(GameConfig config, Map<BuildingType, Integer> levels, long seed) {
+        return nextGrowth(config, levels, BonusDef.NONE, seed);
+    }
+
+    /**
+     * Like {@link #nextGrowth(GameConfig, Map, long)}, but only levels the Granary can feed: a building grows
+     * only when the population of all buildings after it still fits the population cap after it. When nothing
+     * else fits, the Granary grows (if it can).
+     */
+    public static Optional<BuildingType> nextGrowth(GameConfig config, Map<BuildingType, Integer> levels,
+            BonusDef bonus, long seed) {
+        Optional<BuildingType> pick = pick(config, levels, bonus, seed);
+        if (pick.isEmpty() && levels.getOrDefault(BuildingType.GRANARY, 0) < config.building(BuildingType.GRANARY).maxLevel()) {
+            return Optional.of(BuildingType.GRANARY);
+        }
+        return pick;
+    }
+
+    /**
+     * The lowest Granary level, at least the current one, at which the buildings plus {@code otherUsed}
+     * (units) fit the population cap; the top level when even that is not enough.
+     */
+    public static int granaryToFit(GameConfig config, Map<BuildingType, Integer> levels, BonusDef bonus, long otherUsed) {
+        Map<BuildingType, Integer> after = new EnumMap<>(BuildingType.class);
+        after.putAll(levels);
+        int level = levels.getOrDefault(BuildingType.GRANARY, 0);
+        int max = config.building(BuildingType.GRANARY).maxLevel();
+        while (level < max) {
+            after.put(BuildingType.GRANARY, level);
+            if (config.populationUsed(after) + otherUsed <= config.populationCap(after, bonus)) {
+                break;
+            }
+            level++;
+        }
+        return level;
+    }
+
+    private static Optional<BuildingType> pick(GameConfig config, Map<BuildingType, Integer> levels, BonusDef bonus,
+            long seed) {
         int total = 0;
         for (Map.Entry<BuildingType, Integer> w : config.npc().growthWeights().entrySet()) {
-            if (canGrow(config, levels, w.getKey())) {
+            if (canGrow(config, levels, bonus, w.getKey())) {
                 total += Math.max(0, w.getValue());
             }
         }
@@ -27,7 +66,7 @@ public final class NpcRules {
         }
         int pick = new SplittableRandom(seed).nextInt(total);
         for (Map.Entry<BuildingType, Integer> w : config.npc().growthWeights().entrySet()) {
-            if (!canGrow(config, levels, w.getKey())) {
+            if (!canGrow(config, levels, bonus, w.getKey())) {
                 continue;
             }
             pick -= Math.max(0, w.getValue());
@@ -50,7 +89,15 @@ public final class NpcRules {
         return Duration.ofMillis(Math.max(Duration.ofMinutes(1).toMillis(), millis));
     }
 
-    private static boolean canGrow(GameConfig config, Map<BuildingType, Integer> levels, BuildingType type) {
-        return levels.getOrDefault(type, 0) < config.building(type).maxLevel();
+    private static boolean canGrow(GameConfig config, Map<BuildingType, Integer> levels, BonusDef bonus,
+            BuildingType type) {
+        int next = levels.getOrDefault(type, 0) + 1;
+        if (next > config.building(type).maxLevel()) {
+            return false;
+        }
+        Map<BuildingType, Integer> after = new EnumMap<>(BuildingType.class);
+        after.putAll(levels);
+        after.put(type, next);
+        return config.populationUsed(after) <= config.populationCap(after, bonus);
     }
 }
