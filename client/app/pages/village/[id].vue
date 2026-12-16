@@ -3,6 +3,7 @@ import { RESOURCE_KEYS } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
 import { secondsUntil } from '~/utils/time'
 import { BUILDING_ORDER } from '~/utils/village'
+import { continent } from '~/utils/map'
 
 // The game shell: menus, village bar and resource bar stay; only the screen inside changes.
 definePageMeta({ layout: 'game' })
@@ -29,6 +30,31 @@ onBeforeUnmount(state.stop)
 watch(() => route.params.id, () => state.load())
 
 const base = computed(() => `/village/${route.params.id}`)
+
+// The player's villages in this world, for the previous / next arrows beside the village name. Loaded once per
+// world (a conquest or a new village shows after the next visit to the world list).
+const ownVillages = useState<number[] | null>('own-villages', () => null)
+watch(() => village.value?.worldId, async (worldId) => {
+  if (!worldId || ownVillages.value?.includes(village.value!.id)) return
+  try {
+    const me = await api<{ villages: { id: number }[] }>(`/api/worlds/${worldId}/me`)
+    ownVillages.value = me.villages.map(v => v.id)
+  } catch {
+    ownVillages.value = null
+  }
+}, { immediate: true })
+/** The same screen in the previous (-1) or next (+1) own village, wrapping around. */
+function otherVillage(step: number): string | null {
+  const ids = ownVillages.value
+  const id = Number(route.params.id)
+  if (!ids || ids.length < 2) return null
+  const i = ids.indexOf(id)
+  if (i < 0) return null
+  const next = ids[(i + step + ids.length) % ids.length]
+  return route.fullPath.replace(`/village/${id}`, `/village/${next}`)
+}
+const prevVillage = computed(() => otherVillage(-1))
+const nextVillage = computed(() => otherVillage(1))
 
 const builtBuildings = computed(() => {
   const v = village.value
@@ -107,8 +133,12 @@ function protectionEnd(iso: string) {
       </nav>
 
       <div class="village-bar">
+        <span v-if="prevVillage" class="switch">
+          <NuxtLink :to="prevVillage" class="arrow" :aria-label="t('overview.prevVillage')" :title="t('overview.prevVillage')">◀</NuxtLink>
+          <NuxtLink :to="nextVillage!" class="arrow" :aria-label="t('overview.nextVillage')" :title="t('overview.nextVillage')">▶</NuxtLink>
+        </span>
         <NuxtLink :to="base" class="village-name">
-          <strong>{{ village.name }}</strong> <span class="coords">{{ t('village.coords', { x: village.x, y: village.y }) }}</span>
+          <strong>{{ village.name }}</strong> <span class="coords">{{ t('village.coords', { x: village.x, y: village.y }) }} {{ t('map.hover.continent', { n: continent(village.x, village.y) }) }}</span>
           <small class="muted">{{ t('map.points', { points: village.points }) }}</small>
           <small class="cap-phone muted">{{ t('village.capacity', { amount: village.storageCapacity.toLocaleString(locale) }) }}</small>
           <small v-if="village.allegiance < 100" class="allegiance" :title="t('village.allegiance')">⚑ {{ village.allegiance }}</small>
@@ -200,7 +230,13 @@ function protectionEnd(iso: string) {
 .building-menu a:hover { background: rgba(255, 250, 230, .7); color: var(--accent); }
 .building-menu a.active { background: var(--panel); color: #1f1408; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .village-bar { display: flex; flex-wrap: wrap; gap: .3rem .8rem; justify-content: space-between; align-items: center; padding: .2rem .3rem .2rem .7rem; background: linear-gradient(#f6e7c2, #e9d3a0); }
-.village-name { color: var(--ink); text-decoration: none; display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; font-size: .95rem; }
+.switch { display: inline-flex; gap: 1px; margin-right: -.4rem; }
+.arrow {
+  display: grid; place-items: center; width: 1.3rem; height: 1.3rem; font-size: .7rem; text-decoration: none; color: #fff3d6;
+  background: linear-gradient(#a3301a, #6d1a0a); border: 1px solid #3a0d04; border-radius: 2px;
+}
+.arrow:hover { color: #fff; background: linear-gradient(#b83a20, #7c1f10); }
+.village-name { margin-right: auto; color: var(--ink); text-decoration: none; display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; font-size: .95rem; }
 .village-name:hover { color: var(--accent); }
 .village-name strong { font-size: 1rem; }
 .coords { font-weight: 700; color: var(--ink); }

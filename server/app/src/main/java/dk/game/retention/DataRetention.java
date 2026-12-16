@@ -24,6 +24,7 @@ public class DataRetention {
 
     /** Deleted in this order, so nothing still points at a deleted row. */
     private static final List<String> WORLD_TABLES = List.of(
+            "delete from village_notes where player_id in (select id from players where world_id = ?)",
             "delete from reports where world_id = ?",
             "delete from conversations where world_id = ?",
             "delete from market_offers where world_id = ?",

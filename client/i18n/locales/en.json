@@ -261,7 +261,8 @@
     "relation_invalid": "Unknown relation.",
     "relation_not_found": "This relation no longer exists.",
     "request_not_found": "This offer no longer exists.",
-    "invalid_suggest_kind": "Unknown suggestion type"
+    "invalid_suggest_kind": "Unknown suggestion type",
+    "notes_too_long": "Notes can be at most 5,000 characters long."
   },
   "fields": {
     "required": "Required",
@@ -1022,5 +1023,31 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "close": "Close"
+  },
+  "overview": {
+    "incoming": "Incoming troops",
+    "own": "Your troops",
+    "arrivals": "Arrivals ({n})",
+    "commands": "Own commands ({n})",
+    "arrivalTime": "Arrival time",
+    "arrivesIn": "Arrives in",
+    "units": "Units",
+    "recruit": "recruit",
+    "noUnits": "No units in the village.",
+    "effects": "Active effects",
+    "noEffects": "none",
+    "allegiance": "Allegiance {n}%",
+    "tribe": "Tribe",
+    "noTribe": "none",
+    "notes": "Notes",
+    "editNotes": "edit",
+    "notesPlaceholder": "Your notes on this village…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "points": "{name} ({points} points)",
+    "prevVillage": "Previous village",
+    "nextVillage": "Next village"
   }
 }
