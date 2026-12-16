@@ -89,10 +89,10 @@ function noise(x: number, y: number, cell: number, salt: number): number {
 }
 
 export function scenery(x: number, y: number): Scenery {
-  const wood = noise(x, y, 5, 1) * 0.65 + noise(x, y, 2, 2) * 0.35
+  const wood = noise(x, y, 6, 1) * 0.7 + noise(x, y, 2, 2) * 0.3
   const r = hash(x, y)
-  if (wood > 0.68 && r < 0.85) return 'forest'
-  if (wood > 0.58 && r < 0.3) return 'grove'
+  if (wood > 0.62 && r < 0.94) return 'forest'
+  if (wood > 0.54 && r < 0.35) return 'grove'
   if (r < 0.02) return 'grove'
   if (r > 0.99) return 'lake'
   if (r > 0.98) return 'rocks'
@@ -127,7 +127,7 @@ export const PICTURE_SCALE = 1.5
 
 /** Tile width for a map viewport of this width (CSS pixels). */
 export function tileWidthFor(viewportWidth: number): number {
-  return viewportWidth < 500 ? 48 : 56
+  return viewportWidth < 500 ? 42 : 54
 }
 
 // The main map loads villages in square blocks so panning only fetches what comes into view.

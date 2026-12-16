@@ -261,7 +261,8 @@
     "relation_invalid": "Neznámy vzťah.",
     "relation_not_found": "Tento vzťah už neexistuje.",
     "request_not_found": "Táto ponuka už neexistuje.",
-    "invalid_suggest_kind": "Neznámy druh návrhu"
+    "invalid_suggest_kind": "Neznámy druh návrhu",
+    "notes_too_long": "Poznámky môžu mať najviac 5 000 znakov."
   },
   "fields": {
     "required": "Povinné",
@@ -1022,5 +1023,31 @@
     "confirm": "Potvrdiť",
     "cancel": "Zrušiť",
     "close": "Zavrieť"
+  },
+  "overview": {
+    "incoming": "Prichádzajúce vojsko",
+    "own": "Tvoje vojsko",
+    "arrivals": "Príchody ({n})",
+    "commands": "Vlastné rozkazy ({n})",
+    "arrivalTime": "Čas príchodu",
+    "arrivesIn": "Príde o",
+    "units": "Jednotky",
+    "recruit": "verbovať",
+    "noUnits": "V dedine nie sú žiadne jednotky.",
+    "effects": "Aktívne účinky",
+    "noEffects": "žiadne",
+    "allegiance": "Oddanosť {n} %",
+    "tribe": "Kmeň",
+    "noTribe": "žiadny",
+    "notes": "Poznámky",
+    "editNotes": "upraviť",
+    "notesPlaceholder": "Tvoje poznámky k tejto dedine…",
+    "save": "Uložiť",
+    "cancel": "Zrušiť",
+    "collapse": "Zbaliť",
+    "expand": "Rozbaliť",
+    "points": "{name} ({points} bodov)",
+    "prevVillage": "Predchádzajúca dedina",
+    "nextVillage": "Ďalšia dedina"
   }
 }

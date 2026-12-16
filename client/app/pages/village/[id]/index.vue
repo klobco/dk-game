@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { RESOURCE_KEYS } from '~/utils/resources'
-import { stableComputed } from '~/utils/stable'
 import { unitsReady } from '~/utils/recruit'
+import { stableComputed } from '~/utils/stable'
 
-// Village overview: the village picture (clickable buildings) with armies on the way below it,
-// plus production, troops and the build queue beside it.
-const { t } = useI18n()
-const { village, serverNow } = useVillageState()
+// Village overview, laid out like the classic games: the village picture with armies on the way below it on the
+// left; production, units, active effects, tribe and notes in narrow boxes on the right. Every box folds away.
+const { t, locale } = useI18n()
+const { village, offset, serverNow } = useVillageState()
 
 const { bonusText } = useBonuses(() => village.value?.worldId)
+const { home, load: loadTribe } = useTribe()
+onMounted(() => { if (!home.value) loadTribe() })
+const tribe = computed(() => home.value?.tribe ?? null)
 
 const base = computed(() => `/village/${village.value?.id}`)
 
@@ -22,7 +25,20 @@ const troops = stableComputed(() => (village.value?.units ?? [])
   }))
   .filter(u => u.count > 0))
 
-const queue = computed(() => village.value?.buildQueue ?? [])
+// "recruit" opens the barracks once there is one, otherwise the Keep, where it is built.
+const recruitTo = computed(() => {
+  const built = village.value?.buildings.some(b => b.key === 'barracks' && b.level > 0)
+  return `${base.value}/building/${built ? 'barracks' : 'keep'}`
+})
+
+const hasEffects = computed(() => {
+  const v = village.value
+  return !!v && (!!v.bonus || !!v.protectedUntil || v.allegiance < 100)
+})
+
+function protectionEnd(iso: string) {
+  return new Date(Date.parse(iso) - offset.value).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' })
+}
 </script>
 
 <template>
@@ -32,52 +48,70 @@ const queue = computed(() => village.value?.buildQueue ?? [])
       <TroopMovementsBox />
     </div>
 
-    <aside class="panels">
-      <section class="panel">
-        <h3>{{ t('village.production') }}</h3>
-        <p v-for="key in RESOURCE_KEYS" :key="key" class="row">
-          <GameIcon :name="`resource.${key}`" :size="24" /> {{ t(`resources.${key}`) }}
-          <strong>{{ t('village.perHour', { amount: Math.round(village.productionPerHour[key]) }) }}</strong>
-        </p>
-        <p v-if="village.bonus" class="bonus-line">★ {{ t('village.bonus') }}: {{ bonusText(village.bonus) }}</p>
-      </section>
+    <aside class="side-col">
+      <OverviewBox id="production" :title="t('village.production')">
+        <table class="rows">
+          <tbody>
+            <tr v-for="key in RESOURCE_KEYS" :key="key">
+              <td class="ico"><GameIcon :name="`resource.${key}`" :size="18" /></td>
+              <td>{{ t(`resources.${key}`) }}</td>
+              <td class="num">{{ t('village.perHour', { amount: $n(Math.round(village.productionPerHour[key])) }) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </OverviewBox>
 
-      <section class="panel">
-        <h3>{{ t('village.troops') }}</h3>
-        <p v-if="!troops.length" class="muted">{{ t('village.noTroops') }}</p>
-        <p v-for="u in troops" :key="u.key" class="row">
-          <GameIcon :name="`unit.${u.key}`" :size="24" /> {{ t(`units.${u.key}.name`) }} <strong>{{ u.count }}</strong>
-        </p>
-        <NuxtLink :to="`${base}/troops`">» {{ t('army.sendTroops') }}</NuxtLink>
-      </section>
+      <OverviewBox id="units" :title="t('overview.units')">
+        <table class="rows">
+          <tbody>
+            <tr v-for="u in troops" :key="u.key">
+              <td class="ico"><GameIcon :name="`unit.${u.key}`" :size="18" /></td>
+              <td><strong>{{ $n(u.count) }}</strong> {{ t(`units.${u.key}.name`) }}</td>
+            </tr>
+            <tr v-if="!troops.length"><td class="muted empty" colspan="2">{{ t('overview.noUnits') }}</td></tr>
+          </tbody>
+        </table>
+        <NuxtLink :to="recruitTo" class="more">» {{ t('overview.recruit') }}</NuxtLink>
+      </OverviewBox>
 
-      <section class="panel">
-        <h3>{{ t('village.queue') }}</h3>
-        <p v-if="!queue.length" class="muted">{{ t('village.queueEmpty') }}</p>
-        <p v-for="(o, i) in queue" :key="o.id" class="row queue-row">
-          <GameIcon :name="`building.${o.building}`" :size="24" />
-          <span>{{ t(`buildings.${o.building}.name`) }} <small class="muted">{{ t('village.level', { level: o.targetLevel }) }}</small></span>
-          <strong v-if="i === 0"><Countdown :to="o.finishesAt" /></strong>
-          <strong v-else class="muted">{{ t('village.inLine') }}</strong>
-        </p>
-        <NuxtLink :to="`${base}/building/keep`">» {{ t(`buildings.keep.name`) }}</NuxtLink>
-      </section>
+      <OverviewBox id="effects" :title="t('overview.effects')">
+        <table class="rows">
+          <tbody>
+            <tr v-if="village.bonus"><td class="ico">★</td><td class="bonus-line">{{ bonusText(village.bonus) }}</td></tr>
+            <tr v-if="village.protectedUntil"><td class="ico">🛡</td><td>{{ t('village.protectedUntil', { date: protectionEnd(village.protectedUntil) }) }}</td></tr>
+            <tr v-if="village.allegiance < 100"><td class="ico">⚑</td><td class="warn">{{ t('overview.allegiance', { n: Math.floor(village.allegiance) }) }}</td></tr>
+            <tr v-if="!hasEffects"><td class="muted empty" colspan="2">{{ t('overview.noEffects') }}</td></tr>
+          </tbody>
+        </table>
+      </OverviewBox>
 
+      <OverviewBox id="tribe" :title="t('overview.tribe')">
+        <p class="line">
+          <template v-if="tribe">
+            <TribeLink :tag="tribe.tag" :id="tribe.id" /> {{ tribe.name }}
+          </template>
+          <span v-else class="muted">{{ t('overview.noTribe') }}</span>
+        </p>
+      </OverviewBox>
+
+      <VillageNotesBox :village-id="village.id" />
     </aside>
   </div>
 </template>
 
 <style scoped>
-.bonus-line { margin: .4rem 0 0; color: #7a5200; font-weight: 700; }
-.overview { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
+/* Two columns like the classic overview: a wide one with the village, a narrow one with the boxes. */
+.overview { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr) 15.5rem; align-items: start; }
 @media (max-width: 820px) { .overview { grid-template-columns: 1fr; } }
-.main-col { display: grid; gap: .8rem; min-width: 0; }
-.panels { display: grid; gap: .6rem; }
-.panel { padding: 0 .85rem .6rem; }
-.panel h3 { font-size: 1.02rem; margin: 0 -.85rem .45rem; padding: .5rem .85rem; background: var(--head); border-bottom: 1px solid var(--line); }
-.panel p { margin: 0; padding: .32rem 0; }
-.panel .row + .row, .panel .row + .bonus-line { border-top: 1px solid var(--line); }
-.panel > a { display: inline-block; margin-top: .3rem; }
-.row { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
-.row strong { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.main-col, .side-col { display: grid; gap: .5rem; min-width: 0; }
+.rows { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.rows td { padding: .2rem .35rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.rows tr:last-child td { border-bottom: 0; }
+.rows .ico { width: 1.5rem; text-align: center; padding-right: 0; }
+.rows .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rows .empty { font-style: italic; }
+.more { display: block; padding: .15rem .45rem .25rem; border-top: 1px solid var(--line); font-weight: 700; text-decoration: none; font-size: .88rem; }
+.line { margin: 0; padding: .25rem .5rem; font-size: .88rem; }
+.bonus-line { color: #7a5200; font-weight: 700; }
+.warn { color: var(--danger); font-weight: 700; }
 </style>

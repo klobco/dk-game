@@ -2,6 +2,7 @@
 import { RESOURCE_KEYS } from '~/utils/resources'
 import { stableComputed } from '~/utils/stable'
 import { BUILDING_ORDER } from '~/utils/village'
+import { continent } from '~/utils/map'
 
 // The game shell: menus, village bar and resource bar stay; only the screen inside changes.
 definePageMeta({ layout: 'game' })
@@ -30,6 +31,31 @@ onBeforeUnmount(state.stop)
 watch(() => route.params.id, () => state.load())
 
 const base = computed(() => `/village/${route.params.id}`)
+
+// The player's villages in this world, for the previous / next arrows beside the village name. Loaded once per
+// world (a conquest or a new village shows after the next visit to the world list).
+const ownVillages = useState<number[] | null>('own-villages', () => null)
+watch(() => village.value?.worldId, async (worldId) => {
+  if (!worldId || ownVillages.value?.includes(village.value!.id)) return
+  try {
+    const me = await api<{ villages: { id: number }[] }>(`/api/worlds/${worldId}/me`)
+    ownVillages.value = me.villages.map(v => v.id)
+  } catch {
+    ownVillages.value = null
+  }
+}, { immediate: true })
+/** The same screen in the previous (-1) or next (+1) own village, wrapping around. */
+function otherVillage(step: number): string | null {
+  const ids = ownVillages.value
+  const id = Number(route.params.id)
+  if (!ids || ids.length < 2) return null
+  const i = ids.indexOf(id)
+  if (i < 0) return null
+  const next = ids[(i + step + ids.length) % ids.length]
+  return route.fullPath.replace(`/village/${id}`, `/village/${next}`)
+}
+const prevVillage = computed(() => otherVillage(-1))
+const nextVillage = computed(() => otherVillage(1))
 
 const builtBuildings = computed(() => {
   const v = village.value
@@ -104,8 +130,16 @@ const protectionEnd = computed(() => {
       </nav>
 
       <div class="village-bar">
+        <span v-if="prevVillage" class="switch">
+          <NuxtLink :to="prevVillage" class="arrow" :aria-label="t('overview.prevVillage')" :title="t('overview.prevVillage')">◀</NuxtLink>
+          <NuxtLink :to="nextVillage!" class="arrow" :aria-label="t('overview.nextVillage')" :title="t('overview.nextVillage')">▶</NuxtLink>
+        </span>
         <NuxtLink :to="base" class="village-name">
-          <strong>{{ village.name }}</strong> <span class="coords">{{ t('village.coords', { x: village.x, y: village.y }) }}</span>
+          <span class="village-chip">
+            <GameIcon name="village.default" :size="18" />
+            <strong class="vname">{{ village.name }}</strong>
+            <span class="coords">{{ t('village.coords', { x: village.x, y: village.y }) }} {{ t('map.hover.continent', { n: continent(village.x, village.y) }) }}</span>
+          </span>
           <small class="muted">{{ t('map.points', { points: village.points }) }}</small>
           <small class="cap-phone muted">{{ t('village.capacity', { amount: village.storageCapacity.toLocaleString(locale) }) }}</small>
           <small v-if="village.allegiance < 100" class="allegiance" :title="t('village.allegiance')">⚑ {{ village.allegiance }}</small>
@@ -165,58 +199,72 @@ const protectionEnd = computed(() => {
 </template>
 
 <style scoped>
-.game { display: grid; gap: .7rem; align-content: start; }
+.game { display: grid; gap: .45rem; align-content: start; }
+/* Deep red bar along the top, its buttons set off by thin dark grooves like carved wood. */
 .top-bar {
   position: sticky; top: 0; z-index: 3000;
-  background: linear-gradient(rgba(138, 36, 18, .97), rgba(78, 18, 8, .97));
-  border-bottom: 1px solid rgba(0, 0, 0, .55);
-  box-shadow: inset 0 -1px 0 rgba(255, 210, 140, .16), 0 6px 18px rgba(0, 0, 0, .4);
+  background: linear-gradient(#9c2a14, #6d1a0a 60%, #561307);
+  border-bottom: 2px solid #2e0c03;
+  box-shadow: inset 0 -1px 0 rgba(255, 200, 120, .25), 0 2px 6px rgba(40, 10, 0, .45);
 }
-.top-buttons { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; padding: .45rem .6rem; }
+.top-buttons { display: flex; flex-wrap: wrap; justify-content: center; padding: 0 .4rem; }
 .top-btn {
-  position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .38rem .85rem .38rem .6rem; flex: none;
-  color: #f6e3bd; text-decoration: none; font-weight: 700; font-size: .95rem; letter-spacing: .01em;
-  background: transparent; border: 1px solid transparent; border-radius: 10px;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, .5); transition: background .15s, border-color .15s, color .15s, transform .08s;
+  position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .42rem .8rem; flex: none;
+  color: #f6e3bd; text-decoration: none; font-weight: 700; font-size: .9rem; letter-spacing: .01em;
+  border-left: 1px solid rgba(255, 210, 150, .16); border-right: 1px solid rgba(0, 0, 0, .35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .6); transition: background .12s, color .12s;
 }
-.top-btn:hover { background: rgba(255, 225, 170, .1); border-color: rgba(255, 225, 170, .18); color: #fff6e0; }
-.top-btn:active { transform: translateY(1px); }
-.top-btn.active {
-  background: linear-gradient(rgba(255, 228, 170, .26), rgba(255, 228, 170, .12)); border-color: rgba(245, 214, 138, .55); color: #fff8e6;
-  box-shadow: inset 0 1px 0 rgba(255, 240, 200, .3), 0 2px 8px rgba(0, 0, 0, .25);
-}
+.top-btn:first-child { border-left-color: rgba(0, 0, 0, .35); }
+.top-btn:hover { background: rgba(255, 220, 160, .12); color: #fff6e0; }
+.top-btn.active { background: linear-gradient(rgba(0, 0, 0, .28), rgba(0, 0, 0, .12)); color: #ffe9b0; box-shadow: inset 0 -2px 0 var(--gold); }
 .top-btn.alert { border-color: rgba(255, 138, 106, .7); }
 .count { min-width: 1.3rem; padding: 0 .38rem; border-radius: 1rem; background: var(--gold); color: #3a1206; font-size: .76rem; line-height: 1.3rem; text-align: center; text-shadow: none; font-weight: 800; }
 .alert .count { background: #e5452f; color: #fff; }
-.game-frame { width: 100%; max-width: 1200px; margin: 0 auto; padding: .25rem .75rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; align-content: start; }
+.game-frame { width: 100%; max-width: 1100px; margin: 0 auto; padding: .1rem .6rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem; align-content: start; }
 .building-menu, .village-bar, .notice {
-  background: rgba(252, 245, 230, .96); border: 1px solid rgba(107, 68, 34, .35); border-radius: 12px;
-  box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(0, 0, 0, .28);
+  background: var(--panel); border: 1px solid var(--frame); border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px rgba(255, 250, 230, .6), var(--shadow);
 }
-.building-menu { display: flex; flex-wrap: wrap; gap: .15rem; white-space: nowrap; padding: .3rem; }
+/* The quick bar of built buildings: a parchment strip of small icon links. */
+.building-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .1rem; white-space: nowrap; padding: .15rem .3rem; background: linear-gradient(#f6e7c2, #e9d3a0); }
 .building-menu a {
-  display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .65rem .32rem .45rem; border-radius: 8px;
-  text-decoration: none; font-weight: 700; flex: none; color: #4a2c14; font-size: .92rem; transition: background .12s, color .12s;
+  display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .5rem .22rem .35rem; border-radius: 3px;
+  text-decoration: none; font-weight: 700; flex: none; color: #4d2a0a; font-size: .86rem; transition: background .12s, color .12s;
 }
-.building-menu a:hover { background: var(--tint); color: var(--accent); }
-.building-menu a.active { background: linear-gradient(#a3301a, #7c1f10); color: #fff4dc; box-shadow: inset 0 1px 0 rgba(255, 220, 180, .3), 0 2px 6px rgba(124, 31, 16, .3); }
-.village-bar { display: flex; flex-wrap: wrap; gap: .4rem .8rem; justify-content: space-between; align-items: center; padding: .45rem .5rem .45rem .8rem; }
-.village-name { color: var(--ink); text-decoration: none; display: flex; gap: .45rem; align-items: baseline; flex-wrap: wrap; font-size: 1.05rem; }
-.village-name:hover { color: var(--accent); }
-.village-name strong { font-family: var(--display-font); font-size: 1.3rem; }
-.coords { font-weight: 700; color: var(--muted); }
-.resource-strip { display: flex; flex-wrap: wrap; gap: .35rem; }
+.building-menu a:hover { background: rgba(255, 250, 230, .7); color: var(--accent); }
+.building-menu a.active { background: var(--panel); color: #1f1408; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.village-bar { display: flex; flex-wrap: wrap; gap: .3rem .8rem; justify-content: space-between; align-items: center; padding: .2rem .3rem .2rem .7rem; background: linear-gradient(#f6e7c2, #e9d3a0); }
+.switch { display: inline-flex; gap: 1px; margin-right: -.4rem; }
+.arrow {
+  display: grid; place-items: center; width: 1.3rem; height: 1.3rem; font-size: .7rem; text-decoration: none; color: #fff3d6;
+  background: linear-gradient(#a3301a, #6d1a0a); border: 1px solid #3a0d04; border-radius: 2px;
+}
+.arrow:hover { color: #fff; background: linear-gradient(#b83a20, #7c1f10); }
+/* The village name reads as a link to the village overview: link colour, a small village icon, underline on hover. */
+.village-name { margin-right: auto; color: var(--ink); text-decoration: none; display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; font-size: .95rem; }
+.village-name { align-items: center; }
+/* The village name, coordinates and continent sit in one framed chip, like a button. */
+.village-chip {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .12rem .55rem .12rem .35rem;
+  background: linear-gradient(#fffaf0, #f0dcaa); border: 1px solid var(--frame); border-radius: 3px;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(40, 20, 0, .25); transition: background .12s;
+}
+.village-name:hover .village-chip { background: linear-gradient(#fff, #f6e6bd); border-color: var(--accent); }
+.vname { color: var(--accent); font-size: 1rem; }
+.coords { font-weight: 700; color: #4d2a0a; }
+.resource-strip { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; }
 .res {
-  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1rem;
-  background: #fffdf7; border: 1px solid var(--line); border-radius: 9px; padding: .2rem .6rem .3rem .3rem; box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9rem;
+  background: var(--panel); border-right: 1px solid var(--line); padding: .14rem .55rem .2rem .3rem;
 }
-.res-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; transform-origin: left; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #6f9a3c, #9cc45a); transition: transform .6s; }
-.res.full { color: var(--danger); border-color: rgba(176, 35, 26, .5); background: #fff6f2; }
+.res:last-child { border-right: 0; }
+.res-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; transform-origin: left; background: #7a9a3c; transition: transform .6s; }
+.res.full { color: var(--danger); background: #fbe9dc; }
 .res.full .res-fill { background: var(--danger); }
-.notice { margin: 0; padding: .55rem .85rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.notice { margin: 0; padding: .3rem .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .9rem; }
 .notice.danger { border-color: rgba(176, 35, 26, .6); background: #fbe6de; color: var(--danger); font-weight: 700; }
 .screen { min-height: 12rem; }
-.server-time { text-align: right; font-size: .8rem; margin: 0; color: #cdb68c; font-variant-numeric: tabular-nums; }
+.server-time { text-align: right; font-size: .78rem; margin: 0; color: #5a3a17; font-variant-numeric: tabular-nums; }
 .allegiance { color: var(--danger); font-weight: 700; margin-left: .3rem; }
 .cap-phone { display: none; }
 
@@ -229,7 +277,7 @@ const protectionEnd = computed(() => {
   .tab-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 3000; display: grid; grid-template-columns: repeat(5, 1fr);
     padding: .25rem .2rem calc(.25rem + env(safe-area-inset-bottom));
-    background: linear-gradient(#6e1c0c, #3a0d05); border-top: 1px solid rgba(255, 210, 140, .25); box-shadow: 0 -6px 18px rgba(0, 0, 0, .4);
+    background: linear-gradient(#8e2512, #561307); border-top: 2px solid #2e0c03; box-shadow: 0 -2px 6px rgba(40, 10, 0, .4);
   }
   .tab {
     position: relative; display: grid; justify-items: center; gap: .1rem; padding: .25rem 0; min-height: 3.2rem;
@@ -269,7 +317,7 @@ const protectionEnd = computed(() => {
   .village-bar { padding: .35rem .4rem; }
   .notice { padding: .4rem .6rem; font-size: .85rem; gap: .2rem .5rem; }
   .village-name { font-size: .95rem; }
-  .resource-strip { display: grid; grid-template-columns: repeat(3, 1fr) auto; width: 100%; gap: .25rem; }
+  .resource-strip { display: grid; grid-template-columns: repeat(3, 1fr) auto; width: 100%; gap: 0; }
   .res { font-size: .85rem; padding: .1rem .3rem .2rem .15rem; gap: .2rem; justify-content: center; }
   .res :deep(img) { width: 20px; height: 20px; }
   .res.store { display: none; }

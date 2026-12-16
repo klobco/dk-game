@@ -25,16 +25,13 @@ function kindClass(m: MovementView) {
 
 <template>
   <div v-if="sections.length || selected" class="moves-stack">
-    <section v-for="s in sections" :key="s.key" class="moves panel" :class="{ alarm: s.alarm }">
-      <h3 class="moves-head">
-        {{ t(`movement.tab.${s.key}`) }} <span class="count">{{ s.rows.length }}</span>
-      </h3>
+    <OverviewBox v-for="s in sections" :id="`moves-${s.key}`" :key="s.key" :title="t(`overview.${s.key}`)" class="moves" :class="{ alarm: s.alarm }">
       <table class="moves-table">
         <thead>
           <tr>
-            <th>{{ t('movement.command') }}</th>
-            <th>{{ t('movement.arrival') }}</th>
-            <th class="in">{{ t('movement.in') }}</th>
+            <th>{{ t(s.key === 'incoming' ? 'overview.arrivals' : 'overview.commands', { n: s.rows.length }) }}</th>
+            <th>{{ t('overview.arrivalTime') }}</th>
+            <th class="in">{{ t('overview.arrivesIn') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -49,37 +46,32 @@ function kindClass(m: MovementView) {
           </tr>
         </tbody>
       </table>
-    </section>
+    </OverviewBox>
     <MovementDialog v-if="selected" :movement="selected" @close="selectedId = null" />
   </div>
 </template>
 
 <style scoped>
-.moves-stack { display: grid; gap: .8rem; }
-.moves { padding: 0 .85rem .3rem; overflow: hidden; }
-.moves-head {
-  display: flex; align-items: center; gap: .45rem; font-size: 1.02rem;
-  margin: 0 -.85rem .1rem; padding: .5rem .85rem; background: var(--head); border-bottom: 1px solid var(--line);
-}
-.count { display: inline-block; min-width: 1.4rem; padding: 0 .35rem; border-radius: 1rem; background: var(--line); font-size: .8rem; text-align: center; font-family: var(--body-font); }
-.alarm .count { background: var(--danger); color: #fff; }
-.alarm .moves-head { box-shadow: inset 3px 0 0 var(--danger); }
-.moves-table { width: 100%; border-collapse: separate; border-spacing: 0; }
-.moves-table th { text-align: left; font-size: .75rem; padding: .35rem .3rem; border-bottom: 1px solid var(--line); }
-.moves-table td { padding: .5rem .3rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.moves-stack { display: grid; gap: .5rem; }
+.alarm :deep(.ov-head) { box-shadow: inset 3px 0 0 var(--danger); }
+.alarm :deep(.ov-head h3) { color: var(--danger); }
+.moves-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.moves-table th { text-align: left; padding: .2rem .4rem; background: var(--panel-2); border-bottom: 1px solid var(--line-strong); font-size: .82rem; }
+.moves-table td { padding: .22rem .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.moves-table tbody tr:nth-child(even) { background: var(--row-alt); }
 .moves-table tr:last-child td { border-bottom: 0; }
 .in { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .when { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.row-link { text-align: left; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: .4rem; }
-.dot { flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--line); }
+.row-link { text-align: left; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: .35rem; }
+.dot { flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: var(--line); }
 .attack .dot { background: var(--accent); }
 .incoming.attack .dot { background: var(--danger); }
 .support .dot { background: #3f6a3a; }
 .return .dot { background: #3f5f8a; }
 @media (max-width: 520px) {
   .moves-table thead { display: none; }
-  .moves-table tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--line); padding: .2rem 0; }
-  .moves-table td { border: 0; padding: .05rem .3rem; }
+  .moves-table tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--line); padding: .15rem 0; }
+  .moves-table td { border: 0; padding: .05rem .4rem; }
   .moves-table td:first-child { grid-column: 1 / -1; }
 }
 </style>

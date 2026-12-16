@@ -163,8 +163,8 @@ function up() {
   max-width: 303px;
   aspect-ratio: 1;
   margin: 0 auto;
-  border: 3px solid #6b4a2b;
-  border-radius: 4px;
+  border: 2px solid var(--frame);
+  border-radius: 2px;
   cursor: crosshair;
   touch-action: none;
 }
