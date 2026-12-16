@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { formatDuration } from '~/utils/format'
-import { secondsUntil } from '~/utils/time'
+import { stableComputed } from '~/utils/stable'
 import { splitMovements } from '~/utils/movements'
 import type { MovementView } from '~/utils/army'
 
@@ -17,6 +16,11 @@ const sections = computed(() => (['incoming', 'own'] as const)
 const selectedId = ref<number | null>(null)
 // The dialog follows the live list, so it closes by itself when the army arrives.
 const selected = computed(() => village.value?.movements.find(m => m.id === selectedId.value) ?? null)
+
+// Arrival times only change when the day turns; stable, so the box doesn't re-render every second
+// (the countdowns tick on their own in <Countdown>).
+const arrivals = stableComputed(() => Object.fromEntries(
+  (village.value?.movements ?? []).map(m => [m.id, arrival(m.arrivesAt, now.value, offset.value)])))
 
 function kindClass(m: MovementView) {
   return m.direction === 'returning' ? 'return' : m.kind
@@ -41,8 +45,8 @@ function kindClass(m: MovementView) {
                 <span class="dot" :title="t(`army.kind.${kindClass(m)}`)" />{{ label(m) }}
               </button>
             </td>
-            <td class="when">{{ arrival(m.arrivesAt, now, offset) }}</td>
-            <td class="in">{{ formatDuration(secondsUntil(m.arrivesAt, now, offset)) }}</td>
+            <td class="when">{{ arrivals[m.id] }}</td>
+            <td class="in"><Countdown :to="m.arrivesAt" /></td>
           </tr>
         </tbody>
       </table>
