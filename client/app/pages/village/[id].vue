@@ -138,7 +138,11 @@ function protectionEnd(iso: string) {
           <NuxtLink :to="nextVillage!" class="arrow" :aria-label="t('overview.nextVillage')" :title="t('overview.nextVillage')">▶</NuxtLink>
         </span>
         <NuxtLink :to="base" class="village-name">
-          <strong class="vname"><GameIcon name="village.default" :size="18" />{{ village.name }}</strong> <span class="coords">{{ t('village.coords', { x: village.x, y: village.y }) }} {{ t('map.hover.continent', { n: continent(village.x, village.y) }) }}</span>
+          <span class="village-chip">
+            <GameIcon name="village.default" :size="18" />
+            <strong class="vname">{{ village.name }}</strong>
+            <span class="coords">{{ t('village.coords', { x: village.x, y: village.y }) }} {{ t('map.hover.continent', { n: continent(village.x, village.y) }) }}</span>
+          </span>
           <small class="muted">{{ t('map.points', { points: village.points }) }}</small>
           <small class="cap-phone muted">{{ t('village.capacity', { amount: village.storageCapacity.toLocaleString(locale) }) }}</small>
           <small v-if="village.allegiance < 100" class="allegiance" :title="t('village.allegiance')">⚑ {{ village.allegiance }}</small>
@@ -238,9 +242,16 @@ function protectionEnd(iso: string) {
 .arrow:hover { color: #fff; background: linear-gradient(#b83a20, #7c1f10); }
 /* The village name reads as a link to the village overview: link colour, a small village icon, underline on hover. */
 .village-name { margin-right: auto; color: var(--ink); text-decoration: none; display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; font-size: .95rem; }
-.village-name .vname { display: inline-flex; align-items: center; gap: .3rem; color: var(--accent); font-size: 1rem; text-decoration: underline; text-decoration-color: rgba(122, 42, 12, .35); text-underline-offset: 3px; }
-.village-name:hover .vname { color: #a8410f; text-decoration-color: currentColor; }
-.coords { font-weight: 700; color: var(--accent); }
+.village-name { align-items: center; }
+/* The village name, coordinates and continent sit in one framed chip, like a button. */
+.village-chip {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .12rem .55rem .12rem .35rem;
+  background: linear-gradient(#fffaf0, #f0dcaa); border: 1px solid var(--frame); border-radius: 3px;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(40, 20, 0, .25); transition: background .12s;
+}
+.village-name:hover .village-chip { background: linear-gradient(#fff, #f6e6bd); border-color: var(--accent); }
+.vname { color: var(--accent); font-size: 1rem; }
+.coords { font-weight: 700; color: #4d2a0a; }
 .resource-strip { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; }
 .res {
   position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9rem;
