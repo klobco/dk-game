@@ -258,7 +258,7 @@ const protectionEnd = computed(() => {
   background: var(--panel); border-right: 1px solid var(--line); padding: .14rem .55rem .2rem .3rem;
 }
 .res:last-child { border-right: 0; }
-.res-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; transform-origin: left; background: #7a9a3c; transition: transform .6s; }
+.res-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; transform-origin: left; background: #7a9a3c; }
 .res.full { color: var(--danger); background: #fbe9dc; }
 .res.full .res-fill { background: var(--danger); }
 .notice { margin: 0; padding: .3rem .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .9rem; }
