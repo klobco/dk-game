@@ -527,9 +527,9 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
   gap: .2rem;
   align-items: center;
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: .2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: .15rem;
 }
 .pan { padding: 0; min-height: 1.4rem; background: transparent; color: var(--muted); border: none; font-size: .85rem; }
 .pan:hover { color: var(--ink); }
@@ -549,9 +549,8 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
   height: min(62vh, 540px);
   min-height: 300px;
   background: #2b3a1c;
-  border: 3px solid #6b4a2b;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, .25);
+  border: 2px solid var(--frame);
+  border-radius: 2px;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -679,10 +678,10 @@ const LEGEND: VillageKind[] = ['current', 'own', 'tribe', 'ally', 'nap', 'enemy'
 
 .hint { font-size: .85rem; margin: .35rem 0; text-align: center; }
 .legend-star { color: #ffd75a; text-shadow: 0 0 2px #000; }
-.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: .5rem .75rem; margin: .5rem 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: .9rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: .5rem .75rem; margin: .5rem 0; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: .85rem; }
 .swatch { display: inline-block; width: .9rem; height: .9rem; border: 1px solid rgba(0, 0, 0, .5); border-radius: 2px; vertical-align: middle; }
 .side-col { display: grid; gap: .5rem; align-content: start; }
-.bar { margin: .5rem 0 0; padding: .25rem .5rem; background: var(--head); border-bottom: 1px solid var(--line); font-size: 1rem; }
+.bar { margin: .5rem 0 0; padding: .2rem .5rem; background: var(--head); border: 1px solid var(--line-strong); font-family: var(--body-font); font-size: .92rem; }
 .jump { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .jump input { width: 4.5rem; }
 .home { justify-self: start; }

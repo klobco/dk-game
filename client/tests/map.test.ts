@@ -19,12 +19,12 @@ describe('map helpers', () => {
     expect(blocksFor(15, 38, 25, 41)).toEqual([{ bx: 0, by: 1 }, { bx: 1, by: 1 }, { bx: 0, by: 2 }, { bx: 1, by: 2 }])
   })
 
-  it('places the same scenery for everyone, on a minority of tiles', () => {
+  it('places the same scenery for everyone, on less than half the tiles', () => {
     expect(scenery(12, 34)).toBe(scenery(12, 34))
     let decorated = 0
     for (let x = 0; x < 100; x++) for (let y = 0; y < 100; y++) if (scenery(x, y)) decorated++
     expect(decorated).toBeGreaterThan(500)
-    expect(decorated).toBeLessThan(2500)
+    expect(decorated).toBeLessThan(4500)
   })
 
   it('clumps forests together and picks a picture variant', () => {

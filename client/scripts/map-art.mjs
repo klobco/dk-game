@@ -22,14 +22,15 @@ const pts = list => list.map(([x, y]) => `${f(x)},${f(y)}`).join(' ')
 const poly = (list, fill, extra = '') => `<polygon points="${pts(list)}" fill="${fill}" ${extra}/>`
 
 const W = 210, H = 150
-const VILLAGE_SCALE = 1.3
+// Small villages are drawn larger than big ones, so every village fills about two thirds of its tile.
+const VILLAGE_SCALE = [1.75, 1.55, 1.35, 1.2, 1.08, 1.0, 0.97]
 const CX = 105, CY = 75
 
 const C = {
   outline: '#26180a',
-  ground: '#5f731e', groundDark: '#53661a', groundLight: '#6c8125',
-  forestFloor: '#4c5c1a',
-  pine: '#36592c', pineDark: '#264420', pineLight: '#4f7538',
+  ground: '#5f731e', groundDark: '#52661a', groundLight: '#6b8024',
+  forestFloor: '#3a4d14',
+  pine: '#223d1b', pineDark: '#142a10', pineLight: '#35562a',
   trunk: '#3d2a14',
   water: '#2c4f7c', waterDeep: '#213e66', waterLight: '#5d82ad', shore: '#8f8a4c',
   stone: '#a7a394', stoneSide: '#7c786b', stoneTop: '#c9c5b6', stoneDark: '#57544b',
@@ -38,16 +39,16 @@ const C = {
 // Player villages: warm thatch and timber. Unowned villages: the same shapes, weathered grey.
 const PALETTES = {
   player: {
-    clearing: '#9c9452', clearingEdge: '#7d7a3c', path: '#b2a866',
+    clearing: '#8f9a4a', clearingEdge: '#5d5a2a', path: '#b7aa6a',
     roof: '#d98a2b', roofDark: '#a35f17', roofRed: '#b9472a', roofRedDark: '#80301b',
     wall: '#ead9aa', wallSide: '#bda877',
-    timber: '#7a4520', timberDark: '#4d2a10', timberLight: '#a2643a',
+    timber: '#6b3a1a', timberDark: '#3f220c', timberLight: '#93592f',
     stone: '#b8b2a2', stoneSide: '#8c8676', stoneTop: '#d8d3c4', stoneDark: '#615c50',
     field: '#c9a94a', fieldLine: '#9a7c2c', flag: '#e0b83a',
   },
   // Light stone and pale earth with dark edges, so unowned villages stand out from the meadow too.
   barbarian: {
-    clearing: '#c4bc93', clearingEdge: '#4f4c36', path: '#d8d1ab',
+    clearing: '#93995a', clearingEdge: '#6a6c3c', path: '#a9a777',
     roof: '#d2cdc2', roofDark: '#8f897d', roofRed: '#c4bcb0', roofRedDark: '#857d72',
     wall: '#ece8de', wallSide: '#b3ad9f',
     timber: '#6e685e', timberDark: '#2e2b26', timberLight: '#9a9488',
@@ -110,7 +111,7 @@ function ground() {
   let grain = ''
   for (let i = 0; i < 1400; i++) {
     const x = rnd() * GW, y = rnd() * GH
-    const c = rnd() < 0.5 ? '#4c5e17' : '#768a2c'
+    const c = rnd() < 0.5 ? '#4f6217' : '#72872a'
     grain += wrap(x, y, 3, (px, py) => `<path d="M${f(px)} ${f(py)}v-2.2" stroke="${c}" stroke-width="1.1" opacity=".55"/>`)
   }
   g += grain
@@ -142,17 +143,18 @@ const drawTrees = trees => trees.sort((a, b) => a[1] - b[1]).map(([x, y, s]) => 
 function forest(variant) {
   seed = 101 + variant * 37
   const trees = []
-  const rows = 5, cols = 8
+  // Rows of trees from the top edge of the tile to a little below it, packed so the ground hardly shows.
+  const rows = 6, cols = 9
   for (let r = 0; r < rows; r++) {
     for (let i = 0; i < cols; i++) {
-      if (rnd() < 0.35) continue
-      const x = 30 + (i + (r % 2) * 0.5) * (150 / cols) + (rnd() - 0.5) * 12
-      const y = 44 + r * 21 + (rnd() - 0.5) * 10
-      trees.push([x, y, 0.75 + rnd() * 0.3])
+      if (rnd() < 0.1) continue
+      const x = 30 + (i + (r % 2) * 0.5) * (150 / cols) + (rnd() - 0.5) * 9
+      const y = 40 + r * 17.5 + (rnd() - 0.5) * 8
+      trees.push([x, y, 0.72 + rnd() * 0.28])
     }
   }
   seed = 131 + variant * 19
-  let g = `<path d="${blob(CX, CY + 4, 78, 50, 0.18, 18)}" fill="${C.forestFloor}" opacity=".3" filter="url(#soft)"/>`
+  let g = `<path d="${blob(CX, CY + 6, 76, 52, 0.16, 18)}" fill="${C.forestFloor}" opacity=".55" filter="url(#soft)"/>`
   g += drawTrees(trees)
   return svg(g)
 }
@@ -277,8 +279,8 @@ function ringWall(cx, cy, rx, ry, kind, P) {
         `<path d="${d}" stroke="${P.timberLight}" stroke-width="1.2" fill="none" stroke-dasharray="3 2" stroke-linecap="round"/>`
     }
     if (kind === 'palisade') {
-      return `<path d="${d}" stroke="${P.timberDark}" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.5)"/>` +
-        `<path d="${d}" stroke="${P.timber}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+      return `<path d="${d}" stroke="${P.timberDark}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.2)"/>` +
+        `<path d="${d}" stroke="${P.timber}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
         `<path d="${d}" stroke="${P.timberLight}" stroke-width="1.6" fill="none" stroke-dasharray="1.6 1.6" transform="translate(0 -1.4)"/>`
     }
     return `<path d="${d}" stroke="${P.stoneDark}" stroke-width="8" fill="none" stroke-linejoin="round" transform="translate(0 2)"/>` +
@@ -308,20 +310,24 @@ function village(tier, P) {
   const T = TIERS[tier]
   const cx = CX, cy = CY + 4
   let g = `<ellipse cx="${cx + 3}" cy="${cy + 4}" rx="${T.clearing[0] + 6}" ry="${T.clearing[1] + 5}" fill="#0c1404" opacity=".3" filter="url(#soft)"/>`
-  g += `<path d="${blob(cx, cy, T.clearing[0], T.clearing[1], 0.12)}" fill="${P.clearing}" stroke="${P.clearingEdge}" stroke-width="1.6"/>`
+  // Unowned villages are loose huts on trampled ground: a faint patch and no fence until they have stone walls.
+  const wild = P === PALETTES.barbarian
+  g += wild
+    ? `<path d="${blob(cx, cy, T.clearing[0], T.clearing[1], 0.2)}" fill="${P.clearing}" opacity=".5" filter="url(#soft)"/>`
+    : `<path d="${blob(cx, cy, T.clearing[0], T.clearing[1], 0.12)}" fill="${P.clearing}" stroke="${P.clearingEdge}" stroke-width="1.6"/>`
   g += `<path d="M${cx} ${cy + T.clearing[1] + 2} q-3 ${-T.clearing[1] * 0.6} 0 ${-T.clearing[1] - 2}" stroke="${P.path}" stroke-width="3.5" fill="none" opacity=".85"/>`
   for (const [dx, dy] of T.fields ?? []) {
     g += `<g transform="translate(${cx + dx} ${cy + dy}) skewX(-18)"><rect x="-6" y="-4" width="12" height="8" fill="${P.field}" stroke="${P.fieldLine}" stroke-width=".6"/>` +
       `<path d="M-6 -1.5h12M-6 1.5h12" stroke="${P.fieldLine}" stroke-width=".6"/></g>`
   }
-  const wall = T.wall ? ringWall(cx, cy, T.wall[1], T.wall[2], T.wall[0], P) : null
+  const wall = T.wall && !(wild && T.wall[0] !== 'stone') ? ringWall(cx, cy, T.wall[1], T.wall[2], T.wall[0], P) : null
   if (wall) g += wall.back
   const items = []
   for (const [dx, dy, w] of T.houses) items.push([cy + dy, house(cx + dx, cy + dy, w, P, rnd() < (T.red ?? 0))])
   if (T.hall) items.push([cy + T.hall[1], hall(cx + T.hall[0], cy + T.hall[1], T.hall[2], P, T.hall[3])])
   if (T.keep) items.push([cy + T.keep[1], tower(cx + T.keep[0], cy + T.keep[1], T.keep[2], T.keep[3], P, { flag: T.keep[4] })])
   const frontLimit = cy + (T.wall?.[2] ?? 99) - 4
-  const towers = (T.towers ?? []).map(([dx, dy, rad, h, stone = true]) => [cy + dy, tower(cx + dx, cy + dy, rad, h, P, { stone, cone: true })])
+  const towers = (wild && !wall ? [] : T.towers ?? []).map(([dx, dy, rad, h, stone = true]) => [cy + dy, tower(cx + dx, cy + dy, rad, h, P, { stone, cone: true })])
   items.push(...towers.filter(([y]) => y <= frontLimit))
   items.sort((a, b) => a[0] - b[0])
   for (const [, s] of items) g += s
@@ -330,7 +336,7 @@ function village(tier, P) {
   // A few trees around open villages, like in a clearing at the edge of a wood.
   g += drawTrees((T.trees ?? []).map(([dx, dy]) => [cx + dx, cy + dy, 0.75 + rnd() * 0.2]))
   // Drawn a little larger than the shapes above, so even a small village is easy to spot and to click.
-  return svg(`<g transform="translate(${cx} ${cy}) scale(${VILLAGE_SCALE}) translate(${-cx} ${-cy})">${g}</g>`)
+  return svg(`<g transform="translate(${cx} ${cy}) scale(${VILLAGE_SCALE[tier]}) translate(${-cx} ${-cy})">${g}</g>`)
 }
 
 writeFileSync(join(OUT, 'ground.svg'), ground())
