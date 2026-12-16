@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { RESOURCE_KEYS } from '~/utils/resources'
-import { formatDuration } from '~/utils/format'
-import { secondsUntil } from '~/utils/time'
+import { stableComputed } from '~/utils/stable'
 import { unitsReady } from '~/utils/recruit'
 
 // Village overview: the village picture (clickable buildings) with armies on the way below it,
 // plus production, troops and the build queue beside it.
 const { t } = useI18n()
-const { village, now, offset, serverNow } = useVillageState()
+const { village, serverNow } = useVillageState()
 
 const { bonusText } = useBonuses(() => village.value?.worldId)
 
 const base = computed(() => `/village/${village.value?.id}`)
 
-const troops = computed(() => (village.value?.units ?? [])
+// Units finished in a recruit batch count at once; stable so the overview doesn't re-render every second.
+const troops = stableComputed(() => (village.value?.units ?? [])
   .map(u => ({
     key: u.key,
     count: u.home + (village.value?.recruitQueue ?? [])
@@ -57,7 +57,7 @@ const queue = computed(() => village.value?.buildQueue ?? [])
         <p v-for="(o, i) in queue" :key="o.id" class="row queue-row">
           <GameIcon :name="`building.${o.building}`" :size="24" />
           <span>{{ t(`buildings.${o.building}.name`) }} <small class="muted">{{ t('village.level', { level: o.targetLevel }) }}</small></span>
-          <strong v-if="i === 0">{{ formatDuration(secondsUntil(o.finishesAt, now, offset)) }}</strong>
+          <strong v-if="i === 0"><Countdown :to="o.finishesAt" /></strong>
           <strong v-else class="muted">{{ t('village.inLine') }}</strong>
         </p>
         <NuxtLink :to="`${base}/building/keep`">» {{ t(`buildings.keep.name`) }}</NuxtLink>

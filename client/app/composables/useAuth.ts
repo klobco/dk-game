@@ -1,3 +1,5 @@
+import { takeEarly } from '~/utils/early'
+
 export interface Me {
   id: number
   email: string
@@ -25,7 +27,7 @@ export function useAuth() {
   async function load() {
     if (checked.value) return me.value
     try {
-      me.value = await api<Me>('/api/me')
+      me.value = await (takeEarly<Me>('/api/me') ?? api<Me>('/api/me'))
       await applyAccountLocale(me.value)
     } catch {
       me.value = null

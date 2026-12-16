@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { RESOURCE_KEYS } from '~/utils/resources'
-import { formatDuration } from '~/utils/format'
-import { secondsUntil } from '~/utils/time'
+import { stableComputed } from '~/utils/stable'
 import { BUILDING_ORDER } from '~/utils/village'
 
 // The game shell: menus, village bar and resource bar stay; only the screen inside changes.
@@ -11,13 +10,15 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const state = createVillageState(() => route.params.id as string)
 provide(VILLAGE_STATE, state)
-const { village, current, error, actionError, now, offset, serverNow } = state
+const { village, current, error, actionError, offset } = state
 
 onMounted(state.start)
 
 // On phones the building menu is one row that scrolls sideways: keep the open building in view.
 const buildingMenu = ref<HTMLElement | null>(null)
 function revealActiveBuilding() {
+  // Measuring the menu forces the browser to lay out the page at once; only building screens have an active item.
+  if (!route.path.includes('/building/')) return
   const nav = buildingMenu.value
   const a = nav?.querySelector<HTMLElement>('a.active')
   if (!nav || !a || nav.scrollWidth <= nav.clientWidth) return
@@ -41,10 +42,6 @@ const builtBuildings = computed(() => {
 const incomingAttacks = computed(() =>
   (village.value?.movements ?? []).filter(m => m.direction === 'incoming' && m.kind === 'attack'))
 
-const firstAttackIn = computed(() => {
-  const first = incomingAttacks.value[0]
-  return first ? secondsUntil(first.arrivesAt, now.value, offset.value) : 0
-})
 
 // The main menu, shared by the top bar (desktop) and the bottom tab bar (phone).
 const menu = computed(() => {
@@ -73,24 +70,24 @@ function isActive(m: { to: string; exact?: boolean }) {
   return m.exact ? route.path === m.to || route.path === `${m.to}/` : route.path.startsWith(m.to)
 }
 
-/** How full the storehouse is for one resource, 0 to 100. */
-function fill(key: 'timber' | 'stone' | 'ore') {
+// The shell itself never reads the per-second clock (now, current) in its template: the ticking parts are the
+// small components ResourceAmount, ResourceFill, Countdown and ServerClock. Otherwise menus, building list and
+// resource bar would all re-render every second, which made scrolling stutter on slower phones.
+const fullStores = stableComputed(() => {
   const v = village.value
   const c = current.value
-  if (!v || !c || v.storageCapacity <= 0) return 0
-  return Math.min(100, (c[key] / v.storageCapacity) * 100)
-}
+  return v && c ? RESOURCE_KEYS.filter(key => c[key] >= v.storageCapacity) : []
+})
 
-const serverClock = computed(() => new Date(serverNow.value).toLocaleTimeString(locale.value))
-
-function protectionEnd(iso: string) {
-  return new Date(Date.parse(iso) - offset.value).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' })
-}
+const protectionEnd = computed(() => {
+  const iso = village.value?.protectedUntil
+  return iso ? new Date(Date.parse(iso) - offset.value).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' }) : ''
+})
 </script>
 
 <template>
   <FormErrors :error="error" />
-  <div v-if="village && current" class="game">
+  <div v-if="village" class="game">
     <nav class="top-bar" :aria-label="t('game.menu')">
       <div class="top-buttons">
         <NuxtLink v-for="m in menu" :key="m.key" :to="m.to" class="top-btn" :class="{ active: isActive(m), alert: m.key === 'troops' && m.count }">
@@ -114,11 +111,11 @@ function protectionEnd(iso: string) {
           <small v-if="village.allegiance < 100" class="allegiance" :title="t('village.allegiance')">⚑ {{ village.allegiance }}</small>
         </NuxtLink>
         <div class="resource-strip">
-          <span v-for="key in RESOURCE_KEYS" :key="key" class="res" :class="{ full: current[key] >= village.storageCapacity }"
-                :title="`${t(`resources.${key}`)} · ${t('village.perHour', { amount: Math.round(village.productionPerHour[key]) })} · ${t('village.inStore', { amount: Math.floor(current[key]), capacity: village.storageCapacity })}`">
+          <span v-for="key in RESOURCE_KEYS" :key="key" class="res" :class="{ full: fullStores.includes(key) }"
+                :title="`${t(`resources.${key}`)} · ${t('village.perHour', { amount: Math.round(village.productionPerHour[key]) })}`">
             <GameIcon :name="`resource.${key}`" :size="24" :label="t(`resources.${key}`)" />
-            <span class="res-num">{{ Math.floor(current[key]).toLocaleString(locale) }}</span>
-            <span class="res-fill" :style="{ transform: `scaleX(${fill(key) / 100})` }" aria-hidden="true" />
+            <ResourceAmount :res="key" class="res-num" />
+            <ResourceFill :res="key" class="res-fill" />
           </span>
           <span class="res store" :title="t('village.capacity', { amount: village.storageCapacity })">
             <GameIcon name="building.storehouse" :size="24" /> <span class="res-num">{{ village.storageCapacity.toLocaleString(locale) }}</span>
@@ -131,17 +128,20 @@ function protectionEnd(iso: string) {
       </div>
 
       <p v-if="incomingAttacks.length" class="notice danger">
-        ⚔ {{ t('game.incomingAttacks', { n: incomingAttacks.length, time: formatDuration(firstAttackIn) }) }}
+        ⚔ <i18n-t keypath="game.incomingAttacks" tag="span">
+          <template #n>{{ incomingAttacks.length }}</template>
+          <template #time><Countdown :to="incomingAttacks[0]!.arrivesAt" /></template>
+        </i18n-t>
         <NuxtLink :to="`${base}/troops`">{{ t('game.show') }}</NuxtLink>
       </p>
-      <p v-if="village.protectedUntil" class="notice">🛡 {{ t('village.protectedUntil', { date: protectionEnd(village.protectedUntil) }) }}</p>
+      <p v-if="village.protectedUntil" class="notice">🛡 {{ t('village.protectedUntil', { date: protectionEnd }) }}</p>
 
       <FormErrors :error="actionError" />
 
       <section class="card screen">
         <NuxtPage :page-key="(r: any) => r.fullPath" />
       </section>
-      <p class="server-time">{{ t('game.serverTime', { time: serverClock }) }}</p>
+      <ServerClock class="server-time" />
     </div>
 
     <nav class="tab-bar" :aria-label="t('game.menu')">

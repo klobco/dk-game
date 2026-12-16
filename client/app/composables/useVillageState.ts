@@ -1,5 +1,6 @@
 import { ApiError } from '~/composables/useApi'
 import type { InjectionKey } from 'vue'
+import { takeEarly } from '~/utils/early'
 import { resourcesAfter } from '~/utils/resources'
 import { secondsUntil, serverOffsetMs } from '~/utils/time'
 import type { VillageView } from '~/utils/village'
@@ -26,7 +27,8 @@ export function createVillageState(villageId: () => string | number) {
 
   async function load() {
     try {
-      show(await api<VillageView>(`/api/villages/${villageId()}`))
+      const path = `/api/villages/${villageId()}`
+      show(await (takeEarly<VillageView>(path) ?? api<VillageView>(path)))
       error.value = null
     } catch (e) {
       error.value = e
