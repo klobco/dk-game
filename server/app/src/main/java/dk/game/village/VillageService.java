@@ -164,7 +164,8 @@ public class VillageService {
             Instant at = village.getGrowsAt();
             produceUntil(village, world, config, at);
             Optional<BuildingType> grows = village.getPoints() >= world.getNpcMaxPoints() ? Optional.empty()
-                    : NpcRules.nextGrowth(config, village.getBuildings(), village.getId() * 7919L + at.getEpochSecond());
+                    : NpcRules.nextGrowth(config, village.getBuildings(), village.bonusDef(config),
+                            village.getId() * 7919L + at.getEpochSecond());
             if (grows.isEmpty()) {
                 village.setGrowsAt(null);
                 return;
