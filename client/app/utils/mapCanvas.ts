@@ -233,7 +233,7 @@ export class MapRenderer {
     }
 
     // Owner dots and bonus stars on top, only for this chunk's own tiles.
-    const r = Math.max(3, Math.round(tw / 14))
+    const r = Math.max(2.5, Math.round(tw / 18))
     for (let y = y0; y < y0 + CHUNK; y++) {
       for (let x = x0; x < x0 + CHUNK; x++) {
         const v = this.villages.get(`${x}:${y}`)
@@ -245,11 +245,11 @@ export class MapRenderer {
         ctx.arc(px + r + 3, py + r + 2, r, 0, Math.PI * 2)
         ctx.fillStyle = MAP_COLOURS[kind]
         ctx.fill()
-        ctx.lineWidth = 1.2
+        ctx.lineWidth = 1
         ctx.strokeStyle = 'rgba(10, 8, 4, .9)'
         ctx.stroke()
         if (v.bonus) {
-          ctx.font = `700 ${Math.round(th * 0.4)}px sans-serif`
+          ctx.font = `700 ${Math.round(th * 0.32)}px sans-serif`
           ctx.textAlign = 'right'
           ctx.textBaseline = 'top'
           ctx.lineWidth = 3
@@ -302,24 +302,32 @@ export class MapRenderer {
 
   private drawAxes(ox: number, oy: number) {
     const { ctx, w, h, tw, th } = this
-    ctx.fillStyle = 'rgba(28, 22, 10, .5)'
+    // Numbers straight on the land with a dark outline, over a faint shade along the two edges.
+    ctx.fillStyle = 'rgba(20, 26, 6, .28)'
     ctx.fillRect(0, 0, AXIS_LEFT, h - AXIS_BOTTOM)
     ctx.fillRect(0, h - AXIS_BOTTOM, w, AXIS_BOTTOM)
-    ctx.font = '600 11px "Source Sans 3", sans-serif'
-    ctx.fillStyle = '#f6ecd0'
+    ctx.font = '700 11px "Source Sans 3", sans-serif'
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'center'
+    ctx.lineWidth = 3
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = 'rgba(16, 20, 4, .85)'
+    ctx.fillStyle = '#f3ead2'
+    const label = (text: string, x: number, y: number) => {
+      ctx.strokeText(text, x, y)
+      ctx.fillText(text, x, y)
+    }
     for (let x = Math.max(0, Math.floor((AXIS_LEFT - ox) / tw)); x < this.mapSize; x++) {
       const cx = ox + (x + 0.5) * tw
       if (cx > w) break
       if (cx - 12 < AXIS_LEFT) continue
-      ctx.fillText(String(x), cx, h - AXIS_BOTTOM / 2)
+      label(String(x), cx, h - AXIS_BOTTOM / 2)
     }
     for (let y = Math.max(0, Math.floor(-oy / th)); y < this.mapSize; y++) {
       const cy = oy + (y + 0.5) * th
       if (cy > h - AXIS_BOTTOM - 6) break
       if (cy < 6) continue
-      ctx.fillText(String(y), AXIS_LEFT / 2, cy)
+      label(String(y), AXIS_LEFT / 2, cy)
     }
   }
 }

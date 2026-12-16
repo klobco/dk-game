@@ -65,13 +65,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <section v-if="village" class="scene-box">
-    <header class="scene-head bar-head">
-      <h2>{{ village.name }}</h2>
+  <OverviewBox v-if="village" id="scene" :title="t('overview.points', { name: village.name, points: $n(village.points) })">
+    <template #tools>
       <button type="button" class="names-toggle" :aria-pressed="showNames" @click="toggleNames">
         <span class="check" aria-hidden="true">{{ showNames ? '✓' : '' }}</span> {{ t('scene.names') }}
       </button>
-    </header>
+    </template>
     <div ref="scroller" class="scene-scroll">
       <div class="scene" :class="{ 'hide-names': !showNames }" :style="{ aspectRatio: `${SCENE_WIDTH} / ${SCENE_HEIGHT}` }">
         <img class="layer" :src="icon('scene.ground')" alt="" draggable="false">
@@ -118,15 +117,12 @@ onMounted(() => {
         </div>
       </div>
     </div>
-  </section>
+  </OverviewBox>
 </template>
 
 <style scoped>
-.scene-box { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
-.scene-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .6rem; border-bottom: 1px solid var(--frame); }
-.scene-head h2 { margin: 0; font-size: 1.05rem; }
 .names-toggle {
-  display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; font-size: .8rem;
+  display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .45rem; font-size: .76rem;
   background: rgba(255, 250, 235, .7); color: #4e1208; border: 1px solid #b08a52; text-shadow: none; box-shadow: none;
 }
 .names-toggle:hover:not(:disabled) { background: #fff7e2; }

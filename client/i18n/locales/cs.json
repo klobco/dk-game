@@ -261,7 +261,8 @@
     "relation_invalid": "Neznámý vztah.",
     "relation_not_found": "Tento vztah už neexistuje.",
     "request_not_found": "Tato nabídka už neexistuje.",
-    "invalid_suggest_kind": "Neznámý druh návrhu"
+    "invalid_suggest_kind": "Neznámý druh návrhu",
+    "notes_too_long": "Poznámky mohou mít nejvýše 5 000 znaků."
   },
   "fields": {
     "required": "Povinné",
@@ -1022,5 +1023,31 @@
     "confirm": "Potvrdit",
     "cancel": "Zrušit",
     "close": "Zavřít"
+  },
+  "overview": {
+    "incoming": "Přicházející vojsko",
+    "own": "Tvoje vojsko",
+    "arrivals": "Příchody ({n})",
+    "commands": "Vlastní rozkazy ({n})",
+    "arrivalTime": "Čas příchodu",
+    "arrivesIn": "Dorazí za",
+    "units": "Jednotky",
+    "recruit": "verbovat",
+    "noUnits": "Ve vesnici nejsou žádné jednotky.",
+    "effects": "Aktivní účinky",
+    "noEffects": "žádné",
+    "allegiance": "Oddanost {n} %",
+    "tribe": "Kmen",
+    "noTribe": "žádný",
+    "notes": "Poznámky",
+    "editNotes": "upravit",
+    "notesPlaceholder": "Tvoje poznámky k této vesnici…",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "collapse": "Sbalit",
+    "expand": "Rozbalit",
+    "points": "{name} ({points} bodů)",
+    "prevVillage": "Předchozí vesnice",
+    "nextVillage": "Další vesnice"
   }
 }

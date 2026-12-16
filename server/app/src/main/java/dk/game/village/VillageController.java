@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,13 +24,31 @@ public class VillageController {
     private final BuildService buildService;
     private final RecruitService recruitService;
     private final SmithyService smithyService;
+    private final VillageNotesService notesService;
 
     public VillageController(VillageService villageService, BuildService buildService,
-                             RecruitService recruitService, SmithyService smithyService) {
+                             RecruitService recruitService, SmithyService smithyService,
+                             VillageNotesService notesService) {
         this.villageService = villageService;
         this.buildService = buildService;
         this.recruitService = recruitService;
         this.smithyService = smithyService;
+        this.notesService = notesService;
+    }
+
+    public record NotesRequest(String body) {
+    }
+
+    @GetMapping("/{villageId}/notes")
+    public VillageNotesService.Notes notes(@AuthenticationPrincipal AccountPrincipal principal,
+                                           @PathVariable long villageId) {
+        return notesService.get(principal.accountId(), villageId);
+    }
+
+    @PutMapping("/{villageId}/notes")
+    public VillageNotesService.Notes saveNotes(@AuthenticationPrincipal AccountPrincipal principal,
+                                               @PathVariable long villageId, @RequestBody NotesRequest request) {
+        return notesService.save(principal.accountId(), villageId, request.body());
     }
 
     public record BuildRequest(@NotBlank String building) {
