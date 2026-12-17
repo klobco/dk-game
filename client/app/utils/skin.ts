@@ -4,6 +4,14 @@
 export const DEFAULT_SKIN = 'default'
 export const MISSING_ICON = 'icons/missing.svg'
 
+/**
+ * URL of a skin's manifest. The build id rides along so a new release never reads a manifest the phone cached
+ * from the release before (it would miss new keys and show the "missing" picture for every new image).
+ */
+export function manifestUrl(skinName: string, buildId?: string): string {
+  return `/skins/${skinName}/manifest.json${buildId ? `?v=${encodeURIComponent(buildId)}` : ''}`
+}
+
 export interface SkinManifest {
   name: string
   icons: Record<string, string>

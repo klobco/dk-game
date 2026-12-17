@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveIcon, type SkinManifest } from '../app/utils/skin'
+import { manifestUrl, resolveIcon, type SkinManifest } from '../app/utils/skin'
 
 const skins: Record<string, SkinManifest> = {
   default: { name: 'Default', icons: { 'building.keep': 'icons/keep.svg', 'resource.ore': 'icons/ore.svg' } },
@@ -21,5 +21,12 @@ describe('resolveIcon', () => {
 
   it('shows a placeholder for unknown keys', () => {
     expect(resolveIcon('unit.dragon', 'default', skins)).toBe('/skins/default/icons/missing.svg')
+  })
+})
+
+describe('manifestUrl', () => {
+  it('adds the build id so a new release skips the cached manifest', () => {
+    expect(manifestUrl('default', 'abc 1')).toBe('/skins/default/manifest.json?v=abc%201')
+    expect(manifestUrl('default')).toBe('/skins/default/manifest.json')
   })
 })

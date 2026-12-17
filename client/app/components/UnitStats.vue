@@ -31,8 +31,9 @@ const cells = computed(() => [
 <template>
   <dl class="unit-stats">
     <div v-for="c in cells" :key="c.key" class="stat" :title="t(`village.stats.${c.key}`)">
+      <GameIcon :name="`stat.${c.key}`" :size="26" class="stat-icon" />
+      <dd>{{ c.value }}</dd>
       <dt>{{ t(`village.statsShort.${c.key}`) }}</dt>
-      <dd><GameIcon :name="`stat.${c.key}`" :size="18" /> {{ c.value }}</dd>
     </div>
   </dl>
 </template>
@@ -40,15 +41,19 @@ const cells = computed(() => [
 <style scoped>
 .unit-stats {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0;
-  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); max-width: 34rem;
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); max-width: 36rem;
 }
-.stat { display: grid; grid-template-rows: 1fr auto; padding: .15rem .4rem .25rem; min-width: 0; cursor: help; }
+.stat {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon value" "icon label";
+  align-items: center; column-gap: .4rem; padding: .3rem .45rem; min-width: 0; cursor: help;
+}
 .stat + .stat { border-left: 1px solid var(--line); }
-dt { font-size: .72rem; line-height: 1.15; color: var(--muted); }
-dd { margin: 0; display: flex; align-items: center; gap: .25rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-icon { grid-area: icon; }
+dd { grid-area: value; margin: 0; font-weight: 700; font-size: 1.02rem; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+dt { grid-area: label; font-size: .72rem; line-height: 1.15; color: var(--muted); }
 @media (max-width: 600px) {
-  .stat { padding: .15rem .3rem .2rem; }
-  dd { gap: .15rem; font-size: .9rem; }
-  dd :deep(img) { width: 15px; height: 15px; }
+  .stat { grid-template-columns: minmax(0, 1fr); grid-template-areas: "icon" "value" "label"; justify-items: center; text-align: center; row-gap: .1rem; padding: .3rem .2rem; }
+  .stat-icon { width: 24px; height: 24px; }
+  dd { font-size: .95rem; }
 }
 </style>

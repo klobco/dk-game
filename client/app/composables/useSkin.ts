@@ -1,17 +1,18 @@
 import { takeEarly } from '~/utils/early'
-import { DEFAULT_SKIN, resolveIcon, type SkinManifest } from '~/utils/skin'
+import { DEFAULT_SKIN, manifestUrl, resolveIcon, type SkinManifest } from '~/utils/skin'
 
 /** Loads the player's skin manifest (and the default one as fallback) and resolves image keys to URLs. */
 export function useSkin() {
   const skins = useState<Record<string, SkinManifest | undefined>>('skins', () => ({}))
   const { me } = useAuth()
+  const buildId = useRuntimeConfig().app.buildId
   const skinName = computed(() => me.value?.skin ?? DEFAULT_SKIN)
 
   async function ensureLoaded(name: string) {
     if (name in skins.value) return
     skins.value = { ...skins.value, [name]: undefined }
     try {
-      const url = `/skins/${name}/manifest.json`
+      const url = manifestUrl(name, buildId)
       const manifest = await (takeEarly<SkinManifest>(url) ?? $fetch<SkinManifest>(url))
       skins.value = { ...skins.value, [name]: manifest }
     } catch {
