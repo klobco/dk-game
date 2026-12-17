@@ -2,12 +2,12 @@
 import { RESOURCE_KEYS, canAfford } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
 import { stableComputed } from '~/utils/stable'
-import type { Building } from '~/utils/village'
+import { lacksPopulation, type Building } from '~/utils/village'
 
 // Compact cost + upgrade button for the Keep's building list.
 const props = defineProps<{ building: Building }>()
 const { t } = useI18n()
-const { current, busy, act } = useVillageState()
+const { village, current, busy, act } = useVillageState()
 const b = computed(() => props.building)
 const canUpgrade = computed(() =>
   !busy.value && !b.value.blockedBy && !!b.value.nextCost && !!current.value && canAfford(current.value, b.value.nextCost))
@@ -19,6 +19,7 @@ const short = stableComputed(() => {
   return c && cost ? RESOURCE_KEYS.filter(k => c[k] < cost[k]) : []
 })
 const hasStock = computed(() => !!current.value)
+const populationShort = computed(() => lacksPopulation(village.value, b.value))
 </script>
 
 <template>
@@ -29,6 +30,9 @@ const hasStock = computed(() => !!current.value)
   <span v-else-if="hasStock" class="cost small">
     <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: short.includes(key) }">
       <GameIcon :name="`resource.${key}`" :size="20" /> {{ $n(b.nextCost[key]) }}
+    </span>
+    <span v-if="b.nextPopulation" :class="{ short: populationShort }" :title="t('village.populationNeeded')">
+      <GameIcon name="resource.population" :size="20" :label="t('village.populationNeeded')" /> {{ $n(b.nextPopulation) }}
     </span>
     <span>⏱ {{ formatDuration(b.nextBuildSeconds ?? 0) }}</span>
     <button type="button" class="small-btn" :disabled="!canUpgrade" :title="b.blockedBy ? t(`errors.${b.blockedBy}`) : ''"

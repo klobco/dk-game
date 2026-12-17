@@ -9,6 +9,8 @@ export interface Building {
   queuedLevel: number
   maxLevel: number
   nextCost: Resources | null
+  /** Extra population the next upgrade uses (null when maxed). */
+  nextPopulation: number | null
   nextBuildSeconds: number | null
   missingRequirements: { building: string; level: number }[]
   blockedBy: string | null
@@ -70,4 +72,14 @@ export function secondsUntilFull(amount: number, perHour: number, capacity: numb
   if (amount >= capacity) return 0
   if (perHour <= 0) return null
   return Math.ceil(((capacity - amount) / perHour) * 3600)
+}
+
+/** Free population after everything queued, the same number the server checks a new build order against. */
+export function freePopulation(village: Pick<VillageView, 'population'> | null | undefined): number {
+  return village ? village.population.cap - village.population.used : 0
+}
+
+/** True when the village can't feed the people the building's next level needs. */
+export function lacksPopulation(village: Pick<VillageView, 'population'> | null | undefined, b: Pick<Building, 'nextPopulation'>): boolean {
+  return !!village && !!b.nextPopulation && b.nextPopulation > freePopulation(village)
 }

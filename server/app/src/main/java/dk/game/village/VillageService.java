@@ -301,6 +301,7 @@ public class VillageService {
                     def.maxLevel(),
                     maxed ? null : config.upgradeCost(type, queuedLevel + 1),
                     maxed ? null : config.buildSeconds(type, queuedLevel + 1, keepAfterQueue, world.buildPace()),
+                    maxed ? null : config.populationForLevel(type, queuedLevel + 1),
                     missing,
                     blockedBy(type, s)));
         }

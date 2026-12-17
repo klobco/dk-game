@@ -152,6 +152,11 @@
     "map.barbarian.4": "map/barbarian-4.svg",
     "map.barbarian.5": "map/barbarian-5.svg",
     "map.barbarian.6": "map/barbarian-6.svg",
-    "map.barbarian.7": "map/barbarian-7.svg"
+    "map.barbarian.7": "map/barbarian-7.svg",
+    "stat.attack": "icons/stat-attack.svg",
+    "stat.defenseInfantry": "icons/stat-defense-infantry.svg",
+    "stat.defenseCavalry": "icons/stat-defense-cavalry.svg",
+    "stat.speed": "icons/stat-speed.svg",
+    "stat.carry": "icons/stat-carry.svg"
   }
 }

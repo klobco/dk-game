@@ -46,9 +46,10 @@ public record VillageView(
      * One building. {@code queuedLevel} is the level after every queued order finishes; the next order
      * upgrades to {@code queuedLevel + 1} for {@code nextCost}. {@code blockedBy} is an error code
      * (for example {@code queue_full}) when the next upgrade can't be ordered for a reason other than resources.
+     * {@code nextPopulation} is the extra population the next upgrade uses.
      */
     public record Building(String key, int level, int queuedLevel, int maxLevel, Resources nextCost,
-                           Long nextBuildSeconds, List<Requirement> missingRequirements, String blockedBy) {
+                           Long nextBuildSeconds, Long nextPopulation, List<Requirement> missingRequirements, String blockedBy) {
     }
 
     public record Requirement(String building, int level) {

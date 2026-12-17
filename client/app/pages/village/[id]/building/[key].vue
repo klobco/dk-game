@@ -119,6 +119,7 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
               <td>
                 <div class="costs">
                   <span v-for="r in RESOURCE_KEYS" :key="r"><GameIcon :name="`resource.${r}`" :size="20" /> {{ $n(detail.next.cost[r]) }}</span>
+                  <span v-if="detail.next.population"><GameIcon name="resource.population" :size="20" :label="t('village.populationNeeded')" /> {{ $n(detail.next.population) }}</span>
                   <span>⏱ {{ formatDuration(detail.next.buildSeconds) }}</span>
                 </div>
               </td>

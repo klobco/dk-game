@@ -64,8 +64,8 @@
       "attack": "Útok",
       "defenseInfantry": "Obrana proti pechote",
       "defenseCavalry": "Obrana proti jazde",
-      "speed": "Minúty na políčko",
-      "carry": "Nosnosť"
+      "speed": "Čas na prejdenie jedného políčka",
+      "carry": "Koľko surovín unesie z útoku"
     },
     "map": "Mapa",
     "homeTotal": "v dedine {home} / celkom {total}",
@@ -94,7 +94,15 @@
       "save": "Premenovať",
       "saved": "Dedina bola premenovaná.",
       "hint": "Najviac {max} znakov. Názov nemusí byť jedinečný, dediny sa rozlišujú podľa súradníc {coords}."
-    }
+    },
+    "statsShort": {
+      "attack": "Útok",
+      "defenseInfantry": "Obrana pechota",
+      "defenseCavalry": "Obrana jazda",
+      "speed": "Čas na pole",
+      "carry": "Korisť"
+    },
+    "populationNeeded": "Potrební sedliaci"
   },
   "resources": {
     "timber": "Drevo",
@@ -103,56 +111,43 @@
   },
   "buildings": {
     "keep": {
-      "name": "Pevnosť",
-      "description": "Srdce dediny. Vyššie úrovne zrýchľujú všetky stavby."
+      "name": "Pevnosť"
     },
     "sawmill": {
-      "name": "Píla",
-      "description": "Vyrába drevo."
+      "name": "Píla"
     },
     "quarry": {
-      "name": "Hlinisko",
-      "description": "Ťaží hlinu."
+      "name": "Hlinisko"
     },
     "mine": {
-      "name": "Železná baňa",
-      "description": "Ťaží železo."
+      "name": "Železná baňa"
     },
     "storehouse": {
-      "name": "Sklad",
-      "description": "Zvyšuje, koľko surovín môžeš uskladniť."
+      "name": "Sklad"
     },
     "granary": {
-      "name": "Sýpka",
-      "description": "Uživí viac ľudí, takže môžeš viac stavať a verbovať."
+      "name": "Sýpka"
     },
     "barracks": {
-      "name": "Kasárne",
-      "description": "Cvičí pechotu."
+      "name": "Kasárne"
     },
     "rampart": {
-      "name": "Val",
-      "description": "Posilňuje jednotky, ktoré bránia dedinu."
+      "name": "Val"
     },
     "stables": {
-      "name": "Stajne",
-      "description": "Cvičia jazdu."
+      "name": "Stajne"
     },
     "smithy": {
-      "name": "Kováčska dielňa",
-      "description": "Skúma nové jednotky a vylepšuje ich zbrane a zbroj."
+      "name": "Kováčska dielňa"
     },
     "workshop": {
-      "name": "Dielňa",
-      "description": "Stavia obliehacie stroje, ktoré búrajú val a budovy."
+      "name": "Dielňa"
     },
     "market": {
-      "name": "Trhovisko",
-      "description": "Obchodníci vozia suroviny do iných dedín a obchodujú s ostatnými hráčmi."
+      "name": "Trhovisko"
     },
     "manor": {
-      "name": "Panské sídlo",
-      "description": "Razí zlaté koruny a cvičí vyslancov, ktorí získavajú dediny."
+      "name": "Panské sídlo"
     }
   },
   "errors": {
@@ -282,40 +277,31 @@
   },
   "units": {
     "shieldbearer": {
-      "name": "Štítonoš",
-      "description": "Lacný obranca za veľkým štítom. Silný proti jazde."
+      "name": "Štítonoš"
     },
     "pikeman": {
-      "name": "Kopijník",
-      "description": "Dlhá kopija zastaví jazdcov. Najlepšia obrana proti jazde."
+      "name": "Kopijník"
     },
     "marauder": {
-      "name": "Nájazdník",
-      "description": "Bojovník so sekerou na útoky. Slabý v obrane."
+      "name": "Nájazdník"
     },
     "scout": {
-      "name": "Zved",
-      "description": "Rýchly jazdec, ktorý špehuje iné dediny."
+      "name": "Zved"
     },
     "outrider": {
-      "name": "Jazdec",
-      "description": "Rýchla ľahká jazda na plienenie. Unesie veľa koristi."
+      "name": "Jazdec"
     },
     "warden": {
-      "name": "Strážca",
-      "description": "Ťažký obrnený jazdec. Silný v obrane, dobrý v útoku."
+      "name": "Strážca"
     },
     "ram": {
-      "name": "Baranidlo",
-      "description": "Počas boja oslabí val a po víťazstve ho búra."
+      "name": "Baranidlo"
     },
     "trebuchet": {
-      "name": "Trebuchet",
-      "description": "Po vyhratom útoku zasype kameňmi zvolenú budovu."
+      "name": "Trebuchet"
     },
     "envoy": {
-      "name": "Vyslanec",
-      "description": "Získava oddanosť iných dedín. Potrebuje zlaté koruny."
+      "name": "Vyslanec"
     }
   },
   "map": {
