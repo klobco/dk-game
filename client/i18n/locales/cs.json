@@ -64,8 +64,8 @@
       "attack": "Útok",
       "defenseInfantry": "Obrana proti pěchotě",
       "defenseCavalry": "Obrana proti jízdě",
-      "speed": "Minuty na políčko",
-      "carry": "Nosnost"
+      "speed": "Čas na přejití jednoho políčka",
+      "carry": "Kolik surovin unese z útoku"
     },
     "map": "Mapa",
     "homeTotal": "ve vesnici {home} / celkem {total}",
@@ -94,7 +94,15 @@
       "save": "Přejmenovat",
       "saved": "Vesnice byla přejmenována.",
       "hint": "Nejvýše {max} znaků. Název nemusí být jedinečný, vesnice se rozlišují podle souřadnic {coords}."
-    }
+    },
+    "statsShort": {
+      "attack": "Útok",
+      "defenseInfantry": "Obrana pěchota",
+      "defenseCavalry": "Obrana jízda",
+      "speed": "Čas na pole",
+      "carry": "Kořist"
+    },
+    "populationNeeded": "Potřební sedláci"
   },
   "resources": {
     "timber": "Dřevo",
@@ -103,56 +111,43 @@
   },
   "buildings": {
     "keep": {
-      "name": "Pevnost",
-      "description": "Srdce vesnice. Vyšší úrovně zrychlují všechny stavby."
+      "name": "Pevnost"
     },
     "sawmill": {
-      "name": "Pila",
-      "description": "Vyrábí dřevo."
+      "name": "Pila"
     },
     "quarry": {
-      "name": "Hliniště",
-      "description": "Těží hlínu."
+      "name": "Hliniště"
     },
     "mine": {
-      "name": "Železný důl",
-      "description": "Těží železo."
+      "name": "Železný důl"
     },
     "storehouse": {
-      "name": "Sklad",
-      "description": "Zvyšuje, kolik surovin můžeš uskladnit."
+      "name": "Sklad"
     },
     "granary": {
-      "name": "Sýpka",
-      "description": "Uživí více lidí, takže můžeš více stavět a verbovat."
+      "name": "Sýpka"
     },
     "barracks": {
-      "name": "Kasárna",
-      "description": "Cvičí pěchotu."
+      "name": "Kasárna"
     },
     "rampart": {
-      "name": "Val",
-      "description": "Posiluje jednotky, které brání vesnici."
+      "name": "Val"
     },
     "stables": {
-      "name": "Stáje",
-      "description": "Cvičí jízdu."
+      "name": "Stáje"
     },
     "smithy": {
-      "name": "Kovářská dílna",
-      "description": "Zkoumá nové jednotky a vylepšuje jejich zbraně a zbroj."
+      "name": "Kovářská dílna"
     },
     "workshop": {
-      "name": "Dílna",
-      "description": "Staví obléhací stroje, které boří val a budovy."
+      "name": "Dílna"
     },
     "market": {
-      "name": "Tržiště",
-      "description": "Obchodníci vozí suroviny do jiných vesnic a obchodují s ostatními hráči."
+      "name": "Tržiště"
     },
     "manor": {
-      "name": "Panské sídlo",
-      "description": "Razí zlaté koruny a cvičí vyslance, kteří získávají vesnice."
+      "name": "Panské sídlo"
     }
   },
   "errors": {
@@ -282,40 +277,31 @@
   },
   "units": {
     "shieldbearer": {
-      "name": "Štítonoš",
-      "description": "Levný obránce za velkým štítem. Silný proti jízdě."
+      "name": "Štítonoš"
     },
     "pikeman": {
-      "name": "Kopiník",
-      "description": "Dlouhé kopí zastaví jezdce. Nejlepší obrana proti jízdě."
+      "name": "Kopiník"
     },
     "marauder": {
-      "name": "Nájezdník",
-      "description": "Bojovník se sekerou pro útoky. Slabý v obraně."
+      "name": "Nájezdník"
     },
     "scout": {
-      "name": "Zvěd",
-      "description": "Rychlý jezdec, který špehuje jiné vesnice."
+      "name": "Zvěd"
     },
     "outrider": {
-      "name": "Jezdec",
-      "description": "Rychlá lehká jízda na plenění. Unese hodně kořisti."
+      "name": "Jezdec"
     },
     "warden": {
-      "name": "Strážce",
-      "description": "Těžký obrněný jezdec. Silný v obraně, dobrý v útoku."
+      "name": "Strážce"
     },
     "ram": {
-      "name": "Beranidlo",
-      "description": "Během boje oslabí val a po vítězství ho boří."
+      "name": "Beranidlo"
     },
     "trebuchet": {
-      "name": "Trebuchet",
-      "description": "Po vyhraném útoku zasype kameny zvolenou budovu."
+      "name": "Trebuchet"
     },
     "envoy": {
-      "name": "Vyslanec",
-      "description": "Získává oddanost jiných vesnic. Potřebuje zlaté koruny."
+      "name": "Vyslanec"
     }
   },
   "map": {

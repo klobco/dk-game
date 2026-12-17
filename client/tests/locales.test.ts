@@ -19,11 +19,10 @@ describe('translations', () => {
     expect(keys(messages).sort()).toEqual(english)
   })
 
-  it('has a name and description for every building the server knows', () => {
+  it('has a name for every building the server knows', () => {
     const buildings = ['keep', 'sawmill', 'quarry', 'mine', 'storehouse', 'granary', 'barracks', 'rampart', 'stables']
     for (const b of buildings) {
       expect(english).toContain(`buildings.${b}.name`)
-      expect(english).toContain(`buildings.${b}.description`)
     }
   })
 })

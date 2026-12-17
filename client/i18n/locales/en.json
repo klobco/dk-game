@@ -64,8 +64,8 @@
       "attack": "Attack",
       "defenseInfantry": "Defense vs infantry",
       "defenseCavalry": "Defense vs cavalry",
-      "speed": "Minutes per tile",
-      "carry": "Carry"
+      "speed": "Time to cross one tile",
+      "carry": "Resources it can carry home from an attack"
     },
     "map": "Map",
     "homeTotal": "in village {home} / total {total}",
@@ -94,7 +94,15 @@
       "save": "Rename",
       "saved": "The village has been renamed.",
       "hint": "Up to {max} characters. Names don't have to be unique; villages are told apart by their coordinates {coords}."
-    }
+    },
+    "statsShort": {
+      "attack": "Attack",
+      "defenseInfantry": "Def. infantry",
+      "defenseCavalry": "Def. cavalry",
+      "speed": "Time per tile",
+      "carry": "Loot"
+    },
+    "populationNeeded": "Population needed"
   },
   "resources": {
     "timber": "Wood",
@@ -103,56 +111,43 @@
   },
   "buildings": {
     "keep": {
-      "name": "Keep",
-      "description": "The heart of the village. Higher levels build everything faster."
+      "name": "Keep"
     },
     "sawmill": {
-      "name": "Sawmill",
-      "description": "Produces wood."
+      "name": "Sawmill"
     },
     "quarry": {
-      "name": "Clay Pit",
-      "description": "Digs clay."
+      "name": "Clay Pit"
     },
     "mine": {
-      "name": "Iron Mine",
-      "description": "Mines iron."
+      "name": "Iron Mine"
     },
     "storehouse": {
-      "name": "Storehouse",
-      "description": "Raises how much of each resource you can store."
+      "name": "Storehouse"
     },
     "granary": {
-      "name": "Granary",
-      "description": "Feeds more people, so you can build and recruit more."
+      "name": "Granary"
     },
     "barracks": {
-      "name": "Barracks",
-      "description": "Trains infantry."
+      "name": "Barracks"
     },
     "rampart": {
-      "name": "Rampart",
-      "description": "Strengthens the troops defending the village."
+      "name": "Rampart"
     },
     "stables": {
-      "name": "Stables",
-      "description": "Trains cavalry."
+      "name": "Stables"
     },
     "smithy": {
-      "name": "Smithy",
-      "description": "Researches new units and upgrades their weapons and armour."
+      "name": "Smithy"
     },
     "workshop": {
-      "name": "Workshop",
-      "description": "Builds siege engines that break walls and buildings."
+      "name": "Workshop"
     },
     "market": {
-      "name": "Market",
-      "description": "Merchants carry resources to other villages and trade them with other players."
+      "name": "Market"
     },
     "manor": {
-      "name": "Manor",
-      "description": "Mints gold crowns and trains Envoys, who win villages over."
+      "name": "Manor"
     }
   },
   "errors": {
@@ -282,40 +277,31 @@
   },
   "units": {
     "shieldbearer": {
-      "name": "Shieldbearer",
-      "description": "Cheap defender behind a big shield. Strong against cavalry."
+      "name": "Shieldbearer"
     },
     "pikeman": {
-      "name": "Pikeman",
-      "description": "Long pike that stops riders. The best defense against cavalry."
+      "name": "Pikeman"
     },
     "marauder": {
-      "name": "Marauder",
-      "description": "Axe fighter for attacks. Weak in defense."
+      "name": "Marauder"
     },
     "scout": {
-      "name": "Scout",
-      "description": "Fast rider who spies on other villages."
+      "name": "Scout"
     },
     "outrider": {
-      "name": "Outrider",
-      "description": "Fast light cavalry for raids. Carries a lot of loot."
+      "name": "Outrider"
     },
     "warden": {
-      "name": "Warden",
-      "description": "Heavy armoured rider. Strong in defense, good in attack."
+      "name": "Warden"
     },
     "ram": {
-      "name": "Ram",
-      "description": "Weakens the Rampart during the fight and tears it down after a win."
+      "name": "Ram"
     },
     "trebuchet": {
-      "name": "Trebuchet",
-      "description": "Hurls stones at a chosen building after a won attack."
+      "name": "Trebuchet"
     },
     "envoy": {
-      "name": "Envoy",
-      "description": "Wins other villages' allegiance. Needs gold crowns."
+      "name": "Envoy"
     }
   },
   "map": {

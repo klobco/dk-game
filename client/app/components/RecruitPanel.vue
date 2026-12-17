@@ -3,6 +3,7 @@ import { RESOURCE_KEYS, type Resources } from '~/utils/resources'
 import { formatDuration } from '~/utils/format'
 import { maxRecruitable, unitsReady } from '~/utils/recruit'
 import { stableComputed } from '~/utils/stable'
+import { freePopulation as freeOf } from '~/utils/village'
 
 export interface Unit {
   key: string
@@ -33,7 +34,7 @@ const counts = reactive<Record<string, number | null>>({})
 const units = computed(() => (village.value?.units ?? []).filter(u => u.building === props.building))
 const available = computed(() => units.value.filter(u => !u.blockedBy))
 const locked = computed(() => units.value.filter(u => u.blockedBy))
-const freePopulation = computed(() => (village.value ? village.value.population.cap - village.value.population.used : 0))
+const freePopulation = computed(() => freeOf(village.value))
 
 // Units that finished since the last server response are already usable; count them as at home right away.
 function homeNow(u: Unit) {
@@ -84,19 +85,12 @@ async function recruit(u: Unit) {
             <small class="muted">{{ t('village.homeTotal', { home: homes[u.key], total: totalNow(u) }) }}</small>
             <small v-if="u.techLevel > 1" class="tech">{{ t('village.techLevel', { level: u.techLevel }) }}</small>
           </h3>
-          <p class="muted desc">{{ t(`units.${u.key}.description`) }}</p>
-          <p class="stats">
-            <span :title="t('village.stats.attack')">⚔ {{ u.attack }}</span>
-            <span :title="t('village.stats.defenseInfantry')">🛡 {{ u.defenseInfantry }}</span>
-            <span :title="t('village.stats.defenseCavalry')">🐎 {{ u.defenseCavalry }}</span>
-            <span :title="t('village.stats.speed')">👣 {{ Math.round(u.minutesPerTile * 10) / 10 }}</span>
-            <span :title="t('village.stats.carry')">🎒 {{ u.carry }}</span>
-          </p>
+          <UnitStats v-bind="u" />
           <div v-if="hasStock" class="cost">
             <span v-for="key in RESOURCE_KEYS" :key="key" :class="{ short: shorts[u.key]?.includes(key) }">
               <GameIcon :name="`resource.${key}`" :size="22" :label="t(`resources.${key}`)" /> {{ $n(u.cost[key]) }}
             </span>
-            <span><GameIcon name="resource.population" :size="22" :label="t('village.population')" /> {{ u.population }}</span>
+            <span :class="{ short: u.population > freePopulation }"><GameIcon name="resource.population" :size="22" :label="t('village.population')" /> {{ u.population }}</span>
             <span>⏱ {{ formatDuration(Math.round((u.recruitMillis ?? 0) / 1000)) }}</span>
           </div>
           <form class="recruit-form" @submit.prevent="canRecruit(u) && recruit(u)">
@@ -135,8 +129,6 @@ async function recruit(u: Unit) {
 .unit-body h3 { margin: 0; }
 .tech { margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; }
 .unit-body p { margin: 0; }
-.desc { font-size: .9rem; }
-.stats { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .9rem; }
 .recruit-form { display: flex; gap: .5rem; align-items: center; grid-template-columns: none; }
 .recruit-form input { width: 6rem; }
 .recruit-form .link { color: var(--accent); font-weight: 600; }
