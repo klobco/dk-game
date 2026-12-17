@@ -92,8 +92,12 @@ class ConquestFlowTest {
                 + "buy_amount, lots, merchants_each) values (1, ?, 'TIMBER', 1000, 'STONE', 1000, 2, 1)", b.villageId());
 
         arrive(attack(a, b, "{\"envoy\":5,\"marauder\":200}"));
+        // A village without a name (as unowned villages are) takes the new owner's name.
+        jdbc.update("update villages set name = '' where id = ?", b.villageId());
         // Settling the battle (the old owner can't open the village any more, so the new owner does).
-        mvc.perform(get("/api/villages/" + b.villageId()).session(a.session())).andExpect(status().isOk());
+        mvc.perform(get("/api/villages/" + b.villageId()).session(a.session())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(
+                        jdbc.queryForObject("select name from players where id = ?", String.class, a.playerId())));
         // 5 envoys take at least 100: B now belongs to A with allegiance 25, one envoy stayed behind.
         assertThat(jdbc.queryForObject("select player_id from villages where id = ?", Long.class, b.villageId()))
                 .isEqualTo(a.playerId());

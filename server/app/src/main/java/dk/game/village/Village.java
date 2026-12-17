@@ -142,6 +142,11 @@ public class Village {
         return name;
     }
 
+    /** Sets an already checked name ({@link VillageNames#normalize}). */
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public int getX() {
         return x;
     }

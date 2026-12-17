@@ -87,7 +87,14 @@
     "researchInSmithy": "Research it in the {building}.",
     "techLevel": "Level {level}",
     "allegiance": "Allegiance",
-    "bonus": "Village bonus"
+    "bonus": "Village bonus",
+    "rename": {
+      "title": "Village name",
+      "label": "New village name",
+      "save": "Rename",
+      "saved": "The village has been renamed.",
+      "hint": "Up to {max} characters. Names don't have to be unique; villages are told apart by their coordinates {coords}."
+    }
   },
   "resources": {
     "timber": "Wood",
@@ -262,7 +269,10 @@
     "relation_not_found": "This relation no longer exists.",
     "request_not_found": "This offer no longer exists.",
     "invalid_suggest_kind": "Unknown suggestion type",
-    "notes_too_long": "Notes can be at most 5,000 characters long."
+    "notes_too_long": "Notes can be at most 5,000 characters long.",
+    "village_name_empty": "Enter a village name.",
+    "village_name_too_long": "A village name can be at most 32 characters long.",
+    "village_name_invalid": "The village name contains characters that are not allowed."
   },
   "fields": {
     "required": "Required",

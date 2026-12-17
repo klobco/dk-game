@@ -87,7 +87,14 @@
     "researchInSmithy": "Vyskúmaj ju v budove {building}.",
     "techLevel": "Úroveň {level}",
     "allegiance": "Oddanosť",
-    "bonus": "Bonus dediny"
+    "bonus": "Bonus dediny",
+    "rename": {
+      "title": "Názov dediny",
+      "label": "Nový názov dediny",
+      "save": "Premenovať",
+      "saved": "Dedina bola premenovaná.",
+      "hint": "Najviac {max} znakov. Názov nemusí byť jedinečný, dediny sa rozlišujú podľa súradníc {coords}."
+    }
   },
   "resources": {
     "timber": "Drevo",
@@ -262,7 +269,10 @@
     "relation_not_found": "Tento vzťah už neexistuje.",
     "request_not_found": "Táto ponuka už neexistuje.",
     "invalid_suggest_kind": "Neznámy druh návrhu",
-    "notes_too_long": "Poznámky môžu mať najviac 5 000 znakov."
+    "notes_too_long": "Poznámky môžu mať najviac 5 000 znakov.",
+    "village_name_empty": "Zadaj názov dediny.",
+    "village_name_too_long": "Názov dediny môže mať najviac 32 znakov.",
+    "village_name_invalid": "Názov dediny obsahuje nepovolené znaky."
   },
   "fields": {
     "required": "Povinné",

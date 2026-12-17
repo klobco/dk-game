@@ -51,6 +51,15 @@ public class VillageController {
         return notesService.save(principal.accountId(), villageId, request.body());
     }
 
+    public record RenameRequest(String name) {
+    }
+
+    @PutMapping("/{villageId}/name")
+    public VillageView rename(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long villageId,
+                              @RequestBody RenameRequest request) {
+        return villageService.rename(principal.accountId(), villageId, request.name());
+    }
+
     public record BuildRequest(@NotBlank String building) {
     }
 

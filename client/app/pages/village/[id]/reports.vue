@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { REPORT_GROUPS, reportNames, reportTone, type ReportView } from '~/utils/reports'
+import { REPORT_GROUPS, reportVillages, reportTone, type ReportView } from '~/utils/reports'
+import type { VillageRef } from '~/utils/army'
 
 const route = useRoute()
 const { village } = useVillageState()
@@ -21,9 +22,12 @@ onMounted(async () => {
 const shown = computed(() => (reports.value ?? []).filter(r => group.value === 'all' || REPORT_GROUPS[group.value]?.includes(r.kind)))
 
 function title(r: ReportView) {
-  const n = reportNames(r)
+  const n = reportVillages(r)
+  const label = (v: VillageRef | null) => (v ? `${displayName(v.name)} ${t('village.coords', { x: v.x, y: v.y })}` : '')
+  const a = label(n.attacker)
+  const b = label(n.defender)
   return t(`reports.kind.${r.kind}`, {
-    attacker: displayName(n.attacker), defender: displayName(n.defender), from: displayName(n.from), to: displayName(n.to),
+    attacker: a, defender: b, from: a, to: b,
     tribe: r.data.tribe?.tag ?? '', relation: r.data.relation ? t(`tribe.relation.${r.data.relation}`) : '',
   })
 }

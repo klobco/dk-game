@@ -196,6 +196,15 @@ public class VillageService {
         return toView(lockOwn(accountId, villageId));
     }
 
+    /** Renames an own village (from the Keep screen). Names need not be unique; coordinates identify villages. */
+    @Transactional
+    public VillageView rename(long accountId, long villageId, String name) {
+        String clean = VillageNames.normalize(name);
+        Settled s = lockOwn(accountId, villageId);
+        s.village().rename(clean);
+        return toView(s);
+    }
+
     /** One building's screen: what it does now and at the next level it would get (after the queue). */
     @Transactional
     public BuildingDetail buildingDetail(long accountId, long villageId, BuildingType type) {

@@ -60,6 +60,7 @@ const produces = computed(() => RESOURCE_OF[key.value] ?? null)
           <KeepUpgradeButton :building="b" />
         </li>
       </ul>
+      <VillageRenameBox />
     </template>
 
     <SmithyPanel v-else-if="key === 'smithy' && building.level > 0" />
