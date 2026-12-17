@@ -87,7 +87,14 @@
     "researchInSmithy": "Vyzkoumej ji v budově {building}.",
     "techLevel": "Úroveň {level}",
     "allegiance": "Oddanost",
-    "bonus": "Bonus vesnice"
+    "bonus": "Bonus vesnice",
+    "rename": {
+      "title": "Název vesnice",
+      "label": "Nový název vesnice",
+      "save": "Přejmenovat",
+      "saved": "Vesnice byla přejmenována.",
+      "hint": "Nejvýše {max} znaků. Název nemusí být jedinečný, vesnice se rozlišují podle souřadnic {coords}."
+    }
   },
   "resources": {
     "timber": "Dřevo",
@@ -262,7 +269,10 @@
     "relation_not_found": "Tento vztah už neexistuje.",
     "request_not_found": "Tato nabídka už neexistuje.",
     "invalid_suggest_kind": "Neznámý druh návrhu",
-    "notes_too_long": "Poznámky mohou mít nejvýše 5 000 znaků."
+    "notes_too_long": "Poznámky mohou mít nejvýše 5 000 znaků.",
+    "village_name_empty": "Zadej název vesnice.",
+    "village_name_too_long": "Název vesnice může mít nejvýše 32 znaků.",
+    "village_name_invalid": "Název vesnice obsahuje nepovolené znaky."
   },
   "fields": {
     "required": "Povinné",

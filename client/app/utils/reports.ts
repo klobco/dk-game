@@ -71,11 +71,10 @@ export function reportTone(kind: string): 'good' | 'bad' | 'neutral' {
   return 'neutral'
 }
 
-// The names a report title needs: battles name attacker and defender, other reports sender and receiver.
-export function reportNames(r: ReportView): { attacker: string; defender: string; from: string; to: string } {
-  const a = r.data.attacker ?? r.data.from
-  const b = r.data.defender ?? r.data.to
-  return { attacker: a?.name ?? '', defender: b?.name ?? '', from: a?.name ?? '', to: b?.name ?? '' }
+// The villages a report title names: battles attacker and defender, other reports sender and receiver.
+// Titles show each village's name with its coordinates, because names are not unique.
+export function reportVillages(r: ReportView): { attacker: VillageRef | null; defender: VillageRef | null } {
+  return { attacker: r.data.attacker ?? r.data.from ?? null, defender: r.data.defender ?? r.data.to ?? null }
 }
 
 // Rows for a unit table: every unit that took part, with sent and lost counts. Units missing from `order`

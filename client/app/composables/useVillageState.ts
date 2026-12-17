@@ -88,7 +88,7 @@ export function createVillageState(villageId: () => string | number) {
     return village.value?.buildings.find(b => b.key === key)?.level ?? 0
   }
 
-  return { village, error, actionError, busy, now, offset, serverNow, current, load, act, start, stop, level }
+  return { village, error, actionError, busy, now, offset, serverNow, current, load, act, show, start, stop, level }
 }
 
 export type VillageState = ReturnType<typeof createVillageState>

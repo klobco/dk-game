@@ -52,7 +52,7 @@ const winner = computed(() => {
         <UnitGrid v-else :counts="d.defenderUnits" :lost="d.defenderLost" :lost-hidden="hidden('defenderLosses')" :count-label="t('reports.count')" />
         <p v-if="d.defenderUnits && d.rampartLevel" class="muted">{{ t('reports.rampart', { level: d.rampartLevel }) }}</p>
         <template v-if="d.conquest">
-          <p v-if="d.conquest.conquered" class="alert">{{ t('reports.conquered', { village: displayName(d.defender.name) }) }}</p>
+          <p v-if="d.conquest.conquered" class="alert">{{ t('reports.conquered', { village: `${displayName(d.defender.name)} ${t('village.coords', { x: d.defender.x, y: d.defender.y })}` }) }}</p>
           <p v-else class="alert">{{ t('reports.allegianceDropped', { before: d.conquest.allegianceBefore, after: d.conquest.allegianceAfter }) }}</p>
         </template>
         <template v-if="d.siege">

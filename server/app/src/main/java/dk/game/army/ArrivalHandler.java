@@ -16,7 +16,9 @@ import dk.game.rules.Resources;
 import dk.game.rules.SiegeRules;
 import dk.game.rules.UnitType;
 import dk.game.village.Village;
+import dk.game.village.VillageNames;
 import dk.game.village.VillageRepository;
+import dk.game.world.PlayerRepository;
 import dk.game.world.World;
 import java.time.Instant;
 import java.util.EnumMap;
@@ -40,11 +42,13 @@ public class ArrivalHandler {
     private final ReportService reports;
     private final ArmyLoader loader;
     private final MarketOfferRepository offers;
+    private final PlayerRepository players;
 
     public ArrivalHandler(MovementRepository movements, StationRepository stations, VillageRepository villages,
                           GameEventRepository events, ReportService reports, ArmyLoader loader,
-                          MarketOfferRepository offers) {
+                          MarketOfferRepository offers, PlayerRepository players) {
         this.offers = offers;
+        this.players = players;
         this.movements = movements;
         this.stations = stations;
         this.villages = villages;
@@ -248,6 +252,11 @@ public class ArrivalHandler {
             if (conquered) {
                 previousOwner = target.getPlayerId();
                 target.setPlayerId(attackerPlayerId);
+                if (target.getName() == null || target.getName().isBlank()) {
+                    // Unowned villages have no name; the new owner can rename it in the Keep.
+                    players.findById(attackerPlayerId)
+                            .ifPresent(p -> target.rename(VillageNames.fallback(p.getName())));
+                }
                 target.setAllegiance(config.conquest().allegianceAfterConquest(), at);
                 survivors.merge(UnitType.ENVOY, -1L, Long::sum);
                 survivors.values().removeIf(c -> c <= 0);
